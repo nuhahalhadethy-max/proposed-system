@@ -1,0 +1,1116 @@
+===== OUTPUT 000 [stream] [stdout] =====
+Device: cuda
+Float32 matmul precision: high
+
+===== OUTPUT 001 [stream] [stdout] =====
+After read/range check: 56883 (-119 outside [2.0, 12.0])
+
+===== OUTPUT 002 [stream] [stdout] =====
+After cleaning: 56876
+After length filter: 55956 (-920)
+After pair aggregation: 55916 (-40 repeated rows)
+
+Samples: 55916 | Drugs: 17546 | Proteins: 1475 | Replicates represented: 55956
+
+===== OUTPUT 003 [stream] [stdout] =====
+ESM2 t30 loaded
+Pre-computing protein embeddings (saved to disk)...
+
+===== OUTPUT 004 [stream] [stderr] =====
+
+  0%|                                                                                         | 0/1475 [00:00<?, ?it/s]
+
+===== OUTPUT 005 [stream] [stderr] =====
+
+ 92%|████████████████████████████████████████████████████████████████████▉      | 1356/1475 [00:00<00:00, 13549.87it/s]
+
+===== OUTPUT 006 [stream] [stderr] =====
+
+100%|███████████████████████████████████████████████████████████████████████████| 1475/1475 [00:00<00:00, 13875.99it/s]
+
+===== OUTPUT 007 [stream] [stderr] =====
+
+
+===== OUTPUT 008 [stream] [stdout] =====
+Done. Files: 1475
+LRU embedding loader ready (1475 proteins; maxsize=2048)
+ESM2 freed
+Building drug graph cache...
+
+===== OUTPUT 009 [stream] [stderr] =====
+
+  0%|                                                                                        | 0/17546 [00:00<?, ?it/s]
+
+===== OUTPUT 010 [stream] [stderr] =====
+
+  1%|▊                                                                           | 193/17546 [00:00<00:09, 1915.39it/s]
+
+===== OUTPUT 011 [stream] [stderr] =====
+
+  2%|█▋                                                                          | 392/17546 [00:00<00:08, 1953.33it/s]
+
+===== OUTPUT 012 [stream] [stderr] =====
+
+  3%|██▌                                                                         | 593/17546 [00:00<00:08, 1974.56it/s]
+
+===== OUTPUT 013 [stream] [stderr] =====
+
+  5%|███▌                                                                        | 833/17546 [00:00<00:07, 2137.68it/s]
+
+===== OUTPUT 014 [stream] [stderr] =====
+
+  6%|████▍                                                                      | 1047/17546 [00:00<00:08, 2042.96it/s]
+
+===== OUTPUT 015 [stream] [stderr] =====
+
+  7%|█████▌                                                                     | 1296/17546 [00:00<00:07, 2186.42it/s]
+
+===== OUTPUT 016 [stream] [stderr] =====
+
+  9%|██████▍                                                                    | 1516/17546 [00:00<00:08, 1950.83it/s]
+
+===== OUTPUT 017 [stream] [stderr] =====
+
+ 10%|███████▎                                                                   | 1716/17546 [00:00<00:08, 1822.78it/s]
+
+===== OUTPUT 018 [stream] [stderr] =====
+
+ 11%|████████▎                                                                  | 1934/17546 [00:00<00:08, 1918.98it/s]
+
+===== OUTPUT 019 [stream] [stderr] =====
+
+ 12%|█████████▏                                                                 | 2145/17546 [00:01<00:07, 1970.25it/s]
+
+===== OUTPUT 020 [stream] [stderr] =====
+
+ 13%|██████████                                                                 | 2346/17546 [00:01<00:08, 1886.65it/s]
+
+===== OUTPUT 021 [stream] [stderr] =====
+
+ 14%|██████████▊                                                                | 2539/17546 [00:01<00:07, 1896.14it/s]
+
+===== OUTPUT 022 [stream] [stderr] =====
+
+ 16%|███████████▋                                                               | 2742/17546 [00:01<00:07, 1931.65it/s]
+
+===== OUTPUT 023 [stream] [stderr] =====
+
+ 17%|████████████▌                                                              | 2937/17546 [00:01<00:07, 1895.08it/s]
+
+===== OUTPUT 024 [stream] [stderr] =====
+
+ 18%|█████████████▍                                                             | 3150/17546 [00:01<00:07, 1959.96it/s]
+
+===== OUTPUT 025 [stream] [stderr] =====
+
+ 19%|██████████████▍                                                            | 3366/17546 [00:01<00:07, 2015.29it/s]
+
+===== OUTPUT 026 [stream] [stderr] =====
+
+ 20%|███████████████▎                                                           | 3574/17546 [00:01<00:06, 2031.27it/s]
+
+===== OUTPUT 027 [stream] [stderr] =====
+
+ 22%|████████████████▏                                                          | 3797/17546 [00:01<00:06, 2086.81it/s]
+
+===== OUTPUT 028 [stream] [stderr] =====
+
+ 23%|█████████████████▏                                                         | 4007/17546 [00:02<00:06, 1965.45it/s]
+
+===== OUTPUT 029 [stream] [stderr] =====
+
+ 24%|█████████████████▉                                                         | 4206/17546 [00:02<00:06, 1964.01it/s]
+
+===== OUTPUT 030 [stream] [stderr] =====
+
+ 25%|██████████████████▊                                                        | 4404/17546 [00:02<00:08, 1528.10it/s]
+
+===== OUTPUT 031 [stream] [stderr] =====
+
+ 26%|███████████████████▋                                                       | 4598/17546 [00:02<00:07, 1625.86it/s]
+
+===== OUTPUT 032 [stream] [stderr] =====
+
+ 27%|████████████████████▍                                                      | 4774/17546 [00:02<00:08, 1592.03it/s]
+
+===== OUTPUT 033 [stream] [stderr] =====
+
+ 28%|█████████████████████▏                                                     | 4943/17546 [00:02<00:08, 1471.90it/s]
+
+===== OUTPUT 034 [stream] [stderr] =====
+
+ 29%|██████████████████████                                                     | 5159/17546 [00:02<00:07, 1643.75it/s]
+
+===== OUTPUT 035 [stream] [stderr] =====
+
+ 30%|██████████████████████▊                                                    | 5344/17546 [00:02<00:07, 1696.13it/s]
+
+===== OUTPUT 036 [stream] [stderr] =====
+
+ 31%|███████████████████████▌                                                   | 5524/17546 [00:02<00:06, 1722.23it/s]
+
+===== OUTPUT 037 [stream] [stderr] =====
+
+ 32%|████████████████████████▎                                                  | 5701/17546 [00:03<00:06, 1713.92it/s]
+
+===== OUTPUT 038 [stream] [stderr] =====
+
+ 33%|█████████████████████████                                                  | 5876/17546 [00:03<00:07, 1660.46it/s]
+
+===== OUTPUT 039 [stream] [stderr] =====
+
+ 35%|█████████████████████████▉                                                 | 6075/17546 [00:03<00:06, 1750.57it/s]
+
+===== OUTPUT 040 [stream] [stderr] =====
+
+ 36%|██████████████████████████▊                                                | 6286/17546 [00:03<00:06, 1850.74it/s]
+
+===== OUTPUT 041 [stream] [stderr] =====
+
+ 37%|███████████████████████████▋                                               | 6477/17546 [00:03<00:05, 1864.63it/s]
+
+===== OUTPUT 042 [stream] [stderr] =====
+
+ 38%|████████████████████████████▍                                              | 6665/17546 [00:03<00:07, 1551.42it/s]
+
+===== OUTPUT 043 [stream] [stderr] =====
+
+ 39%|█████████████████████████████▏                                             | 6835/17546 [00:03<00:06, 1587.62it/s]
+
+===== OUTPUT 044 [stream] [stderr] =====
+
+ 40%|██████████████████████████████▏                                            | 7073/17546 [00:03<00:05, 1798.07it/s]
+
+===== OUTPUT 045 [stream] [stderr] =====
+
+ 41%|███████████████████████████████                                            | 7264/17546 [00:03<00:05, 1826.51it/s]
+
+===== OUTPUT 046 [stream] [stderr] =====
+
+ 43%|███████████████████████████████▉                                           | 7478/17546 [00:04<00:05, 1912.52it/s]
+
+===== OUTPUT 047 [stream] [stderr] =====
+
+ 44%|████████████████████████████████▉                                          | 7702/17546 [00:04<00:04, 2003.87it/s]
+
+===== OUTPUT 048 [stream] [stderr] =====
+
+ 45%|█████████████████████████████████▊                                         | 7921/17546 [00:04<00:04, 2055.02it/s]
+
+===== OUTPUT 049 [stream] [stderr] =====
+
+ 46%|██████████████████████████████████▋                                        | 8129/17546 [00:04<00:04, 2035.44it/s]
+
+===== OUTPUT 050 [stream] [stderr] =====
+
+ 48%|███████████████████████████████████▊                                       | 8366/17546 [00:04<00:04, 2133.28it/s]
+
+===== OUTPUT 051 [stream] [stderr] =====
+
+ 49%|████████████████████████████████████▊                                      | 8598/17546 [00:04<00:04, 2185.07it/s]
+
+===== OUTPUT 052 [stream] [stderr] =====
+
+ 50%|█████████████████████████████████████▋                                     | 8818/17546 [00:04<00:04, 2002.71it/s]
+
+===== OUTPUT 053 [stream] [stderr] =====
+
+ 51%|██████████████████████████████████████▌                                    | 9022/17546 [00:04<00:04, 1869.67it/s]
+
+===== OUTPUT 054 [stream] [stderr] =====
+
+ 53%|███████████████████████████████████████▍                                   | 9218/17546 [00:04<00:04, 1891.49it/s]
+
+===== OUTPUT 055 [stream] [stderr] =====
+
+ 54%|████████████████████████████████████████▏                                  | 9411/17546 [00:05<00:05, 1370.39it/s]
+
+===== OUTPUT 056 [stream] [stderr] =====
+
+ 55%|████████████████████████████████████████▉                                  | 9584/17546 [00:05<00:05, 1448.79it/s]
+
+===== OUTPUT 057 [stream] [stderr] =====
+
+ 56%|█████████████████████████████████████████▋                                 | 9755/17546 [00:05<00:05, 1509.90it/s]
+
+===== OUTPUT 058 [stream] [stderr] =====
+
+ 57%|██████████████████████████████████████████▋                                | 9976/17546 [00:05<00:04, 1684.71it/s]
+
+===== OUTPUT 059 [stream] [stderr] =====
+
+ 58%|██████████████████████████████████████████▊                               | 10158/17546 [00:05<00:04, 1669.52it/s]
+
+===== OUTPUT 060 [stream] [stderr] =====
+
+ 59%|███████████████████████████████████████████▌                              | 10334/17546 [00:05<00:04, 1617.45it/s]
+
+===== OUTPUT 061 [stream] [stderr] =====
+
+ 60%|████████████████████████████████████████████▍                             | 10548/17546 [00:05<00:03, 1755.81it/s]
+
+===== OUTPUT 062 [stream] [stderr] =====
+
+ 61%|█████████████████████████████████████████████▎                            | 10730/17546 [00:05<00:04, 1578.60it/s]
+
+===== OUTPUT 063 [stream] [stderr] =====
+
+ 62%|██████████████████████████████████████████████▏                           | 10948/17546 [00:06<00:03, 1733.20it/s]
+
+===== OUTPUT 064 [stream] [stderr] =====
+
+ 63%|██████████████████████████████████████████████▉                           | 11129/17546 [00:06<00:03, 1728.22it/s]
+
+===== OUTPUT 065 [stream] [stderr] =====
+
+ 65%|███████████████████████████████████████████████▊                          | 11339/17546 [00:06<00:03, 1828.39it/s]
+
+===== OUTPUT 066 [stream] [stderr] =====
+
+ 66%|████████████████████████████████████████████████▌                         | 11527/17546 [00:06<00:03, 1777.60it/s]
+
+===== OUTPUT 067 [stream] [stderr] =====
+
+ 67%|█████████████████████████████████████████████████▍                        | 11731/17546 [00:06<00:03, 1851.08it/s]
+
+===== OUTPUT 068 [stream] [stderr] =====
+
+ 69%|██████████████████████████████████████████████████▊                       | 12035/17546 [00:06<00:02, 2187.90it/s]
+
+===== OUTPUT 069 [stream] [stderr] =====
+
+ 70%|███████████████████████████████████████████████████▋                      | 12258/17546 [00:06<00:02, 2016.07it/s]
+
+===== OUTPUT 070 [stream] [stderr] =====
+
+ 71%|████████████████████████████████████████████████████▌                     | 12465/17546 [00:06<00:02, 1922.44it/s]
+
+===== OUTPUT 071 [stream] [stderr] =====
+
+ 72%|█████████████████████████████████████████████████████▌                    | 12686/17546 [00:06<00:02, 1997.66it/s]
+
+===== OUTPUT 072 [stream] [stderr] =====
+
+ 73%|██████████████████████████████████████████████████████▎                   | 12890/17546 [00:07<00:02, 1926.18it/s]
+
+===== OUTPUT 073 [stream] [stderr] =====
+
+ 75%|███████████████████████████████████████████████████████▏                  | 13096/17546 [00:07<00:02, 1960.39it/s]
+
+===== OUTPUT 074 [stream] [stderr] =====
+
+ 76%|████████████████████████████████████████████████████████▏                 | 13318/17546 [00:07<00:02, 2030.84it/s]
+
+===== OUTPUT 075 [stream] [stderr] =====
+
+ 77%|█████████████████████████████████████████████████████████                 | 13530/17546 [00:07<00:01, 2053.48it/s]
+
+===== OUTPUT 076 [stream] [stderr] =====
+
+ 78%|█████████████████████████████████████████████████████████▉                | 13751/17546 [00:07<00:01, 2095.90it/s]
+
+===== OUTPUT 077 [stream] [stderr] =====
+
+ 80%|██████████████████████████████████████████████████████████▉               | 13962/17546 [00:07<00:01, 2000.26it/s]
+
+===== OUTPUT 078 [stream] [stderr] =====
+
+ 81%|███████████████████████████████████████████████████████████▊              | 14183/17546 [00:07<00:01, 2057.08it/s]
+
+===== OUTPUT 079 [stream] [stderr] =====
+
+ 82%|████████████████████████████████████████████████████████████▋             | 14391/17546 [00:07<00:01, 1844.91it/s]
+
+===== OUTPUT 080 [stream] [stderr] =====
+
+ 83%|█████████████████████████████████████████████████████████████▍            | 14581/17546 [00:07<00:01, 1827.70it/s]
+
+===== OUTPUT 081 [stream] [stderr] =====
+
+ 84%|██████████████████████████████████████████████████████████████▎           | 14786/17546 [00:08<00:01, 1886.13it/s]
+
+===== OUTPUT 082 [stream] [stderr] =====
+
+ 85%|███████████████████████████████████████████████████████████████▏          | 14978/17546 [00:08<00:01, 1676.21it/s]
+
+===== OUTPUT 083 [stream] [stderr] =====
+
+ 87%|████████████████████████████████████████████████████████████████          | 15203/17546 [00:08<00:01, 1824.30it/s]
+
+===== OUTPUT 084 [stream] [stderr] =====
+
+ 88%|█████████████████████████████████████████████████████████████████         | 15427/17546 [00:08<00:01, 1934.83it/s]
+
+===== OUTPUT 085 [stream] [stderr] =====
+
+ 89%|█████████████████████████████████████████████████████████████████▉        | 15626/17546 [00:08<00:01, 1912.73it/s]
+
+===== OUTPUT 086 [stream] [stderr] =====
+
+ 90%|██████████████████████████████████████████████████████████████████▋       | 15821/17546 [00:08<00:00, 1728.46it/s]
+
+===== OUTPUT 087 [stream] [stderr] =====
+
+ 91%|███████████████████████████████████████████████████████████████████▍      | 16000/17546 [00:08<00:01, 1481.20it/s]
+
+===== OUTPUT 088 [stream] [stderr] =====
+
+ 92%|████████████████████████████████████████████████████████████████████▏     | 16176/17546 [00:08<00:00, 1547.20it/s]
+
+===== OUTPUT 089 [stream] [stderr] =====
+
+ 93%|█████████████████████████████████████████████████████████████████████▏    | 16394/17546 [00:08<00:00, 1708.14it/s]
+
+===== OUTPUT 090 [stream] [stderr] =====
+
+ 94%|█████████████████████████████████████████████████████████████████████▉    | 16578/17546 [00:09<00:00, 1741.21it/s]
+
+===== OUTPUT 091 [stream] [stderr] =====
+
+ 96%|██████████████████████████████████████████████████████████████████████▋   | 16759/17546 [00:09<00:00, 1719.74it/s]
+
+===== OUTPUT 092 [stream] [stderr] =====
+
+ 97%|███████████████████████████████████████████████████████████████████████▌  | 16962/17546 [00:09<00:00, 1803.77it/s]
+
+===== OUTPUT 093 [stream] [stderr] =====
+
+ 98%|████████████████████████████████████████████████████████████████████████▍ | 17173/17546 [00:09<00:00, 1888.24it/s]
+
+===== OUTPUT 094 [stream] [stderr] =====
+
+ 99%|█████████████████████████████████████████████████████████████████████████▍| 17410/17546 [00:09<00:00, 2027.34it/s]
+
+===== OUTPUT 095 [stream] [stderr] =====
+
+100%|██████████████████████████████████████████████████████████████████████████| 17546/17546 [00:09<00:00, 1836.05it/s]
+
+===== OUTPUT 096 [stream] [stderr] =====
+
+
+===== OUTPUT 097 [stream] [stdout] =====
+Cached 17546 drugs
+Caching atom interaction types...
+
+===== OUTPUT 098 [stream] [stdout] =====
+Atom types cached for 17546 drugs
+Train: 44732 | Valid: 5592 | Test: 5592
+pKd means: {'train': 6.0543, 'valid': 6.0587, 'test': 6.051}
+Warm-split overlap audit: {'valid_drugs_seen': 0.7563, 'valid_targets_seen': 0.9955, 'test_drugs_seen': 0.7418, 'test_targets_seen': 0.992}
+
+===== OUTPUT 099 [stream] [stdout] =====
+Length-bucketed training batches: enabled
+torch.compile: disabled (set DTI_COMPILE=1 to opt in)
+No optimizer resume state found; warm-started from surviving best-RMSE weights
+
+===== OUTPUT 100 [stream] [stdout] =====
+Surviving rmse checkpoint validation: RMSE=0.6815 CI=0.8789 r=0.8973
+
+===== OUTPUT 101 [stream] [stdout] =====
+Surviving ci checkpoint validation: RMSE=0.6815 CI=0.8789 r=0.8973
+
+===== OUTPUT 102 [stream] [stdout] =====
+Surviving pearson checkpoint validation: RMSE=0.6815 CI=0.8789 r=0.8973
+
+============================================================
+v18.2 GCN + BindingDB Kd + LOGIT_SHIFT=+0.0 — loss = MSE + NCI
+  LAMBDA_GATE=0.0 (off) | LAMBDA_NCI=0.0005 (on)
+============================================================
+Steps per epoch: 5592
+
+===== OUTPUT 103 [stream] [stdout] =====
+
+
+===== OUTPUT 104 [stream] [stdout] =====
+  ep  1 step    0/5592 | CPU=3.5GB GPU=0.1/0.6GB
+
+===== OUTPUT 105 [stream] [stdout] =====
+  ep  1 step  200/5592 | CPU=4.4GB GPU=0.1/0.7GB
+
+===== OUTPUT 106 [stream] [stdout] =====
+  ep  1 step  400/5592 | CPU=4.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 107 [stream] [stdout] =====
+  ep  1 step  600/5592 | CPU=4.9GB GPU=0.1/0.7GB
+
+===== OUTPUT 108 [stream] [stdout] =====
+  ep  1 step  800/5592 | CPU=5.1GB GPU=0.1/0.7GB
+
+===== OUTPUT 109 [stream] [stdout] =====
+  ep  1 step 1000/5592 | CPU=5.2GB GPU=0.1/0.7GB
+
+===== OUTPUT 110 [stream] [stdout] =====
+  ep  1 step 1200/5592 | CPU=5.4GB GPU=0.1/0.7GB
+
+===== OUTPUT 111 [stream] [stdout] =====
+  ep  1 step 1400/5592 | CPU=5.4GB GPU=0.1/0.7GB
+
+===== OUTPUT 112 [stream] [stdout] =====
+  ep  1 step 1600/5592 | CPU=5.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 113 [stream] [stdout] =====
+  ep  1 step 1800/5592 | CPU=5.6GB GPU=0.1/0.7GB
+
+===== OUTPUT 114 [stream] [stdout] =====
+  ep  1 step 2000/5592 | CPU=5.6GB GPU=0.1/0.7GB
+
+===== OUTPUT 115 [stream] [stdout] =====
+  ep  1 step 2200/5592 | CPU=5.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 116 [stream] [stdout] =====
+  ep  1 step 2400/5592 | CPU=5.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 117 [stream] [stdout] =====
+  ep  1 step 2600/5592 | CPU=5.8GB GPU=0.1/0.7GB
+
+===== OUTPUT 118 [stream] [stdout] =====
+  ep  1 step 2800/5592 | CPU=5.8GB GPU=0.1/0.7GB
+
+===== OUTPUT 119 [stream] [stdout] =====
+  ep  1 step 3000/5592 | CPU=5.8GB GPU=0.1/0.7GB
+
+===== OUTPUT 120 [stream] [stdout] =====
+  ep  1 step 3200/5592 | CPU=5.9GB GPU=0.1/0.7GB
+
+===== OUTPUT 121 [stream] [stdout] =====
+  ep  1 step 3400/5592 | CPU=5.9GB GPU=0.1/0.7GB
+
+===== OUTPUT 122 [stream] [stdout] =====
+  ep  1 step 3600/5592 | CPU=6.0GB GPU=0.1/0.7GB
+
+===== OUTPUT 123 [stream] [stdout] =====
+  ep  1 step 3800/5592 | CPU=6.0GB GPU=0.1/0.7GB
+
+===== OUTPUT 124 [stream] [stdout] =====
+  ep  1 step 4000/5592 | CPU=6.0GB GPU=0.1/0.7GB
+
+===== OUTPUT 125 [stream] [stdout] =====
+  ep  1 step 4200/5592 | CPU=6.0GB GPU=0.1/0.7GB
+
+===== OUTPUT 126 [stream] [stdout] =====
+  ep  1 step 4400/5592 | CPU=6.1GB GPU=0.1/0.7GB
+
+===== OUTPUT 127 [stream] [stdout] =====
+  ep  1 step 4600/5592 | CPU=6.1GB GPU=0.1/0.7GB
+
+===== OUTPUT 128 [stream] [stdout] =====
+  ep  1 step 4800/5592 | CPU=6.1GB GPU=0.1/0.7GB
+
+===== OUTPUT 129 [stream] [stdout] =====
+  ep  1 step 5000/5592 | CPU=6.1GB GPU=0.1/0.7GB
+
+===== OUTPUT 130 [stream] [stdout] =====
+  ep  1 step 5200/5592 | CPU=6.2GB GPU=0.1/0.7GB
+
+===== OUTPUT 131 [stream] [stdout] =====
+  ep  1 step 5400/5592 | CPU=6.2GB GPU=0.1/0.7GB
+
+===== OUTPUT 132 [stream] [stdout] =====
+  → epoch 1 training done, starting validation...
+
+===== OUTPUT 133 [stream] [stdout] =====
+Ep   1 | Train=0.3270 | Val=0.6913 CI=0.8798 r=0.8956 G=0.242 A=110 Ne=238 | lr=4.0e-05 | 309s  * CI
+
+===== OUTPUT 134 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 135 [stream] [stdout] =====
+  ep  2 step    0/5592 | CPU=6.2GB GPU=0.1/0.3GB
+
+===== OUTPUT 136 [stream] [stdout] =====
+  ep  2 step  200/5592 | CPU=6.2GB GPU=0.1/1.0GB
+
+===== OUTPUT 137 [stream] [stdout] =====
+  ep  2 step  400/5592 | CPU=6.2GB GPU=0.1/1.2GB
+
+===== OUTPUT 138 [stream] [stdout] =====
+  ep  2 step  600/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 139 [stream] [stdout] =====
+  ep  2 step  800/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 140 [stream] [stdout] =====
+  ep  2 step 1000/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 141 [stream] [stdout] =====
+  ep  2 step 1200/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 142 [stream] [stdout] =====
+  ep  2 step 1400/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 143 [stream] [stdout] =====
+  ep  2 step 1600/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 144 [stream] [stdout] =====
+  ep  2 step 1800/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 145 [stream] [stdout] =====
+  ep  2 step 2000/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 146 [stream] [stdout] =====
+  ep  2 step 2200/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 147 [stream] [stdout] =====
+  ep  2 step 2400/5592 | CPU=6.3GB GPU=0.1/1.2GB
+
+===== OUTPUT 148 [stream] [stdout] =====
+  ep  2 step 2600/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 149 [stream] [stdout] =====
+  ep  2 step 2800/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 150 [stream] [stdout] =====
+  ep  2 step 3000/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 151 [stream] [stdout] =====
+  ep  2 step 3200/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 152 [stream] [stdout] =====
+  ep  2 step 3400/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 153 [stream] [stdout] =====
+  ep  2 step 3600/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 154 [stream] [stdout] =====
+  ep  2 step 3800/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 155 [stream] [stdout] =====
+  ep  2 step 4000/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 156 [stream] [stdout] =====
+  ep  2 step 4200/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 157 [stream] [stdout] =====
+  ep  2 step 4400/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 158 [stream] [stdout] =====
+  ep  2 step 4600/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 159 [stream] [stdout] =====
+  ep  2 step 4800/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 160 [stream] [stdout] =====
+  ep  2 step 5000/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 161 [stream] [stdout] =====
+  ep  2 step 5200/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 162 [stream] [stdout] =====
+  ep  2 step 5400/5592 | CPU=6.4GB GPU=0.1/1.2GB
+
+===== OUTPUT 163 [stream] [stdout] =====
+  → epoch 2 training done, starting validation...
+
+===== OUTPUT 164 [stream] [stdout] =====
+Ep   2 | Train=0.3528 | Val=0.7025 CI=0.8763 r=0.8934 G=0.240 A=106 Ne=244 | lr=4.0e-05 | 250s
+
+===== OUTPUT 165 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 166 [stream] [stdout] =====
+  ep  3 step    0/5592 | CPU=6.4GB GPU=0.1/0.5GB
+
+===== OUTPUT 167 [stream] [stdout] =====
+  ep  3 step  200/5592 | CPU=6.4GB GPU=0.1/0.7GB
+
+===== OUTPUT 168 [stream] [stdout] =====
+  ep  3 step  400/5592 | CPU=6.4GB GPU=0.1/0.7GB
+
+===== OUTPUT 169 [stream] [stdout] =====
+  ep  3 step  600/5592 | CPU=6.4GB GPU=0.1/0.7GB
+
+===== OUTPUT 170 [stream] [stdout] =====
+  ep  3 step  800/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 171 [stream] [stdout] =====
+  ep  3 step 1000/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 172 [stream] [stdout] =====
+  ep  3 step 1200/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 173 [stream] [stdout] =====
+  ep  3 step 1400/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 174 [stream] [stdout] =====
+  ep  3 step 1600/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 175 [stream] [stdout] =====
+  ep  3 step 1800/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 176 [stream] [stdout] =====
+  ep  3 step 2000/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 177 [stream] [stdout] =====
+  ep  3 step 2200/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 178 [stream] [stdout] =====
+  ep  3 step 2400/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 179 [stream] [stdout] =====
+  ep  3 step 2600/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 180 [stream] [stdout] =====
+  ep  3 step 2800/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 181 [stream] [stdout] =====
+  ep  3 step 3000/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 182 [stream] [stdout] =====
+  ep  3 step 3200/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 183 [stream] [stdout] =====
+  ep  3 step 3400/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 184 [stream] [stdout] =====
+  ep  3 step 3600/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 185 [stream] [stdout] =====
+  ep  3 step 3800/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 186 [stream] [stdout] =====
+  ep  3 step 4000/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 187 [stream] [stdout] =====
+  ep  3 step 4200/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 188 [stream] [stdout] =====
+  ep  3 step 4400/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 189 [stream] [stdout] =====
+  ep  3 step 4600/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 190 [stream] [stdout] =====
+  ep  3 step 4800/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 191 [stream] [stdout] =====
+  ep  3 step 5000/5592 | CPU=6.6GB GPU=0.1/0.7GB
+
+===== OUTPUT 192 [stream] [stdout] =====
+  ep  3 step 5200/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 193 [stream] [stdout] =====
+  ep  3 step 5400/5592 | CPU=6.5GB GPU=0.1/0.7GB
+
+===== OUTPUT 194 [stream] [stdout] =====
+  → epoch 3 training done, starting validation...
+
+===== OUTPUT 195 [stream] [stdout] =====
+Ep   3 | Train=0.3624 | Val=0.6982 CI=0.8750 r=0.8910 G=0.242 A=108 Ne=240 | lr=4.0e-05 | 248s
+
+===== OUTPUT 196 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 197 [stream] [stdout] =====
+  ep  4 step    0/5592 | CPU=6.5GB GPU=0.1/0.3GB
+
+===== OUTPUT 198 [stream] [stdout] =====
+  ep  4 step  200/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 199 [stream] [stdout] =====
+  ep  4 step  400/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 200 [stream] [stdout] =====
+  ep  4 step  600/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 201 [stream] [stdout] =====
+  ep  4 step  800/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 202 [stream] [stdout] =====
+  ep  4 step 1000/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 203 [stream] [stdout] =====
+  ep  4 step 1200/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 204 [stream] [stdout] =====
+  ep  4 step 1400/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 205 [stream] [stdout] =====
+  ep  4 step 1600/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 206 [stream] [stdout] =====
+  ep  4 step 1800/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 207 [stream] [stdout] =====
+  ep  4 step 2000/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 208 [stream] [stdout] =====
+  ep  4 step 2200/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 209 [stream] [stdout] =====
+  ep  4 step 2400/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 210 [stream] [stdout] =====
+  ep  4 step 2600/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 211 [stream] [stdout] =====
+  ep  4 step 2800/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 212 [stream] [stdout] =====
+  ep  4 step 3000/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 213 [stream] [stdout] =====
+  ep  4 step 3200/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 214 [stream] [stdout] =====
+  ep  4 step 3400/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 215 [stream] [stdout] =====
+  ep  4 step 3600/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 216 [stream] [stdout] =====
+  ep  4 step 3800/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 217 [stream] [stdout] =====
+  ep  4 step 4000/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 218 [stream] [stdout] =====
+  ep  4 step 4200/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 219 [stream] [stdout] =====
+  ep  4 step 4400/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 220 [stream] [stdout] =====
+  ep  4 step 4600/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 221 [stream] [stdout] =====
+  ep  4 step 4800/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 222 [stream] [stdout] =====
+  ep  4 step 5000/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 223 [stream] [stdout] =====
+  ep  4 step 5200/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 224 [stream] [stdout] =====
+  ep  4 step 5400/5592 | CPU=6.6GB GPU=0.1/0.9GB
+
+===== OUTPUT 225 [stream] [stdout] =====
+  → epoch 4 training done, starting validation...
+
+===== OUTPUT 226 [stream] [stdout] =====
+Ep   4 | Train=0.3569 | Val=0.6947 CI=0.8748 r=0.8929 G=0.241 A=108 Ne=240 | lr=3.9e-05 | 246s
+
+===== OUTPUT 227 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 228 [stream] [stdout] =====
+  ep  5 step    0/5592 | CPU=6.6GB GPU=0.1/0.4GB
+
+===== OUTPUT 229 [stream] [stdout] =====
+  ep  5 step  200/5592 | CPU=6.6GB GPU=0.1/0.6GB
+
+===== OUTPUT 230 [stream] [stdout] =====
+  ep  5 step  400/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 231 [stream] [stdout] =====
+  ep  5 step  600/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 232 [stream] [stdout] =====
+  ep  5 step  800/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 233 [stream] [stdout] =====
+  ep  5 step 1000/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 234 [stream] [stdout] =====
+  ep  5 step 1200/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 235 [stream] [stdout] =====
+  ep  5 step 1400/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 236 [stream] [stdout] =====
+  ep  5 step 1600/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 237 [stream] [stdout] =====
+  ep  5 step 1800/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 238 [stream] [stdout] =====
+  ep  5 step 2000/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 239 [stream] [stdout] =====
+  ep  5 step 2200/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 240 [stream] [stdout] =====
+  ep  5 step 2400/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 241 [stream] [stdout] =====
+  ep  5 step 2600/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 242 [stream] [stdout] =====
+  ep  5 step 2800/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 243 [stream] [stdout] =====
+  ep  5 step 3000/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 244 [stream] [stdout] =====
+  ep  5 step 3200/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 245 [stream] [stdout] =====
+  ep  5 step 3400/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 246 [stream] [stdout] =====
+  ep  5 step 3600/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 247 [stream] [stdout] =====
+  ep  5 step 3800/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 248 [stream] [stdout] =====
+  ep  5 step 4000/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 249 [stream] [stdout] =====
+  ep  5 step 4200/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 250 [stream] [stdout] =====
+  ep  5 step 4400/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 251 [stream] [stdout] =====
+  ep  5 step 4600/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 252 [stream] [stdout] =====
+  ep  5 step 4800/5592 | CPU=6.6GB GPU=0.1/0.8GB
+
+===== OUTPUT 253 [stream] [stdout] =====
+  ep  5 step 5000/5592 | CPU=6.7GB GPU=0.1/0.8GB
+
+===== OUTPUT 254 [stream] [stdout] =====
+  ep  5 step 5200/5592 | CPU=6.7GB GPU=0.1/0.8GB
+
+===== OUTPUT 255 [stream] [stdout] =====
+  ep  5 step 5400/5592 | CPU=6.7GB GPU=0.1/0.8GB
+
+===== OUTPUT 256 [stream] [stdout] =====
+  → epoch 5 training done, starting validation...
+
+===== OUTPUT 257 [stream] [stdout] =====
+Ep   5 | Train=0.3514 | Val=0.6879 CI=0.8756 r=0.8941 G=0.239 A=108 Ne=237 | lr=3.9e-05 | 245s
+
+===== OUTPUT 258 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 259 [stream] [stdout] =====
+  ep  6 step    0/5592 | CPU=6.7GB GPU=0.1/0.4GB
+
+===== OUTPUT 260 [stream] [stdout] =====
+  ep  6 step  200/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 261 [stream] [stdout] =====
+  ep  6 step  400/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 262 [stream] [stdout] =====
+  ep  6 step  600/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 263 [stream] [stdout] =====
+  ep  6 step  800/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 264 [stream] [stdout] =====
+  ep  6 step 1000/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 265 [stream] [stdout] =====
+  ep  6 step 1200/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 266 [stream] [stdout] =====
+  ep  6 step 1400/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 267 [stream] [stdout] =====
+  ep  6 step 1600/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 268 [stream] [stdout] =====
+  ep  6 step 1800/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 269 [stream] [stdout] =====
+  ep  6 step 2000/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 270 [stream] [stdout] =====
+  ep  6 step 2200/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 271 [stream] [stdout] =====
+  ep  6 step 2400/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 272 [stream] [stdout] =====
+  ep  6 step 2600/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 273 [stream] [stdout] =====
+  ep  6 step 2800/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 274 [stream] [stdout] =====
+  ep  6 step 3000/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 275 [stream] [stdout] =====
+  ep  6 step 3200/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 276 [stream] [stdout] =====
+  ep  6 step 3400/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 277 [stream] [stdout] =====
+  ep  6 step 3600/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 278 [stream] [stdout] =====
+  ep  6 step 3800/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 279 [stream] [stdout] =====
+  ep  6 step 4000/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 280 [stream] [stdout] =====
+  ep  6 step 4200/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 281 [stream] [stdout] =====
+  ep  6 step 4400/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 282 [stream] [stdout] =====
+  ep  6 step 4600/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 283 [stream] [stdout] =====
+  ep  6 step 4800/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 284 [stream] [stdout] =====
+  ep  6 step 5000/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 285 [stream] [stdout] =====
+  ep  6 step 5200/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 286 [stream] [stdout] =====
+  ep  6 step 5400/5592 | CPU=6.7GB GPU=0.1/0.7GB
+
+===== OUTPUT 287 [stream] [stdout] =====
+  → epoch 6 training done, starting validation...
+
+===== OUTPUT 288 [stream] [stdout] =====
+Ep   6 | Train=0.3497 | Val=0.6947 CI=0.8764 r=0.8941 G=0.246 A=112 Ne=239 | lr=3.8e-05 | 244s
+
+===== OUTPUT 289 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 290 [stream] [stdout] =====
+  ep  7 step    0/5592 | CPU=6.7GB GPU=0.1/0.5GB
+
+===== OUTPUT 291 [stream] [stdout] =====
+  ep  7 step  200/5592 | CPU=6.7GB GPU=0.1/0.6GB
+
+===== OUTPUT 292 [stream] [stdout] =====
+  ep  7 step  400/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 293 [stream] [stdout] =====
+  ep  7 step  600/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 294 [stream] [stdout] =====
+  ep  7 step  800/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 295 [stream] [stdout] =====
+  ep  7 step 1000/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 296 [stream] [stdout] =====
+  ep  7 step 1200/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 297 [stream] [stdout] =====
+  ep  7 step 1400/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 298 [stream] [stdout] =====
+  ep  7 step 1600/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 299 [stream] [stdout] =====
+  ep  7 step 1800/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 300 [stream] [stdout] =====
+  ep  7 step 2000/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 301 [stream] [stdout] =====
+  ep  7 step 2200/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 302 [stream] [stdout] =====
+  ep  7 step 2400/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 303 [stream] [stdout] =====
+  ep  7 step 2600/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 304 [stream] [stdout] =====
+  ep  7 step 2800/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 305 [stream] [stdout] =====
+  ep  7 step 3000/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 306 [stream] [stdout] =====
+  ep  7 step 3200/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 307 [stream] [stdout] =====
+  ep  7 step 3400/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 308 [stream] [stdout] =====
+  ep  7 step 3600/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 309 [stream] [stdout] =====
+  ep  7 step 3800/5592 | CPU=6.7GB GPU=0.1/0.9GB
+
+===== OUTPUT 310 [stream] [stdout] =====
+  ep  7 step 4000/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 311 [stream] [stdout] =====
+  ep  7 step 4200/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 312 [stream] [stdout] =====
+  ep  7 step 4400/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 313 [stream] [stdout] =====
+  ep  7 step 4600/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 314 [stream] [stdout] =====
+  ep  7 step 4800/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 315 [stream] [stdout] =====
+  ep  7 step 5000/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 316 [stream] [stdout] =====
+  ep  7 step 5200/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 317 [stream] [stdout] =====
+  ep  7 step 5400/5592 | CPU=6.8GB GPU=0.1/0.9GB
+
+===== OUTPUT 318 [stream] [stdout] =====
+  → epoch 7 training done, starting validation...
+
+===== OUTPUT 319 [stream] [stdout] =====
+Ep   7 | Train=0.3459 | Val=0.6912 CI=0.8763 r=0.8936 G=0.243 A=110 Ne=237 | lr=3.7e-05 | 245s
+
+===== OUTPUT 320 [stream] [stdout] =====
+  resume state saved -> training_resume_v18_2_gcn_bdb.pt
+
+===== OUTPUT 321 [stream] [stdout] =====
+Early stopping: no RMSE improvement for 7 epochs
+
+============================================================
+Training: 1787s (29.8 min)
+Best RMSE: 0.6815 @ep0 | CI: 0.8798 @ep1 | Pearson: 0.8973 @ep0
+============================================================
+
+Test Results:
+====================================================================
+
+===== OUTPUT 322 [stream] [stdout] =====
+Best RMSE    -> RMSE=0.6929 | MSE=0.4800 | CI=0.8821 | Pearson=0.8973
+
+===== OUTPUT 323 [stream] [stdout] =====
+Best CI      -> RMSE=0.6941 | MSE=0.4817 | CI=0.8822 | Pearson=0.8980
+
+===== OUTPUT 324 [stream] [stdout] =====
+Best Pearson -> RMSE=0.6929 | MSE=0.4801 | CI=0.8821 | Pearson=0.8973
+====================================================================
+
+===== OUTPUT 325 [stream] [stdout] =====
+Curves and machine-readable history saved
+
+======================================================================
+v18.2 GCN + BindingDB Kd + LOGIT_SHIFT — TRAINING + EXPLAINABILITY READY
+======================================================================
+  Dataset                    : BindingDB Kd
+  Drug encoder               : DrugGCN (GCNConv x 3)
+  Auxiliary losses kept (1)  : nci_guided_loss
+  LAMBDA_GATE                : 0.0  (معطّلة)
+  LAMBDA_NCI                 : 0.0005  (شغالة)
+  LOGIT_SHIFT (diagnostic)   : +0.00
+  LAMBDA_GATE_LOCALITY       : 0.0  (removed)
+  LAMBDA_MOTIF               : 0.0  (removed)
+  LAMBDA_DIVERSITY           : 0.0  (removed)
+  LAMBDA_ALIGN               : 0.0  (removed)
+  Atom-type cache (drugs)    : 17546
+  Locality sigma=26.0 scale=2.0
+  BATCH=8 | EPOCHS=30 | WARMUP=2
+  MAX_TRAIN_LEN=1024 | LRU embedding cache: CacheInfo(hits=384345, misses=1475, maxsize=2048, currsize=1475)
+======================================================================

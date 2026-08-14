@@ -1,0 +1,17 @@
+{
+  "sample_index": 3,
+  "drug_id": "447077",
+  "target_id": "MARK3",
+  "predicted_pkd": 5.0052266120910645,
+  "causal_masking_ratio": 233.70408163265307,
+  "attribution_gate_correlation": 0.09878604042777475,
+  "active_gate_residues": 753,
+  "motif_attribution_hits": 1,
+  "motif_gate_hits": 1,
+  "anchors": {
+    "DFG": 195,
+    "HRD": 175,
+    "VAIK": 81,
+    "LGQGAFG": -1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "aggregation": "median pKd by canonical SMILES and cleaned full protein",
+  "dataset_sha256": "cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924",
+  "protocol": "fixed stratified canonical-pair 80/10/10",
+  "raw_rows": 52274,
+  "retained_preaggregation_rows": 51603,
+  "seed": 42,
+  "sizes": {
+    "test": 4551,
+    "train": 36408,
+    "valid": 4551
+  },
+  "split_hash_definition": "SHA-256 of sorted split-name to sorted pair_key lists using json.dumps(sort_keys=True)",
+  "split_sha256": "3f2d69381979ba0ad379a11a305715d52008dd6a8701f265fdf37012ccdfd944"
+}

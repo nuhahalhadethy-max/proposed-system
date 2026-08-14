@@ -1,0 +1,17 @@
+{
+  "sample_index": 1,
+  "drug_id": "16722836",
+  "target_id": "INSRR",
+  "predicted_pkd": 6.116647243499756,
+  "causal_masking_ratio": 151.32093399373295,
+  "attribution_gate_correlation": 0.3338797880782727,
+  "active_gate_residues": 55,
+  "motif_attribution_hits": 0,
+  "motif_gate_hits": 0,
+  "anchors": {
+    "DFG": 859,
+    "HRD": 839,
+    "VAIK": -1,
+    "LGQGAFG": -1
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "authoritative_run": "config_15477670093d",
+  "run_manifest": {
+    "config": {
+      "batch_size": 12,
+      "dataset_sha256": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437",
+      "dropout": 0.12,
+      "entity_prior": "train_only_shrunk_drug_plus_target_alpha3",
+      "epochs": 90,
+      "heads": 8,
+      "hidden": 384,
+      "identity_dim": 64,
+      "identity_features": true,
+      "identity_lr": 0.0002,
+      "lambda_corr": 0.02,
+      "lambda_gate": 0.0,
+      "lambda_nci": 0.0002,
+      "lambda_rank": 0.02,
+      "learning_rate": 8e-05,
+      "logit_shift": 0.0,
+      "max_protein_len": 1024,
+      "n_cross": 2,
+      "n_gcn": 3,
+      "pairs": 117657,
+      "protein_window": "kinase_aware_v1",
+      "seed": 42,
+      "split": "warm_label_stratified_80_10_10_v1",
+      "warmup_epochs": 5,
+      "weight_decay": 0.0002
+    },
+    "python": "3.11.9",
+    "run_signature": "15477670093d71de3dfec9e6f1fcb6b76cd2c1ddcfbbbab02dbd4234779bffa8",
+    "torch": "2.11.0+cu130"
+  },
+  "validation_selected_report": {
+    "calibration": {
+      "intercept": 0.2218243047015879,
+      "slope": 0.9808899408826389
+    },
+    "entity_prior_test_metrics": {
+      "ci": 0.7832584569104438,
+      "mse": 0.3601268215849576,
+      "pearson": 0.699541050330511,
+      "rmse": 0.6001056753480654
+    },
+    "raw_checkpoint_test_metrics": {
+      "Best CI": {
+        "ci": 0.8923687309303281,
+        "mse": 0.15309957687138154,
+        "pearson": 0.8869077958191942,
+        "rmse": 0.39127941023184637
+      },
+      "Best Pearson": {
+        "ci": 0.892079880462039,
+        "mse": 0.1529273336745688,
+        "pearson": 0.8873873983348813,
+        "rmse": 0.3910592457346697
+      },
+      "Best RMSE": {
+        "ci": 0.8924102061498137,
+        "mse": 0.15245051099486745,
+        "pearson": 0.8874070238712842,
+        "rmse": 0.39044911447571173
+      }
+    },
+    "test_labels_used_for_selection": false,
+    "test_metrics": {
+      "ci": 0.8930227208793291,
+      "mse": 0.14708943831848506,
+      "pearson": 0.8896378302206671,
+      "rmse": 0.38352240914773816
+    },
+    "validation_metrics": {
+      "ci": 0.8898791665027496,
+      "mse": 0.14990352636341775,
+      "pearson": 0.8866025156033409,
+      "rmse": 0.38717376765919687
+    },
+    "weights": {
+      "Best CI": 0.0,
+      "Best Pearson": 0.5299880579629711,
+      "Best RMSE": 0.34944622397473757,
+      "Entity prior": 0.12056571806229135
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "created_utc": "2026-08-06T09:19:46.277446+00:00",
+  "source_url": "https://www.kaggle.com/datasets/christang0002/bindingdb-for-dta",
+  "source_file": "data\\bindingdb-for-dta\\Kd_bind.tsv",
+  "source_sha256": "66f0c575d8fa92aa68986874457b5051d55a3331f101ed20c2a6e7a8ce266d9a",
+  "output_file": "data\\BindingDB_Kd.csv",
+  "output_sha256": "64ff20cffc1d71be669b8cbe03a38f73dab4c79240c343b3d874ce43c9b83eab",
+  "rows": 57002,
+  "columns": [
+    "Drug",
+    "Target",
+    "Y"
+  ],
+  "unique_drugs_raw": 17904,
+  "unique_targets_raw": 1518,
+  "pkd_min": -4.3429442118704455e-10,
+  "pkd_max": 13.522878745280336,
+  "pkd_round_trip_max_abs_error": 4.440892098500626e-16,
+  "conversion": "Y_nM = 10 ** (9 - affinity_pKd)"
+}

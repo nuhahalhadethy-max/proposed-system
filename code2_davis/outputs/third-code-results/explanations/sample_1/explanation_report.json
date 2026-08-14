@@ -1,0 +1,24 @@
+{
+  "explanation_scope": "Winning neural DrugGCN x3 + ESM2 checkpoint only; Matrix x5 does not affect or appear in this explanation",
+  "sample_index": 3,
+  "drug_id": "447077",
+  "target_id": "MARK3",
+  "predicted_pkd": 5.007974624633789,
+  "causal_masking_ratio": 59.63131313131313,
+  "causal_ratio_strong": true,
+  "attribution_gate_correlation": 0.24739273922292324,
+  "active_gate_residues": 269,
+  "ig_smoothgrad_correlation": 0.47930058724194646,
+  "maximum_integrated_gradients": 1.0,
+  "maximum_smoothgrad": 0.9999999403953552,
+  "gate_active_fraction": 0.35723771580345287,
+  "gate_near_all_active": false,
+  "motif_attribution_hits": 0,
+  "motif_gate_hits": 0,
+  "anchors": {
+    "DFG": 195,
+    "HRD": 175,
+    "VAIK": 81,
+    "LGQGAFG": -1
+  }
+}

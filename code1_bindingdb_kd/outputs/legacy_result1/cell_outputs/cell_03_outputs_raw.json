@@ -1,0 +1,15 @@
+[
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Dataset schema validated: (5, 3) ['Drug', 'Target', 'Y']\n"
+  },
+  {
+    "data": {
+      "text/html": "<div>\n<style scoped>\n    .dataframe tbody tr th:only-of-type {\n        vertical-align: middle;\n    }\n\n    .dataframe tbody tr th {\n        vertical-align: top;\n    }\n\n    .dataframe thead th {\n        text-align: right;\n    }\n</style>\n<table border=\"1\" class=\"dataframe\">\n  <thead>\n    <tr style=\"text-align: right;\">\n      <th></th>\n      <th>Drug</th>\n      <th>Target</th>\n      <th>Y</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <th>0</th>\n      <td>O=C1CCCCN1</td>\n      <td>MTTDEGAKNNEESPTATVAEQGEDITSKKDRGVLKIVKRVGNGEET...</td>\n      <td>2800000.0</td>\n    </tr>\n    <tr>\n      <th>1</th>\n      <td>COc1ccc(Cl)cc1Nc1nc(cs1)-c1sc(NC(=O)C(C)(C)C)nc1C</td>\n      <td>MQRSPLEKASVVSKLFFSWTRPILRKGYRQRLELSDIYQIPSVDSA...</td>\n      <td>700.0</td>\n    </tr>\n  </tbody>\n</table>\n</div>",
+      "text/plain": "                                                Drug  \\\n0                                         O=C1CCCCN1   \n1  COc1ccc(Cl)cc1Nc1nc(cs1)-c1sc(NC(=O)C(C)(C)C)nc1C   \n\n                                              Target          Y  \n0  MTTDEGAKNNEESPTATVAEQGEDITSKKDRGVLKIVKRVGNGEET...  2800000.0  \n1  MQRSPLEKASVVSKLFFSWTRPILRKGYRQRLELSDIYQIPSVDSA...      700.0  "
+    },
+    "metadata": {},
+    "output_type": "display_data"
+  }
+]

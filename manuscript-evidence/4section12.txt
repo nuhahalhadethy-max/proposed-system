@@ -1,0 +1,528 @@
+4.12 Validation-Based Checkpoint Selection and Calibration
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.12. It documents the exact checkpoint-saving rules, early-stopping conditions, Davis candidate-selection criterion, validation-only ensemble construction, affine calibration, untouched-test protocol, finalized metrics, quantitative gains, limitations, and reproducibility sources for the latest Davis, KIBA, BindingDB_Kd, and unified Davis-ablation executions. Numerical values come from stored executions or direct calculations from saved predictions. Unavailable evidence is marked NOT AVAILABLE.
+
+Evidence boundary
+- Davis uses the final fixed_adaptive_range standalone neural checkpoint selected in gcn-drug-encoder -divse.ipynb. Matrix x5 is trained and combined only after neural selection.
+- KIBA uses the latest finalized config_15477670093d execution in kiba-gcn-esm2.ipynb.
+- BindingDB_Kd uses the user-designated 08_calibrated_checkpoint_ensemble execution selected through first-code.ipynb and implemented in first_code_experiments.py.
+- The unified Davis ablation notebook evaluates only each architecture's validation-selected Best-RMSE checkpoint and deliberately applies no calibration or Matrix x5.
+- Validation-selected ensemble results are reported separately from standalone neural results. Post-hoc gains must not be attributed solely to the neural architecture or training loss.
+
+4.12.1 Three distinct selection stages
+
+The finalized workflow separates three decisions:
+
+Stage 1 - epoch-level checkpointing
+During training, independent model states are saved whenever validation RMSE, CI, or Pearson improves.
+
+Stage 2 - configuration/component selection
+- Davis first selects between the global-reference and adaptive-range neural candidates using validation prediction quality, generalization, gate stability, and explanation-preservation checks.
+- KIBA and BindingDB_Kd retain three metric-specific neural checkpoints and use validation predictions to determine their post-hoc combination.
+
+Stage 3 - affine calibration
+After a raw validation ensemble is fixed, a scalar slope and intercept are fitted on validation data. The same frozen transformation is then applied to test predictions.
+
+Training labels optimize the neural parameters; validation labels control model selection and calibration; test labels are excluded from every selection and fitting operation.
+
+4.12.2 Metric-specific checkpoint rules
+
+Let R_e, C_e, and P_e denote validation RMSE, concordance index, and Pearson correlation at epoch e.
+
+The three independent checkpoint rules are:
+
+Best-RMSE checkpoint:
+save theta_e if R_e < R_best - 1e-4.
+
+Best-CI checkpoint:
+save theta_e if C_e > C_best.
+
+Best-Pearson checkpoint:
+save theta_e if P_e > P_best.
+
+Consequences
+- The three saved files may represent different epochs.
+- The RMSE tolerance of 1e-4 prevents negligible fluctuations from repeatedly resetting the early-stopping counter.
+- CI and Pearson checkpoint updates use strict improvement without a 1e-4 margin.
+- Early stopping is controlled only by validation RMSE staleness; improvements in CI or Pearson do not reset the patience counter.
+- Test performance never determines which epoch is called Best RMSE, Best CI, or Best Pearson.
+
+4.12.3 Early-stopping protocol
+
+Table 4.12-A. Final training and stopping settings
+Dataset/configuration | Maximum epochs | Minimum epochs | RMSE patience | Epochs completed | Stopping outcome
+Davis fixed_global_reference | 45 | 24 | 8 | 45 | maximum budget reached
+Davis fixed_adaptive_range | 45 | 24 | 8 | 45 | maximum budget reached
+KIBA config_15477670093d | 90 | 30 | 15 | 90 | maximum budget reached
+BindingDB_Kd case 08 | 70 | 20 | 12 | 66 | early stopped after 12 RMSE-stale epochs
+Davis concatenation ablation | 45 | 24 | 8 | 45 | maximum budget reached
+Davis bilinear ablation | 45 | 24 | 8 | 45 | maximum budget reached
+Davis cross-attention ablation | 45 | 24 | 8 | 45 | maximum budget reached
+
+The stopping condition is checked after validation at the end of each epoch:
+
+stop if epoch >= minimum_epochs and consecutive_nonimproving_RMSE_epochs >= patience.
+
+4.12.4 Selected checkpoint epochs
+
+Table 4.12-B. Metric-specific best epochs
+Dataset/configuration | Best RMSE epoch | Best CI epoch | Best Pearson epoch | Primary standalone checkpoint
+Davis fixed_global_reference | 41 | 21 | 42 | Best RMSE
+Davis fixed_adaptive_range | 44 | 29 | 44 | Best RMSE
+KIBA config_15477670093d | 89 | 83 | 77 | Best RMSE reported separately; all three enter ensemble selection
+BindingDB_Kd case 08 | 54 | 55 | 54 | all three enter ensemble selection
+Davis concatenation ablation | 45 | 39 | 45 | Best RMSE
+Davis bilinear ablation | 40 | 30 | 41 | Best RMSE
+Davis cross-attention ablation | 43 | 29 | 43 | Best RMSE
+
+The standalone Davis main result and its explanations use the winning adaptive candidate's Best-RMSE checkpoint at epoch 44. The Davis Matrix x5 component is not a neural checkpoint and does not affect the explanations.
+
+4.12.5 Davis validation-only neural-candidate selection
+
+4.12.5.1 Candidate controls
+
+Exactly two neural candidates were trained using the same:
+- dataset rows and fixed split;
+- seed=42;
+- batch size=16;
+- maximum/minimum epochs=45/24;
+- patience=8;
+- learning rate=5e-5;
+- dropout=0.20;
+- weight decay=5e-4;
+- warmup=6;
+- DrugGCN x3 + frozen ESM2 architecture;
+- NCI, ranking, and correlation coefficients.
+
+Only the gate-regularization mode differed: fixed_global_reference versus fixed_adaptive_range.
+
+4.12.5.2 Gate-instability penalty
+
+For each candidate, the validation gate-instability penalty is:
+
+J_gate = 4*(1-f_range)
+       + 8*f_near-saturation
+       + 3*d_outside
+       + 0.5*SD(active fraction)
+       + 2*(f_low-saturation + f_high-saturation),
+
+where:
+- f_range is the fraction of validation samples with 5-30% active residues;
+- f_near-saturation is (near-zero-active samples + near-all-active samples)/sample count;
+- d_outside is the distance of the mean active fraction below 0.05 or above 0.30;
+- low/high saturation use residue-gate thresholds stored by the audit.
+
+A gate is classified healthy when all of the following hold:
+- mean active fraction is between 0.05 and 0.30;
+- mean gate entropy is at least 0.18;
+- effective-residue fraction is between 0.03 and 0.985;
+- near-saturation sample fraction is at most 0.05;
+- at least 60% of samples lie in the 5-30% preferred activity range.
+
+The explanation-preservation guard requires:
+- causal masking ratio >= 1.0;
+- kinase attribution enrichment >= 0.75;
+- kinase gate enrichment >= 0.75.
+
+These checks use a fixed validation probe, not test labels.
+
+4.12.5.3 Normalized composite score
+
+For each criterion, min-max quality is calculated across the candidates. Higher quality means lower RMSE, lower generalization gap, lower gate-instability penalty, higher CI, or higher Pearson. If a criterion has zero spread, both candidates receive 0.5.
+
+The composite is:
+
+S = 0.28*Q_RMSE
+  + 0.12*Q_CI
+  + 0.22*Q_Pearson
+  + 0.13*Q_gap
+  + 0.25*Q_gate
+  - 0.10*J_gate.
+
+Practical Pareto dominance treats small differences as ties, using tolerances:
+- RMSE: 0.002;
+- CI: 0.002;
+- Pearson: 0.002;
+- generalization gap: 0.003.
+
+A candidate must be noninferior within these tolerances and strictly better on at least two criteria to dominate another. The preferred eligible set is the Pareto front intersected with gate-healthy and causal/kinase-preserved candidates. The eligible candidate with maximum S is selected.
+
+4.12.5.4 Verified Davis candidate decision
+
+Table 4.12-C. Candidate-selection evidence on validation (n=2,577)
+Candidate | RMSE | CI | Pearson | Gap | Gate penalty | Gate healthy | Explanation guard | Pareto dominated | Composite score | Selected
+fixed_global_reference | 0.4224910423 | 0.8727234403 | 0.8643763890 | 0.2361600552 | 6.7843104383 | no | yes | yes | -0.6784310438 | no
+fixed_adaptive_range | 0.4044305668 | 0.8858159690 | 0.8765626483 | 0.2198277589 | 1.4335580946 | yes | yes | no | 0.8566441905 | yes
+
+The stored selection warning is null: the preferred gate-health and explanation conditions were satisfied without fallback. The chosen configuration is final_fixed_adaptive_range, and no post-selection neural retraining was performed.
+
+4.12.6 Affine calibration
+
+For a fixed vector of raw validation predictions z and validation labels y, calibration solves ordinary least squares:
+
+[a,b] = argmin_(a,b) ||a*z + b - y||_2^2.
+
+The calibrated prediction is:
+
+yhat_cal = a*yhat_raw + b.
+
+The implementation obtains a and b with a two-column design matrix [z,1] and numpy.linalg.lstsq. If raw predictions have negligible variance, it uses a=0 and b=mean(y_validation).
+
+Properties relevant to interpretation
+- Calibration corrects global scale and offset; it does not retrain neural representations.
+- When a is positive, affine calibration preserves prediction ordering and therefore preserves CI. It also preserves Pearson correlation apart from floating-point rounding.
+- Calibration directly targets validation squared error, so a validation RMSE improvement is expected. A test RMSE improvement is not guaranteed.
+- Calibration parameters are never fitted using test labels in the stored final reports.
+
+4.12.7 Davis post-hoc Matrix x5 selection and calibration
+
+4.12.7.1 Component construction
+
+After the adaptive Best-RMSE neural checkpoint is frozen, five matrix-factorization models are trained using training rows only:
+- seeds: 138, 139, 140, 141, 142;
+- latent dimension: 96;
+- fixed 1,200 optimization steps per seed;
+- AdamW learning rate=0.015 and weight decay=2e-4;
+- no validation- or test-driven early stopping.
+
+Their arithmetic mean forms Matrix x5. Matrix x5 is strictly post-hoc and is not inside GCN+ESM2 training.
+
+4.12.7.2 Weight search
+
+For neural weight w in {0.000,0.001,...,1.000}:
+
+z_w = w*yhat_neural + (1-w)*yhat_matrix-x5.
+
+For every w, affine calibration is fitted on validation labels. Candidates are ranked lexicographically by:
+
+(validation RMSE, -validation CI, -validation Pearson).
+
+The selected values are:
+- neural weight w=0.709;
+- Matrix x5 weight=0.291;
+- calibration slope a=1.0228428949;
+- calibration intercept b=-0.1198054828.
+
+Only after the neural candidate, neural checkpoint, Matrix states, ensemble weight, and calibration are fixed does the Davis notebook enter its one aggregate test-evaluation stage. The final report records test_evaluation_stage_count=1 and test_labels_used_for_selection=false.
+
+4.12.7.3 Directly calculated calibration decomposition
+
+The following intermediate values were calculated directly from the saved predictions_and_ensemble.npz arrays.
+
+Table 4.12-D. Davis validation decomposition
+Prediction | RMSE | MSE | CI | Pearson
+Standalone neural | 0.4044337970 | 0.1635666962 | 0.8859534378 | 0.8765602603
+Standalone Matrix x5 | 0.4863650920 | 0.2365510027 | 0.8850113183 | 0.8131542832
+Raw 0.709/0.291 weighted prediction | 0.3892520247 | 0.1515171387 | 0.9115043058 | 0.8846819702
+Affine-calibrated final validation | 0.3888853373 | 0.1512318056 | 0.9115043058 | 0.8846819702
+
+Validation effects
+- Mixing before calibration reduces RMSE by 0.0151817723 and MSE by 0.0120495574 relative to the standalone neural prediction.
+- Calibration then reduces validation RMSE by another 0.0003666874 and MSE by 0.0002853332.
+- Positive affine calibration leaves CI unchanged and Pearson unchanged within floating-point precision.
+
+Table 4.12-E. Davis untouched-test decomposition (n=2,578)
+Prediction | RMSE | MSE | CI | Pearson
+Standalone neural | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+Standalone Matrix x5 | 0.4874595683 | 0.2376168307 | 0.8794739282 | 0.8130473164
+Raw 0.709/0.291 weighted prediction | 0.4007098503 | 0.1605683841 | 0.9094762914 | 0.8779636404
+Affine-calibrated final prediction | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404
+
+Test interpretation
+- The raw weighted ensemble improves over the standalone neural model on all four stored metrics.
+- Validation-fitted affine calibration increases test RMSE by 0.0001685144 and MSE by 0.0001350791 relative to the raw weighted prediction; it does not improve the held-out error in this execution.
+- The calibrated final still improves over the standalone neural model: RMSE reduction=0.0206725993 (4.9039383349%), MSE reduction=0.0170017520 (9.5673905578%), CI difference=+0.0266718206, Pearson difference=+0.0110078300.
+- This distinction prevents attributing the complete Davis gain to calibration alone: almost all error gain comes from the validation-selected neural/Matrix mixture.
+
+4.12.8 KIBA checkpoint ensemble and calibration
+
+4.12.8.1 Checkpoint evidence
+
+Table 4.12-F. KIBA validation history at the saved metric-specific epochs
+Checkpoint epoch | Validation RMSE | Validation CI | Validation Pearson
+Best RMSE, epoch 89 | 0.3949984060 | 0.8888414778 | 0.8844037652
+Best CI, epoch 83 | 0.3956289600 | 0.8890408351 | 0.8839404583
+Best Pearson, epoch 77 | 0.3954584162 | 0.8889269877 | 0.8845101595
+
+Table 4.12-G. KIBA raw checkpoint results on test (n=11,766)
+Component | RMSE | MSE | CI | Pearson
+Best RMSE checkpoint | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239
+Best CI checkpoint | 0.3912794102 | 0.1530995769 | 0.8923687309 | 0.8869077958
+Best Pearson checkpoint | 0.3910592457 | 0.1529273337 | 0.8920798805 | 0.8873873983
+Train-only entity prior | 0.6001056753 | 0.3601268216 | 0.7832584569 | 0.6995410503
+
+4.12.8.2 Train-only entity prior
+
+Let mu be the training-label global mean. For an entity e with training count n_e and mean label mean_e, the shrunk effect is:
+
+effect_e = (mean_e - mu)*n_e/(n_e+3).
+
+The post-hoc prior for a pair is:
+
+yhat_prior = mu + effect_drug + effect_target.
+
+All means, counts, and effects are computed from training data only. Unseen entities receive zero effect.
+
+4.12.8.3 Nonnegative validation weighting
+
+KIBA stacks the validation predictions of four sources:
+1. Best RMSE checkpoint;
+2. Best CI checkpoint;
+3. Best Pearson checkpoint;
+4. train-only entity prior.
+
+Each source and the validation labels are centered. Nonnegative least squares solves:
+
+w_raw = argmin_(w>=0) ||X_centered*w - y_centered||_2.
+
+The weights are normalized to sum to one. If their sum is effectively zero, the fallback is [1,0,0,0].
+
+Selected weights
+- Best RMSE: 0.3494462240;
+- Best CI: 0.0000000000;
+- Best Pearson: 0.5299880580;
+- entity prior: 0.1205657181.
+
+The Best-CI checkpoint receives zero weight even though its validation CI is the highest, because the nonnegative least-squares mixture minimizes centered validation residuals rather than directly optimizing CI.
+
+After weighting, validation-only affine calibration gives:
+- slope=0.9808899409;
+- intercept=0.2218243047.
+
+Table 4.12-H. KIBA final validation and test result
+Split | RMSE | MSE | CI | Pearson
+Validation | 0.3871737677 | 0.1499035264 | 0.8898791665 | 0.8866025156
+Test | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302
+
+Relative to the raw Best-RMSE checkpoint on test, the final prediction provides:
+- RMSE reduction=0.0069267053 (1.7740353534%);
+- MSE reduction=0.0053610727 (3.5165986925%);
+- CI difference=+0.0006125147;
+- Pearson difference=+0.0022308063.
+
+These are collective checkpoint/entity-prior/calibration gains. An isolated KIBA raw-ensemble-versus-calibrated comparison is NOT AVAILABLE because those intermediate predictions were not saved.
+
+4.12.8.4 Exact evaluation-order note
+
+The KIBA evaluation cell loads each already-frozen checkpoint and computes validation and test predictions before fitting the validation-only nonnegative mixture. It also prints raw test metrics before the mixture is chosen. The weight solver and affine fit receive only validation predictions/labels; test labels are not used for selection, and the report explicitly records test_labels_used_for_selection=false. Thus there is no numerical test-label leakage, although the code does not delay all test computation until after ensemble weights are fixed.
+
+4.12.9 BindingDB_Kd checkpoint ensemble and calibration
+
+4.12.9.1 Validation and test checkpoint evidence
+
+Table 4.12-I. BindingDB_Kd case-08 metric-specific checkpoints
+Checkpoint | Epoch | Validation RMSE | Validation MSE | Validation CI | Validation Pearson | Test RMSE | Test MSE | Test CI | Test Pearson
+Best RMSE | 54 | 0.5948098600 | 0.3537987696 | 0.8802265876 | 0.8912664192 | 0.6280760258 | 0.3944794942 | 0.8743382638 | 0.8800013556
+Best CI | 55 | 0.5966448472 | 0.3559850737 | 0.8821232973 | 0.8910261624 | 0.6249147965 | 0.3905185029 | 0.8745884420 | 0.8818470461
+Best Pearson | 54 | 0.5948127961 | 0.3538022624 | 0.8802297524 | 0.8912658887 | 0.6280754796 | 0.3944788081 | 0.8743423332 | 0.8800011644
+
+Best RMSE and Best Pearson are separate saved files from the same epoch. Their slight numerical differences are preserved exactly as stored.
+
+4.12.9.2 Simplex grid selection
+
+BindingDB_Kd evaluates every three-checkpoint weight vector on a 0.05 simplex grid:
+
+w = [i,j,20-i-j]/20,
+where i=0,...,20 and j=0,...,20-i.
+
+For each candidate weight vector:
+1. form the raw validation checkpoint mixture;
+2. fit affine slope/intercept on validation labels;
+3. calculate calibrated validation RMSE;
+4. retain the candidate with the lowest calibrated validation RMSE.
+
+Unlike Davis, CI and Pearson are not tie-breakers in the BindingDB_Kd grid selector.
+
+Selected case-08 values
+- weights [Best RMSE, Best CI, Best Pearson]=[0.55,0.45,0.00];
+- calibration slope=0.9468190873;
+- calibration intercept=0.3219515204.
+
+Table 4.12-J. BindingDB_Kd selected validation and test result
+Split | RMSE | MSE | CI | Pearson
+Validation | 0.5880739007 | 0.3458309127 | 0.8817892247 | 0.8924090762
+Test | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324
+
+Relative to the raw Best-RMSE checkpoint on test, the selected calibrated checkpoint ensemble gives:
+- RMSE reduction=0.0103298966 (1.6446888861%);
+- MSE reduction=0.0128692140 (3.2623277568%);
+- CI difference=+0.0013803836;
+- Pearson difference=+0.0018640768.
+
+An isolated raw-mixture-versus-affine-calibration decomposition is NOT AVAILABLE because the intermediate checkpoint prediction matrices were not persisted.
+
+4.12.9.3 Exact evaluation-order note
+
+The BindingDB_Kd runner computes validation and test predictions for all three already-selected checkpoints before its validation grid search. The grid search and calibration use only validation predictions/labels, and the stored metrics report records test_labels_used_for_selection=false. Therefore the selected weights and calibration contain no test-label information, although test inference is not delayed until after those post-hoc values are frozen.
+
+4.12.10 Unified Davis ablation checkpoint protocol
+
+The three architectural baselines use a deliberately simpler protocol:
+- save Best RMSE, Best CI, and Best Pearson during training;
+- use validation RMSE staleness for early stopping;
+- designate the Best-RMSE checkpoint as the sole final baseline checkpoint;
+- freeze all three architectures' selected validation results;
+- then run one final test stage sequentially across the three selected Best-RMSE checkpoints;
+- apply no Matrix x5, checkpoint ensemble, identity prior, or affine calibration.
+
+Table 4.12-K. Unified ablation validation selection and untouched test
+Architecture | Best-RMSE epoch | Validation RMSE | Validation MSE | Validation CI | Validation Pearson | Test RMSE | Test MSE | Test CI | Test Pearson
+Concatenation | 45 | 0.5897323659 | 0.3477842634 | 0.8381164330 | 0.7093269371 | 0.5979048158 | 0.3574901687 | 0.8436821976 | 0.7027055517
+Bilinear fusion | 40 | 0.5034624078 | 0.2534743961 | 0.8617479311 | 0.8048493663 | 0.5064508664 | 0.2564924800 | 0.8664851784 | 0.8030027726
+Bidirectional cross-attention | 43 | 0.4273333726 | 0.1826138113 | 0.8908296089 | 0.8660675005 | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346
+
+This uncalibrated protocol is appropriate for the architecture ablation table because it avoids giving any baseline or the standalone-main reference a post-hoc ensemble advantage.
+
+4.12.11 Cross-dataset summary
+
+Table 4.12-L. Final validation-selected prediction protocols
+Dataset | Standalone/reference input | Added validation-selected components | Calibration (slope, intercept) | Final test RMSE | MSE | CI | Pearson
+Davis | adaptive Best-RMSE neural, ep44 | Matrix x5, weights 0.709/0.291 | (1.0228428949, -0.1198054828) | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404
+KIBA | three neural checkpoints | NNLS checkpoint mixture + train-only entity prior | (0.9808899409, 0.2218243047) | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302
+BindingDB_Kd | three neural checkpoints | 0.05-grid checkpoint mixture | (0.9468190873, 0.3219515204) | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324
+
+Table 4.12-M. Direct test gain relative to each dataset's raw Best-RMSE neural checkpoint
+Dataset | RMSE reduction | Relative RMSE reduction | MSE reduction | Relative MSE reduction | CI difference | Pearson difference
+Davis | 0.0206725993 | 4.9039383349% | 0.0170017520 | 9.5673905578% | +0.0266718206 | +0.0110078300
+KIBA | 0.0069267053 | 1.7740353534% | 0.0053610727 | 3.5165986925% | +0.0006125147 | +0.0022308063
+BindingDB_Kd | 0.0103298966 | 1.6446888861% | 0.0128692140 | 3.2623277568% | +0.0013803836 | +0.0018640768
+
+The Davis comparison is neural versus Neural+Matrix x5+calibration. KIBA is raw Best-RMSE neural versus checkpoint/entity-prior/calibration. BindingDB_Kd is raw Best-RMSE neural versus checkpoint ensemble/calibration. The component sets differ, so the percentage gains should not be interpreted as an isolated cross-dataset calibration benchmark.
+
+4.12.12 Leakage controls and protocol integrity
+
+Table 4.12-N. Verified split and isolation records
+Dataset | Train/validation/test | Split identifier | Test labels used for selection | Final protocol note
+Davis | 20,617 / 2,577 / 2,578 | SHA-256 b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3 | false | post-hoc values frozen before one aggregate test stage
+KIBA | 94,125 / 11,766 / 11,766 | warm_label_stratified_80_10_10_v1, seed 42 | false | test predictions/raw metrics computed before validation mixture fit, but never supplied to selector
+BindingDB_Kd | 36,408 / 4,551 / 4,551 | SHA-256 3f2d69381979ba0ad379a11a305715d52008dd6a8701f265fdf37012ccdfd944 | false | test predictions computed before validation grid fit, but never supplied to selector
+Davis ablations | 20,617 / 2,577 / 2,578 | same Davis SHA-256 split | false | one final test stage after all Best-RMSE checkpoints frozen
+
+Additional verified controls
+- Davis final report: optimizer_or_resume_state_reused=false and post_selection_neural_retraining=false.
+- Davis Matrix x5: matrix_training_uses_train_rows_only=true.
+- KIBA entity means/counts: training rows only with shrinkage alpha=3.
+- BindingDB_Kd result: old_notebook_results_loaded_or_compared=false.
+- Affine fits use validation predictions and validation labels only.
+- No stored selector optimizes test RMSE, test CI, or test Pearson.
+
+4.12.13 What calibration can and cannot establish
+
+Supported conclusions
+1. Metric-specific validation checkpoints preserve distinct predictive behaviors rather than assuming one epoch maximizes every metric.
+2. Validation-only post-hoc mixtures improve the final test result over the raw Best-RMSE checkpoint for Davis, KIBA, and BindingDB_Kd in the recorded executions.
+3. Davis provides a direct saved-prediction decomposition showing that the raw neural/Matrix mixture supplies nearly all of the held-out error improvement; affine calibration slightly worsens its test RMSE despite improving validation RMSE.
+4. KIBA's nonnegative solver rejects the Best-CI checkpoint with zero weight and retains complementary Best-RMSE, Best-Pearson, and entity-prior sources.
+5. BindingDB_Kd's validation grid chooses a mixture of Best-RMSE and Best-CI while assigning zero weight to Best-Pearson.
+6. Positive affine slopes preserve the rank-based CI and Pearson correlation of a fixed raw mixture; observed CI/Pearson gains arise from component mixing, not positive affine rescaling.
+
+Unsupported or unavailable conclusions
+- Repeated-seed stability of calibration slopes/weights: NOT AVAILABLE.
+- Confidence intervals for ensemble gains: NOT AVAILABLE.
+- Nested cross-validation of calibration: NOT AVAILABLE.
+- Independent calibration-set evaluation separate from validation: NOT AVAILABLE.
+- Isotonic, Platt, spline, or nonlinear calibration comparison: NOT AVAILABLE.
+- Calibration error, expected calibration error, or reliability diagrams for regression: NOT AVAILABLE.
+- KIBA raw weighted ensemble metrics before affine calibration: NOT AVAILABLE.
+- BindingDB_Kd raw weighted ensemble metrics before affine calibration: NOT AVAILABLE.
+- Test-set selection of any checkpoint/weight/calibration: not performed.
+
+4.12.14 Recommended paper presentation
+
+For the main results table, report both:
+- the standalone neural Best-RMSE checkpoint; and
+- the separately labeled validation-selected post-hoc final prediction.
+
+Suggested labels
+- Davis: “Standalone neural” and “Neural + Matrix x5 (validation-selected, affine-calibrated).”
+- KIBA: “Raw Best-RMSE neural” and “Validation-selected checkpoint + train-only entity-prior ensemble.”
+- BindingDB_Kd: “Raw Best-RMSE checkpoint” and “Validation-selected calibrated checkpoint ensemble.”
+
+Do not describe Matrix x5 or the KIBA entity prior as part of the neural architecture. Do not attribute IG, SmoothGrad, residue gates, causal masking, kinase localization, or functional-group enrichment to the post-hoc ensemble. Those explanations apply only to the selected neural checkpoint.
+
+Safe concise protocol statement
+“Independent validation-RMSE, CI, and Pearson checkpoints were retained during training, while early stopping was governed only by validation-RMSE staleness. Ensemble weights and affine scale/offset were fitted exclusively from validation predictions and labels; stored reports record that test labels were never used for selection. The final standalone neural and post-hoc ensemble results are reported separately.”
+
+4.12.15 Reproducibility sources
+
+Davis
+- gcn-drug-encoder -divse.ipynb
+  Checkpoint thresholds, patience logic, Pareto/composite selector, Matrix x5 training, 0.001 ensemble grid, calibration, and final test-stage ordering.
+- third-code-results/selected_configuration.json
+  Candidate-selection method, weights, tolerances, warnings, and selected configuration.
+- third-code-results/search/01_fixed_global_reference/summary.json
+- third-code-results/search/02_fixed_adaptive_range/summary.json
+  Candidate checkpoint epochs, validation metrics, gate diagnostics, and explanation guards.
+- third-code-results/final-selected/final_report.json
+  Final selected epochs, validation/test metrics, weights, calibration, and integrity flags.
+- third-code-results/final-selected/predictions_and_ensemble.npz
+  Saved validation/test component predictions used for the direct raw-versus-calibrated calculations in Tables 4.12-D and 4.12-E.
+
+KIBA
+- kiba-gcn-esm2.ipynb
+  Checkpointing, early stopping, centered NNLS, train-only entity prior, calibration, and evaluation ordering.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/training_history_gcn_esm2_kiba.json
+  Validation histories and metric-specific epoch evidence.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/training_resume_gcn_esm2_kiba.pt
+  Verified best epoch indices: 89/83/77.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+  Weights, calibration, raw checkpoint tests, entity-prior test, and final validation/test metrics.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/run_manifest.json
+  Latest run identity and fixed configuration.
+
+BindingDB_Kd
+- first-code.ipynb
+  User-facing selection/execution entry point and fixed split output.
+- first_code_experiments.py
+  Three-checkpoint saver, early stopping, simplex grid, affine fit, and evaluation ordering.
+- first_code/08_calibrated_checkpoint_ensemble/run/best_rmse.pt
+- first_code/08_calibrated_checkpoint_ensemble/run/best_ci.pt
+- first_code/08_calibrated_checkpoint_ensemble/run/best_pearson.pt
+  Checkpoints verified at epochs 54, 55, and 54.
+- first_code/08_calibrated_checkpoint_ensemble/run/history.json
+  Sixty-six completed epochs and validation history.
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+  Raw checkpoint validation/test metrics, selected weights, calibration, and final result.
+- first_code/08_calibrated_checkpoint_ensemble/run/run_manifest.json
+  Case-08 configuration and test-isolation flags.
+
+Davis ablations
+- abliations-results-final/davis-unified-ablation-final.ipynb
+  Metric-specific saving, Best-RMSE designation, and one final test stage.
+- abliations-results-final/ablation_results.json
+  Final per-architecture checkpoint epochs and validation/test metrics.
+- abliations-results-final/FINAL_ABLATION_COMPLETE.json
+  test_evaluation_stage_count=1 and test_labels_used_for_tuning=false.
+- abliations-results-final/runs/*/validation_result.json
+- abliations-results-final/runs/*/final_result.json
+  Individual validation selections and untouched-test results.
+
+4.12.16 Verified values summary
+
+Davis
+- Selected neural candidate: fixed_adaptive_range.
+- Best epochs: RMSE=44, CI=29, Pearson=44.
+- Selected post-hoc weights: neural=0.709, Matrix x5=0.291.
+- Calibration: slope=1.0228428949, intercept=-0.1198054828.
+- Standalone neural test: RMSE=0.4215509639, MSE=0.1777052152, CI=0.8828044708, Pearson=0.8669558104.
+- Final test: RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, Pearson=0.8779636404.
+- Raw weighted test RMSE=0.4007098503; affine calibration slightly worsens it to 0.4008783646.
+
+KIBA
+- Best epochs: RMSE=89, CI=83, Pearson=77.
+- Weights [RMSE, CI, Pearson, entity prior]=[0.3494462240, 0, 0.5299880580, 0.1205657181].
+- Calibration: slope=0.9808899409, intercept=0.2218243047.
+- Raw Best-RMSE test: RMSE=0.3904491145, MSE=0.1524505110, CI=0.8924102061, Pearson=0.8874070239.
+- Final test: RMSE=0.3835224091, MSE=0.1470894383, CI=0.8930227209, Pearson=0.8896378302.
+
+BindingDB_Kd case 08
+- Best epochs: RMSE=54, CI=55, Pearson=54.
+- Weights [RMSE, CI, Pearson]=[0.55,0.45,0.00].
+- Calibration: slope=0.9468190873, intercept=0.3219515204.
+- Raw Best-RMSE test: RMSE=0.6280760258, MSE=0.3944794942, CI=0.8743382638, Pearson=0.8800013556.
+- Final test: RMSE=0.6177461292, MSE=0.3816102801, CI=0.8757186474, Pearson=0.8818654324.
+
+Protocol conclusion
+All reported ensemble weights and affine parameters are selected from validation data only. Davis provides the strictest delayed test-stage implementation. KIBA and BindingDB_Kd do not use test labels for selection, but their evaluation code computes test predictions before the validation-only post-hoc selection finishes; this exact ordering should be disclosed if the experimental protocol is described in detail.
+

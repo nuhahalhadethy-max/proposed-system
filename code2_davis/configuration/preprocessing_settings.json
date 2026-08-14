@@ -1,0 +1,12 @@
+{
+  "raw_columns": ["Drug_ID", "Drug", "Target_ID", "Target", "Y"],
+  "raw_affinity_unit": "Kd_nM",
+  "target_transform": "pKd = -log10(Kd_nM / 1e9)",
+  "filters": ["non-missing Drug/Target/Y", "numeric finite positive affinity", "valid canonical SMILES", "non-empty standard-amino-acid protein"],
+  "drug_preprocessing": "RDKit canonical SMILES and molecular graph",
+  "protein_preprocessing": "uppercase; retain standard 20 amino acids",
+  "protein_limit": 1024,
+  "protein_window": "kinase-aware HRD/HCD/HGD, DFG/DYG/DLG, VAIK/VAVK window",
+  "split": "censor-aware label-stratified pair-wise 80/10/10",
+  "seed": 42
+}

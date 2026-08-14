@@ -1,0 +1,29 @@
+{
+  "created_by": "build_system_execution.py",
+  "experiments": {
+    "code1_bindingdb_kd": {
+      "dataset_sha256": "cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924",
+      "split_sha256": "3f2d69381979ba0ad379a11a305715d52008dd6a8701f265fdf37012ccdfd944"
+    },
+    "code2_davis": {
+      "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+      "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3"
+    },
+    "code3_kiba": {
+      "dataset_sha256": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437",
+      "full_precision_predictions": "inference-only checkpoint reevaluation; see outputs/full_precision_predictions/prediction_export_manifest.json",
+      "original_split_sha256": null,
+      "package_generated_split_sha256": "dfd1f66e230a60b8f9820421250422ab6467b950153cb364d68a5928fd8db2fe"
+    },
+    "code4_davis_ablation": {
+      "uses_exact_code2_davis_dataset_and_split": true
+    }
+  },
+  "package": "system-execution",
+  "seed": 42,
+  "shared_resources": [
+    "protein_embeddings_esm2_t30",
+    "torch"
+  ],
+  "test_labels_used_for_selection": false
+}

@@ -1,0 +1,57 @@
+{
+  "name": "fixed_adaptive_range",
+  "configuration": {
+    "name": "fixed_adaptive_range",
+    "gate_mode": "adaptive",
+    "lambda_gate": 3e-06,
+    "dropout": 0.2,
+    "weight_decay": 0.0005,
+    "lr": 5e-05,
+    "lambda_rank": 0.01,
+    "lambda_corr": 0.005,
+    "lambda_nci": 0.0005,
+    "batch_size": 16,
+    "warmup_epochs": 6
+  },
+  "best_epoch": {
+    "rmse": 12,
+    "ci": 12,
+    "pearson": 12
+  },
+  "validation": {
+    "rmse": 0.47871839776692277,
+    "mse": 0.2291713043605297,
+    "ci": 0.878907397959963,
+    "pearson": 0.8213254979710529
+  },
+  "generalization_gap": 0.041811209239845326,
+  "gates": {
+    "mean_gate": 0.3879389586111442,
+    "mean_gate_std": 0.04654528766253654,
+    "active_fraction": 0.19292126545468602,
+    "active_fraction_std": 0.10867540393679004,
+    "active_fraction_min": 0.0,
+    "active_fraction_max": 0.6231454014778137,
+    "entropy": 0.6337121708660474,
+    "neff_fraction": 0.9566773911016506,
+    "low_saturation_fraction": 0.0,
+    "high_saturation_fraction": 0.0,
+    "within_target_range_fraction": 0.7927823050058207,
+    "near_all_active_samples": 0,
+    "near_all_zero_samples": 0,
+    "sample_count": 2577,
+    "active": 0.19292126545468602,
+    "n_eff": 0.9566773911016506,
+    "mean_length": 682.9251098632812
+  },
+  "explanation_probe": {
+    "probe_drug_id": "16725726",
+    "probe_target_id": "SRMS",
+    "attribution_gate_corr": 0.1336453285529831,
+    "causal_masking_ratio": 5.994244132993285,
+    "kinase_attribution_enrichment": 0.9490631222724915,
+    "kinase_gate_enrichment": 0.992933452129364
+  },
+  "epochs_completed": 12,
+  "signature": "d2993341ec9177aef356efb472e59642efff974273d5f11a0d55728c978bc9e6"
+}

@@ -1,0 +1,1632 @@
+[
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Device: cuda\nFloat32 matmul precision: high\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "After read/range check: 56883 (-119 outside [2.0, 12.0])\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "After cleaning: 56876\nAfter length filter: 55956 (-920)\nAfter pair aggregation: 55916 (-40 repeated rows)\n\nSamples: 55916 | Drugs: 17546 | Proteins: 1475 | Replicates represented: 55956\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "ESM2 t30 loaded\nPre-computing protein embeddings (saved to disk)...\n"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  0%|                                                                                         | 0/1475 [00:00<?, ?it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 92%|████████████████████████████████████████████████████████████████████▉      | 1356/1475 [00:00<00:00, 13549.87it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r100%|███████████████████████████████████████████████████████████████████████████| 1475/1475 [00:00<00:00, 13875.99it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Done. Files: 1475\nLRU embedding loader ready (1475 proteins; maxsize=2048)\nESM2 freed\nBuilding drug graph cache...\n"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  0%|                                                                                        | 0/17546 [00:00<?, ?it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  1%|▊                                                                           | 193/17546 [00:00<00:09, 1915.39it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  2%|█▋                                                                          | 392/17546 [00:00<00:08, 1953.33it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  3%|██▌                                                                         | 593/17546 [00:00<00:08, 1974.56it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  5%|███▌                                                                        | 833/17546 [00:00<00:07, 2137.68it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  6%|████▍                                                                      | 1047/17546 [00:00<00:08, 2042.96it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  7%|█████▌                                                                     | 1296/17546 [00:00<00:07, 2186.42it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r  9%|██████▍                                                                    | 1516/17546 [00:00<00:08, 1950.83it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 10%|███████▎                                                                   | 1716/17546 [00:00<00:08, 1822.78it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 11%|████████▎                                                                  | 1934/17546 [00:00<00:08, 1918.98it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 12%|█████████▏                                                                 | 2145/17546 [00:01<00:07, 1970.25it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 13%|██████████                                                                 | 2346/17546 [00:01<00:08, 1886.65it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 14%|██████████▊                                                                | 2539/17546 [00:01<00:07, 1896.14it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 16%|███████████▋                                                               | 2742/17546 [00:01<00:07, 1931.65it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 17%|████████████▌                                                              | 2937/17546 [00:01<00:07, 1895.08it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 18%|█████████████▍                                                             | 3150/17546 [00:01<00:07, 1959.96it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 19%|██████████████▍                                                            | 3366/17546 [00:01<00:07, 2015.29it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 20%|███████████████▎                                                           | 3574/17546 [00:01<00:06, 2031.27it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 22%|████████████████▏                                                          | 3797/17546 [00:01<00:06, 2086.81it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 23%|█████████████████▏                                                         | 4007/17546 [00:02<00:06, 1965.45it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 24%|█████████████████▉                                                         | 4206/17546 [00:02<00:06, 1964.01it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 25%|██████████████████▊                                                        | 4404/17546 [00:02<00:08, 1528.10it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 26%|███████████████████▋                                                       | 4598/17546 [00:02<00:07, 1625.86it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 27%|████████████████████▍                                                      | 4774/17546 [00:02<00:08, 1592.03it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 28%|█████████████████████▏                                                     | 4943/17546 [00:02<00:08, 1471.90it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 29%|██████████████████████                                                     | 5159/17546 [00:02<00:07, 1643.75it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 30%|██████████████████████▊                                                    | 5344/17546 [00:02<00:07, 1696.13it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 31%|███████████████████████▌                                                   | 5524/17546 [00:02<00:06, 1722.23it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 32%|████████████████████████▎                                                  | 5701/17546 [00:03<00:06, 1713.92it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 33%|█████████████████████████                                                  | 5876/17546 [00:03<00:07, 1660.46it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 35%|█████████████████████████▉                                                 | 6075/17546 [00:03<00:06, 1750.57it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 36%|██████████████████████████▊                                                | 6286/17546 [00:03<00:06, 1850.74it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 37%|███████████████████████████▋                                               | 6477/17546 [00:03<00:05, 1864.63it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 38%|████████████████████████████▍                                              | 6665/17546 [00:03<00:07, 1551.42it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 39%|█████████████████████████████▏                                             | 6835/17546 [00:03<00:06, 1587.62it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 40%|██████████████████████████████▏                                            | 7073/17546 [00:03<00:05, 1798.07it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 41%|███████████████████████████████                                            | 7264/17546 [00:03<00:05, 1826.51it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 43%|███████████████████████████████▉                                           | 7478/17546 [00:04<00:05, 1912.52it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 44%|████████████████████████████████▉                                          | 7702/17546 [00:04<00:04, 2003.87it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 45%|█████████████████████████████████▊                                         | 7921/17546 [00:04<00:04, 2055.02it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 46%|██████████████████████████████████▋                                        | 8129/17546 [00:04<00:04, 2035.44it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 48%|███████████████████████████████████▊                                       | 8366/17546 [00:04<00:04, 2133.28it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 49%|████████████████████████████████████▊                                      | 8598/17546 [00:04<00:04, 2185.07it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 50%|█████████████████████████████████████▋                                     | 8818/17546 [00:04<00:04, 2002.71it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 51%|██████████████████████████████████████▌                                    | 9022/17546 [00:04<00:04, 1869.67it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 53%|███████████████████████████████████████▍                                   | 9218/17546 [00:04<00:04, 1891.49it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 54%|████████████████████████████████████████▏                                  | 9411/17546 [00:05<00:05, 1370.39it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 55%|████████████████████████████████████████▉                                  | 9584/17546 [00:05<00:05, 1448.79it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 56%|█████████████████████████████████████████▋                                 | 9755/17546 [00:05<00:05, 1509.90it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 57%|██████████████████████████████████████████▋                                | 9976/17546 [00:05<00:04, 1684.71it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 58%|██████████████████████████████████████████▊                               | 10158/17546 [00:05<00:04, 1669.52it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 59%|███████████████████████████████████████████▌                              | 10334/17546 [00:05<00:04, 1617.45it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 60%|████████████████████████████████████████████▍                             | 10548/17546 [00:05<00:03, 1755.81it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 61%|█████████████████████████████████████████████▎                            | 10730/17546 [00:05<00:04, 1578.60it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 62%|██████████████████████████████████████████████▏                           | 10948/17546 [00:06<00:03, 1733.20it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 63%|██████████████████████████████████████████████▉                           | 11129/17546 [00:06<00:03, 1728.22it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 65%|███████████████████████████████████████████████▊                          | 11339/17546 [00:06<00:03, 1828.39it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 66%|████████████████████████████████████████████████▌                         | 11527/17546 [00:06<00:03, 1777.60it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 67%|█████████████████████████████████████████████████▍                        | 11731/17546 [00:06<00:03, 1851.08it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 69%|██████████████████████████████████████████████████▊                       | 12035/17546 [00:06<00:02, 2187.90it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 70%|███████████████████████████████████████████████████▋                      | 12258/17546 [00:06<00:02, 2016.07it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 71%|████████████████████████████████████████████████████▌                     | 12465/17546 [00:06<00:02, 1922.44it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 72%|█████████████████████████████████████████████████████▌                    | 12686/17546 [00:06<00:02, 1997.66it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 73%|██████████████████████████████████████████████████████▎                   | 12890/17546 [00:07<00:02, 1926.18it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 75%|███████████████████████████████████████████████████████▏                  | 13096/17546 [00:07<00:02, 1960.39it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 76%|████████████████████████████████████████████████████████▏                 | 13318/17546 [00:07<00:02, 2030.84it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 77%|█████████████████████████████████████████████████████████                 | 13530/17546 [00:07<00:01, 2053.48it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 78%|█████████████████████████████████████████████████████████▉                | 13751/17546 [00:07<00:01, 2095.90it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 80%|██████████████████████████████████████████████████████████▉               | 13962/17546 [00:07<00:01, 2000.26it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 81%|███████████████████████████████████████████████████████████▊              | 14183/17546 [00:07<00:01, 2057.08it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 82%|████████████████████████████████████████████████████████████▋             | 14391/17546 [00:07<00:01, 1844.91it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 83%|█████████████████████████████████████████████████████████████▍            | 14581/17546 [00:07<00:01, 1827.70it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 84%|██████████████████████████████████████████████████████████████▎           | 14786/17546 [00:08<00:01, 1886.13it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 85%|███████████████████████████████████████████████████████████████▏          | 14978/17546 [00:08<00:01, 1676.21it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 87%|████████████████████████████████████████████████████████████████          | 15203/17546 [00:08<00:01, 1824.30it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 88%|█████████████████████████████████████████████████████████████████         | 15427/17546 [00:08<00:01, 1934.83it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 89%|█████████████████████████████████████████████████████████████████▉        | 15626/17546 [00:08<00:01, 1912.73it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 90%|██████████████████████████████████████████████████████████████████▋       | 15821/17546 [00:08<00:00, 1728.46it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 91%|███████████████████████████████████████████████████████████████████▍      | 16000/17546 [00:08<00:01, 1481.20it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 92%|████████████████████████████████████████████████████████████████████▏     | 16176/17546 [00:08<00:00, 1547.20it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 93%|█████████████████████████████████████████████████████████████████████▏    | 16394/17546 [00:08<00:00, 1708.14it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 94%|█████████████████████████████████████████████████████████████████████▉    | 16578/17546 [00:09<00:00, 1741.21it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 96%|██████████████████████████████████████████████████████████████████████▋   | 16759/17546 [00:09<00:00, 1719.74it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 97%|███████████████████████████████████████████████████████████████████████▌  | 16962/17546 [00:09<00:00, 1803.77it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 98%|████████████████████████████████████████████████████████████████████████▍ | 17173/17546 [00:09<00:00, 1888.24it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r 99%|█████████████████████████████████████████████████████████████████████████▍| 17410/17546 [00:09<00:00, 2027.34it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\r100%|██████████████████████████████████████████████████████████████████████████| 17546/17546 [00:09<00:00, 1836.05it/s]"
+  },
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Cached 17546 drugs\nCaching atom interaction types...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Atom types cached for 17546 drugs\nTrain: 44732 | Valid: 5592 | Test: 5592\npKd means: {'train': 6.0543, 'valid': 6.0587, 'test': 6.051}\nWarm-split overlap audit: {'valid_drugs_seen': 0.7563, 'valid_targets_seen': 0.9955, 'test_drugs_seen': 0.7418, 'test_targets_seen': 0.992}\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Length-bucketed training batches: enabled\ntorch.compile: disabled (set DTI_COMPILE=1 to opt in)\nNo optimizer resume state found; warm-started from surviving best-RMSE weights\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Surviving rmse checkpoint validation: RMSE=0.6815 CI=0.8789 r=0.8973\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Surviving ci checkpoint validation: RMSE=0.6815 CI=0.8789 r=0.8973\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Surviving pearson checkpoint validation: RMSE=0.6815 CI=0.8789 r=0.8973\n\n============================================================\nv18.2 GCN + BindingDB Kd + LOGIT_SHIFT=+0.0 — loss = MSE + NCI\n  LAMBDA_GATE=0.0 (off) | LAMBDA_NCI=0.0005 (on)\n============================================================\nSteps per epoch: 5592\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step    0/5592 | CPU=3.5GB GPU=0.1/0.6GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step  200/5592 | CPU=4.4GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step  400/5592 | CPU=4.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step  600/5592 | CPU=4.9GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step  800/5592 | CPU=5.1GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 1000/5592 | CPU=5.2GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 1200/5592 | CPU=5.4GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 1400/5592 | CPU=5.4GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 1600/5592 | CPU=5.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 1800/5592 | CPU=5.6GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 2000/5592 | CPU=5.6GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 2200/5592 | CPU=5.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 2400/5592 | CPU=5.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 2600/5592 | CPU=5.8GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 2800/5592 | CPU=5.8GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 3000/5592 | CPU=5.8GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 3200/5592 | CPU=5.9GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 3400/5592 | CPU=5.9GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 3600/5592 | CPU=6.0GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 3800/5592 | CPU=6.0GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 4000/5592 | CPU=6.0GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 4200/5592 | CPU=6.0GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 4400/5592 | CPU=6.1GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 4600/5592 | CPU=6.1GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 4800/5592 | CPU=6.1GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 5000/5592 | CPU=6.1GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 5200/5592 | CPU=6.2GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  1 step 5400/5592 | CPU=6.2GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 1 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   1 | Train=0.3270 | Val=0.6913 CI=0.8798 r=0.8956 G=0.242 A=110 Ne=238 | lr=4.0e-05 | 309s  * CI\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step    0/5592 | CPU=6.2GB GPU=0.1/0.3GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step  200/5592 | CPU=6.2GB GPU=0.1/1.0GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step  400/5592 | CPU=6.2GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step  600/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step  800/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 1000/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 1200/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 1400/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 1600/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 1800/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 2000/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 2200/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 2400/5592 | CPU=6.3GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 2600/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 2800/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 3000/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 3200/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 3400/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 3600/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 3800/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 4000/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 4200/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 4400/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 4600/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 4800/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 5000/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 5200/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  2 step 5400/5592 | CPU=6.4GB GPU=0.1/1.2GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 2 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   2 | Train=0.3528 | Val=0.7025 CI=0.8763 r=0.8934 G=0.240 A=106 Ne=244 | lr=4.0e-05 | 250s\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step    0/5592 | CPU=6.4GB GPU=0.1/0.5GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step  200/5592 | CPU=6.4GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step  400/5592 | CPU=6.4GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step  600/5592 | CPU=6.4GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step  800/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 1000/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 1200/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 1400/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 1600/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 1800/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 2000/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 2200/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 2400/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 2600/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 2800/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 3000/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 3200/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 3400/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 3600/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 3800/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 4000/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 4200/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 4400/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 4600/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 4800/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 5000/5592 | CPU=6.6GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 5200/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  3 step 5400/5592 | CPU=6.5GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 3 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   3 | Train=0.3624 | Val=0.6982 CI=0.8750 r=0.8910 G=0.242 A=108 Ne=240 | lr=4.0e-05 | 248s\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step    0/5592 | CPU=6.5GB GPU=0.1/0.3GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step  200/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step  400/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step  600/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step  800/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 1000/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 1200/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 1400/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 1600/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 1800/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 2000/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 2200/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 2400/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 2600/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 2800/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 3000/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 3200/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 3400/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 3600/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 3800/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 4000/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 4200/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 4400/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 4600/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 4800/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 5000/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 5200/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  4 step 5400/5592 | CPU=6.6GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 4 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   4 | Train=0.3569 | Val=0.6947 CI=0.8748 r=0.8929 G=0.241 A=108 Ne=240 | lr=3.9e-05 | 246s\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step    0/5592 | CPU=6.6GB GPU=0.1/0.4GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step  200/5592 | CPU=6.6GB GPU=0.1/0.6GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step  400/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step  600/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step  800/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 1000/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 1200/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 1400/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 1600/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 1800/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 2000/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 2200/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 2400/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 2600/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 2800/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 3000/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 3200/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 3400/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 3600/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 3800/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 4000/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 4200/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 4400/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 4600/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 4800/5592 | CPU=6.6GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 5000/5592 | CPU=6.7GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 5200/5592 | CPU=6.7GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  5 step 5400/5592 | CPU=6.7GB GPU=0.1/0.8GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 5 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   5 | Train=0.3514 | Val=0.6879 CI=0.8756 r=0.8941 G=0.239 A=108 Ne=237 | lr=3.9e-05 | 245s\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step    0/5592 | CPU=6.7GB GPU=0.1/0.4GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step  200/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step  400/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step  600/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step  800/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 1000/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 1200/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 1400/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 1600/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 1800/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 2000/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 2200/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 2400/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 2600/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 2800/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 3000/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 3200/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 3400/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 3600/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 3800/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 4000/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 4200/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 4400/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 4600/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 4800/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 5000/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 5200/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  6 step 5400/5592 | CPU=6.7GB GPU=0.1/0.7GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 6 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   6 | Train=0.3497 | Val=0.6947 CI=0.8764 r=0.8941 G=0.246 A=112 Ne=239 | lr=3.8e-05 | 244s\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step    0/5592 | CPU=6.7GB GPU=0.1/0.5GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step  200/5592 | CPU=6.7GB GPU=0.1/0.6GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step  400/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step  600/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step  800/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 1000/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 1200/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 1400/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 1600/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 1800/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 2000/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 2200/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 2400/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 2600/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 2800/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 3000/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 3200/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 3400/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 3600/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 3800/5592 | CPU=6.7GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 4000/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 4200/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 4400/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 4600/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 4800/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 5000/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 5200/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  ep  7 step 5400/5592 | CPU=6.8GB GPU=0.1/0.9GB\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  → epoch 7 training done, starting validation...\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Ep   7 | Train=0.3459 | Val=0.6912 CI=0.8763 r=0.8936 G=0.243 A=110 Ne=237 | lr=3.7e-05 | 245s\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "  resume state saved -> training_resume_v18_2_gcn_bdb.pt\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Early stopping: no RMSE improvement for 7 epochs\n\n============================================================\nTraining: 1787s (29.8 min)\nBest RMSE: 0.6815 @ep0 | CI: 0.8798 @ep1 | Pearson: 0.8973 @ep0\n============================================================\n\nTest Results:\n====================================================================\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Best RMSE    -> RMSE=0.6929 | MSE=0.4800 | CI=0.8821 | Pearson=0.8973\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Best CI      -> RMSE=0.6941 | MSE=0.4817 | CI=0.8822 | Pearson=0.8980\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Best Pearson -> RMSE=0.6929 | MSE=0.4801 | CI=0.8821 | Pearson=0.8973\n====================================================================\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Curves and machine-readable history saved\n\n======================================================================\nv18.2 GCN + BindingDB Kd + LOGIT_SHIFT — TRAINING + EXPLAINABILITY READY\n======================================================================\n  Dataset                    : BindingDB Kd\n  Drug encoder               : DrugGCN (GCNConv x 3)\n  Auxiliary losses kept (1)  : nci_guided_loss\n  LAMBDA_GATE                : 0.0  (معطّلة)\n  LAMBDA_NCI                 : 0.0005  (شغالة)\n  LOGIT_SHIFT (diagnostic)   : +0.00\n  LAMBDA_GATE_LOCALITY       : 0.0  (removed)\n  LAMBDA_MOTIF               : 0.0  (removed)\n  LAMBDA_DIVERSITY           : 0.0  (removed)\n  LAMBDA_ALIGN               : 0.0  (removed)\n  Atom-type cache (drugs)    : 17546\n  Locality sigma=26.0 scale=2.0\n  BATCH=8 | EPOCHS=30 | WARMUP=2\n  MAX_TRAIN_LEN=1024 | LRU embedding cache: CacheInfo(hits=384345, misses=1475, maxsize=2048, currsize=1475)\n======================================================================\n"
+  }
+]

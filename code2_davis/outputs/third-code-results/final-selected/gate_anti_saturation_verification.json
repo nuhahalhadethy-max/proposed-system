@@ -1,0 +1,41 @@
+{
+  "gate_audit": {
+    "validation": {
+      "sample_count": 2577,
+      "near_zero_active_samples": 11,
+      "near_all_active_samples": 0,
+      "near_all_zero_samples": 0,
+      "near_zero_active_fraction": 0.004268529297632906,
+      "near_all_active_fraction": 0.0,
+      "substantial_near_saturation": false,
+      "no_near_all_active": true,
+      "no_near_all_zero": true,
+      "mean_active_fraction": 0.23098715714491228,
+      "std_active_fraction": 0.1310618710101388,
+      "minimum_active_fraction": 0.001953125,
+      "maximum_active_fraction": 0.7440381646156311,
+      "within_5_to_30_percent": 0.6697710516103997,
+      "mean_gate": 0.33753320676819226,
+      "mean_entropy": 0.5105332724683544,
+      "mean_effective_residue_fraction": 0.8147880243246621,
+      "mean_low_saturation_fraction": 0.0046572145465819245,
+      "mean_high_saturation_fraction": 0.0018249342988632246
+    }
+  },
+  "validation_explanation_probe": {
+    "probe_drug_id": "16725726",
+    "probe_target_id": "SRMS",
+    "attribution_gate_corr": 0.1966178029382772,
+    "causal_masking_ratio": 3.0687610687610687,
+    "kinase_attribution_enrichment": 1.1291018724441528,
+    "kinase_gate_enrichment": 0.8145526051521301
+  },
+  "final_model_acceptance_checks": {
+    "validation_near_saturation_at_most_20_percent": true,
+    "validation_preferred_range_coverage_at_least_35_percent": true,
+    "causal_masking_preserved": true,
+    "kinase_attribution_not_failed": true,
+    "kinase_gate_localization_not_failed": true
+  },
+  "final_model_accepted": true
+}

@@ -1,0 +1,32 @@
+{
+  "run_signature": "15477670093d71de3dfec9e6f1fcb6b76cd2c1ddcfbbbab02dbd4234779bffa8",
+  "config": {
+    "dataset_sha256": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437",
+    "pairs": 117657,
+    "seed": 42,
+    "split": "warm_label_stratified_80_10_10_v1",
+    "max_protein_len": 1024,
+    "protein_window": "kinase_aware_v1",
+    "batch_size": 12,
+    "hidden": 384,
+    "heads": 8,
+    "n_gcn": 3,
+    "n_cross": 2,
+    "logit_shift": 0.0,
+    "identity_features": true,
+    "identity_dim": 64,
+    "dropout": 0.12,
+    "lambda_gate": 0.0,
+    "lambda_nci": 0.0002,
+    "lambda_rank": 0.02,
+    "lambda_corr": 0.02,
+    "learning_rate": 8e-05,
+    "identity_lr": 0.0002,
+    "weight_decay": 0.0002,
+    "epochs": 90,
+    "warmup_epochs": 5,
+    "entity_prior": "train_only_shrunk_drug_plus_target_alpha3"
+  },
+  "python": "3.11.9",
+  "torch": "2.11.0+cu130"
+}

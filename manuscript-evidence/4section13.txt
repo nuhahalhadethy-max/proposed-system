@@ -1,0 +1,375 @@
+4.13 Model Interpretability and Causal Validation
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.13. It records the implemented explanation pipeline, population-level gate diagnostics, controlled gate comparison, held-out residue and atom case studies, kinase-region localization, functional-group/cross-attention enrichment, causal masking results, controls, evidentiary limits, and exact reproducibility sources for the latest finalized Davis, KIBA, and BindingDB_Kd runs. Numerical values are copied from saved artifacts, executed notebook outputs, or calculated directly from stored per-residue files. A requested result that was not preserved is marked NOT AVAILABLE.
+
+Evidence boundary
+- Davis explanations belong only to the winning fixed_adaptive_range standalone neural GCN+ESM2 checkpoint (Best-RMSE epoch 44). They do not explain Matrix x5 or the final Neural+Matrix x5 ensemble.
+- KIBA explanations were run after reloading best_rmse_gcn_esm2_kiba.pt. They therefore explain the standalone Best-RMSE neural checkpoint, not the later entity-prior ensemble or affine calibration.
+- BindingDB_Kd explanations belong to the representative Best-RMSE neural checkpoint for 08_calibrated_checkpoint_ensemble. The representative checkpoint was chosen because it had the largest validation-selected ensemble weight (0.55). The residue and atom maps do not explain the mixed/calibrated output.
+- Cross-attention scores are learned neural associations, not experimentally measured physical contacts.
+- Gate and attribution values in the saved case-study tables are normalized within each analyzed protein window. They support within-sample ranking and localization; their absolute magnitude should not be compared across samples as if it were a calibrated probability.
+- Case studies are descriptive held-out examples. They are not a substitute for an isolated architectural ablation or biological wet-lab validation.
+
+4.13.1 Explainable prediction scope
+
+Table 4.13-A. Final components and explanation scope
+Dataset | Neural checkpoint explained | Final post-hoc predictor | Does the explanation cover the post-hoc component?
+Davis | fixed_adaptive_range Best-RMSE, epoch 44 | Neural + Matrix x5 | No; neural component only
+KIBA | config_15477670093d Best-RMSE, epoch 89 | calibrated neural-checkpoint/entity-prior combination | No; Best-RMSE neural component only
+BindingDB_Kd | case 08 Best-RMSE, epoch 54 | validation-weighted, affinely calibrated checkpoint ensemble | No; representative Best-RMSE neural component only
+
+This separation is essential. Integrated gradients, smoothed Gradient×Input, residue gates, atom masking, cross-attention, kinase localization, functional-group enrichment, and residue perturbation are properties of the differentiable neural path. They must not be presented as explanations of Matrix x5, an entity-prior component, or an affine calibration layer.
+
+4.13.2 Multi-level interpretation pipeline
+
+The finalized explanation workflow analyzes one prediction at four linked levels:
+1. residue attribution: integrated gradients and noise-averaged Gradient×Input;
+2. learned selection: drug-conditioned residue gates;
+3. cross-modal association: drug-atom-to-protein-residue cross-attention;
+4. causal sensitivity: residue and atom perturbation followed by re-evaluation of affinity.
+
+Protein integrated gradients
+Let E be the ESM2 residue-embedding tensor and B a protein-mean reference tensor repeated across the sequence. For M interpolation steps,
+
+IG(E) = (E - B) * (1/M) * sum_(m=1..M) d f[B + (m/M)(E-B)] / dE.
+
+The residue score is the L2 norm over embedding dimensions and is normalized by the maximum score within the current protein window.
+
+- BindingDB_Kd uses M=8 steps in the saved explainer.
+- Davis/KIBA use the corresponding notebook implementation and a protein-mean reference.
+- The reference is a neutral embedding derived from the same protein window; it is not a biological residue-deletion reference.
+
+Noise-averaged Gradient×Input stability map
+For perturbed embeddings E + epsilon_s, the stored secondary attribution is the average absolute Gradient×Input magnitude:
+
+SGxI_r = (1/S) * sum_s sum_d |(d f(E+epsilon_s)/dE_r,d) * (E_r,d+epsilon_s,r,d)|.
+
+Important terminology: the notebooks/files sometimes call this value "SmoothGrad", but the implementation is noise-averaged Gradient×Input, not canonical SmoothGrad. Paper text should use "smoothed Gradient×Input" or state the implementation explicitly.
+
+Stabilized residue attribution
+The primary BindingDB and Davis/KIBA case-study ranking combines the two normalized maps:
+
+A_r = normalize[0.75 * IG_r + 0.25 * SGxI_r].
+
+Drug-conditioned gate map
+The trained model produces one sigmoid gate g_r for each valid residue after conditioning on the paired drug representation. Saved case-study gate maps are divided by their within-window maximum before reporting. A residue is counted as active when its reported gate exceeds 0.5.
+
+Atom importance and functional groups
+- Gradient evidence: absolute atom-feature Gradient×Input.
+- Perturbation evidence: absolute prediction change after zeroing one atom's feature vector.
+- BindingDB fused atom score: normalize[(gradient score + 2 * atom-masking score)/3].
+- RDKit SMARTS matches aggregate atom scores into available groups such as amine, carbonyl, amide, ether, aromatic ring, halogen, sulfonamide, hydroxyl, carboxylic acid, and pyridine.
+
+Cross-attention extraction
+The first trained drug-to-protein cross-attention layer is replayed along the trained path after the drug-conditioned gate and local protein attention. Averaging over drug atoms gives a residue-level cross-attention profile. The full atom-by-residue matrix supports functional-group-to-protein-region enrichment analysis.
+
+Kinase anchors and regions
+The analysis searches the model window for HRD/HRD-like, DFG/DFG-like, VAIK-like, and LGQGAFG-like patterns. Kinase regions are constructed only when a coherent HRD-to-DFG ordering and spacing is detected. Region labels include the P-loop, alpha-C helix, pre-DFG region, hinge, catalytic loop, and activation loop. When this coherence test fails, region means are not reported.
+
+4.13.3 Causal residue masking
+
+For each selected sample, the explainer ranks residues by stabilized attribution. The top k residues and a seeded random set drawn outside that top set are perturbed independently by replacing their embedding with the protein-window mean embedding. Let Delta_top,j and Delta_random,j be the absolute changes in predicted affinity. The reported causal ratio is:
+
+Causal ratio = mean_j(Delta_top,j) / max[mean_j(Delta_random,j), epsilon].
+
+Interpretation
+- A ratio above 1 means the selected residues were more influential than the sampled random residues under this perturbation.
+- The test establishes model sensitivity, not biochemical causality in the interventionist laboratory sense.
+- The result depends on the masking reference, selected k, and seeded random comparison.
+- BindingDB saved k=8 top and k=8 random residues with every absolute delta.
+- Davis and KIBA final outputs preserved the ratio but not both raw mean changes.
+- Untrained/random-model causal masking controls: NOT AVAILABLE.
+- Multiple-random-draw confidence intervals: NOT AVAILABLE.
+
+4.13.4 Population-level gate stability
+
+Table 4.13-B. Davis adaptive-gate diagnostics on the full validation split (n=2,577)
+Statistic | Verified value
+Mean gate | 0.3375332068
+Mean active fraction, gate > 0.5 | 0.2309871571
+Active-fraction population SD | 0.1310618710
+Minimum per-sample active fraction | 0.0019531250
+Maximum per-sample active fraction | 0.7440381646
+Samples within preferred 5-30% active range | 0.6697710516 (66.977105%)
+Near-zero-active samples | 11/2,577 (0.426853%)
+Near-all-active samples | 0/2,577 (0%)
+Near-all-zero samples | 0/2,577 (0%)
+Mean gate entropy | 0.5105332725
+Mean effective-residue fraction | 0.8147880243
+Residue values <= 0.02 | 0.0046572145
+Residue values >= 0.98 | 0.0018249343
+
+Per-sample mean-gate distribution across the same validation split:
+- mean=0.3375332068
+- median=0.3403034210
+- population SD=0.0985674053
+- minimum=0.0776047781
+- maximum=0.6336725354
+
+Table 4.13-C. Davis validation gate behavior by protein-window length
+Window length | Samples | Mean gate | Mean active fraction | Active-fraction SD
+<=256 | 6 | 0.3223406374 | 0.2327823639 | 0.0759201856
+257-512 | 834 | 0.3634725249 | 0.2754994679 | 0.1325661910
+513-1,024 | 1,737 | 0.3251312287 | 0.2096088967 | 0.1249714519
+>1,024 | 0 | NOT AVAILABLE | NOT AVAILABLE | NOT AVAILABLE
+
+The model input window is capped at 1,024 residues, so this table characterizes window length rather than untruncated full-sequence length.
+
+Same-protein/different-drug evidence
+- 378 validation target identifiers have at least two paired drugs.
+- The largest stored pair-level active-fraction range occurs for target NEK5: n=10 drugs, minimum=0.1087570637 for drug 24180719, maximum=0.7189265490 for drug 9884685, range=0.6101694852.
+- This verifies that aggregate gate activation changes across drug pairs for the same target.
+- Full gate vectors for these validation pairs were not saved. Therefore same-target gate-vector correlations, mean absolute gate differences, and top-k overlap are NOT AVAILABLE.
+
+Additional dataset diagnostics
+- BindingDB_Kd selected diagnostic pair: valid gate min=0.0084395753, mean=0.2893495262, max=0.9996440411, active fraction=0.1696035266 over a 454-residue window.
+- KIBA executed valid-gate batch diagnostic: min=0.003157, mean=0.140771, max=0.748467, mean active fraction=0.005971.
+- Complete validation-distribution gate statistics analogous to Davis are NOT AVAILABLE for KIBA and BindingDB_Kd.
+
+4.13.5 Controlled global-versus-adaptive gate evidence
+
+Both Davis candidates used the same architecture, fixed split, seed, optimizer settings, losses, and training budget. Selection used validation data only.
+
+Table 4.13-D. Controlled Davis validation comparison
+Measure | fixed_global_reference | fixed_adaptive_range | Adaptive change
+RMSE | 0.4224910423 | 0.4044305668 | -0.0180604755
+MSE | 0.1784986808 | 0.1635640834 | -0.0149345975 (-8.366783% error)
+CI | 0.8727234403 | 0.8858159690 | +0.0130925287
+Pearson | 0.8643763890 | 0.8765626483 | +0.0121862592
+Train-validation RMSE gap | 0.2361600552 | 0.2198277589 | -0.0163322963
+Mean gate | 0.5709281966 | 0.3375331816 | -0.2333950150
+Active fraction | 0.5731595229 | 0.2309849512 | -0.3421745717
+Preferred-range coverage | 0.2421420256 | 0.6697710516 | +0.4276290260
+Near-zero samples | 46 | 11 | -35
+Near-all-active samples | 768 | 0 | -768
+Fixed-probe causal ratio | 2.1126266319 | 2.9839827507 | +0.8713561188 (+41.245155%)
+Kinase attribution enrichment | 0.9838751554 | 1.1290552616 | +0.1451801062
+Kinase gate enrichment | 1.0692030191 | 0.8145526052 | -0.2546504139
+
+This is the strongest controlled evidence for the gate design. The adaptive mechanism improved validation RMSE/MSE, CI, Pearson, generalization gap, gate-range coverage, saturation behavior, fixed-probe causal ratio, and kinase attribution enrichment simultaneously. Kinase gate enrichment itself decreased, so it must not be claimed that every interpretability statistic improved.
+
+The isolated contribution of gating relative to an otherwise identical no-gate full model is NOT AVAILABLE. The Davis bidirectional-cross-attention ablation removes the gate together with local protein attention, entmax pooling, and auxiliary supervision; it cannot isolate the gate alone.
+
+4.13.6 Held-out causal-validation summary
+
+Table 4.13-E. Final neural case studies
+Dataset | Drug | Target | True affinity | Neural prediction | Absolute error | Active residues/fraction | Attribution-gate correlation | Causal ratio
+Davis | 16722836 | INSRR | pKd 5.7958800173 | 5.8634328842 | 0.0675528669 | 141/1,024 = 0.1376953125 | 0.2998522855 | 98.5676693592x
+Davis | 447077 | MARK3 | pKd 6.1307682803 | 5.0079746246 | 1.1227936556 | 269/753 = 0.3572377158 | 0.2473927392 | 59.6313131313x
+KIBA | CHEMBL209534 | P10721 | KIBA 11.9999984170 | 11.9882 (displayed) | 0.0118 from displayed value | 9/976 = 0.0092213115 | 0.5295 | 69.05x
+KIBA | CHEMBL1164180 | O60674 | KIBA 13.5000078220 | 12.2044 (displayed) | 1.2956 from displayed value | 41/1,024 = 0.0400390625 | 0.3836 | 71.50x
+BindingDB_Kd | 11723916.0 | P13631 | pKd 12.0000000000 | 12.3604049683 | 0.3604049683 | 77/454 = 0.1696035242 | 0.4786615067 | 210.3758781336x
+BindingDB_Kd | 44403861.0 | Q16602 | pKd 11.1001794976 | 7.9068827629 | 3.1932967347 | 121/461 = 0.2624728850 | 0.4391128027 | 18.2748455640x
+
+Notes on Table 4.13-E
+- KIBA predictions were printed to four decimals in the executed outputs; greater precision is NOT AVAILABLE and is not reconstructed.
+- BindingDB active counts come from the saved normalized residue CSVs; the separate diagnostic JSON reports the corresponding unnormalized selected-pair active fraction as 0.1696035266.
+- A high causal ratio can coexist with a large prediction error, as in BindingDB sample 2. The ratio measures local model sensitivity, not prediction correctness.
+
+4.13.7 Davis held-out neural explanations
+
+Davis sample 1: drug 16722836 - INSRR
+- Full protein length=1,297; analyzed window length=1,024; zero-based window offset=273.
+- True pKd=5.7958800173; neural prediction=5.8634328842; absolute error=0.0675528669.
+- Gate distribution: mean=0.2773702193; median=0.2327418550; population SD=0.2016371302; min=0.0081259440; max=1.0000000000.
+- Gate thresholds: below 0.1=21.289062%; below 0.2=42.871094%; below 0.3=61.035156%; below 0.5=86.230469%; retained above 0.5=141/1,024.
+- Attribution-gate correlation=0.2998522855; IG-SGxI correlation=0.8194496434.
+- Top five attributed original positions:
+  445 N: attribution=1.000000, IG=1.000000, SGxI=0.969065, gate=0.761999
+  383 K: attribution=0.824202, IG=0.757103, SGxI=1.000000, gate=0.971241
+  1198 N: attribution=0.716547, IG=0.866822, SGxI=0.243555, gate=0.870141
+  419 N: attribution=0.638614, IG=0.625818, SGxI=0.657245, gate=0.984145
+  1122 M: attribution=0.509164, IG=0.542438, SGxI=0.393589, gate=0.740083
+- Top five gate residues: 421 N=1.000000; 419 N=0.984145; 383 K=0.971241; 420 Q=0.948764; 382 L=0.942336.
+- Detected anchors: HRD=839; DFG=859; VAIK=NOT FOUND; LGQGAFG=NOT FOUND. Top attribution motif hits=0; top gate motif hits=0.
+- Causal ratio=98.5676693592x. Separate top/random mean changes and post-mask predictions were not retained: NOT AVAILABLE.
+
+Table 4.13-F. INSRR functional-group-to-kinase-region attention enrichment
+Group | P-loop est. | alpha-C est. | Pre-DFG | Hinge | Catalytic loop | Activation loop
+Amine | 0.274372 | 0.369171 | 6.625133 | 12.666987 | 1.276685 | 0.359622
+Ether | 0.230298 | 0.201765 | 10.504690 | 21.760374 | 0.795519 | 0.447481
+Aromatic ring | 0.126101 | 0.402462 | 12.210865 | 25.860077 | 1.404452 | 0.478084
+Sulfonamide | 0.261748 | 0.469186 | 6.779449 | 10.413268 | 1.824670 | 0.471779
+
+Maximum enrichment=25.8600768778; matrix mean=4.8422599464. An untrained-model enrichment control for this final Davis case is NOT AVAILABLE.
+
+Davis sample 2: drug 447077 - MARK3
+- Full/analyzed protein length=753; offset=0.
+- True pKd=6.1307682803; neural prediction=5.0079746246; absolute error=1.1227936556.
+- Gate distribution: mean=0.4381468273; median=0.3992230000; population SD=0.2155207491; min=0.0444226500; max=1.0000000000.
+- Gate thresholds: below 0.1=2.124834%; below 0.2=11.952191%; below 0.3=30.013280%; below 0.5=64.276228%; retained above 0.5=269/753.
+- Attribution-gate correlation=0.2473927392; IG-SGxI correlation=0.4793005872.
+- Top five attributed positions:
+  181 A: attribution=1.000000, IG=1.000000, SGxI=0.498289, gate=1.000000
+  132 M: attribution=0.325437, IG=0.046158, SGxI=1.000000, gate=0.987985
+  195 A: attribution=0.186660, IG=0.113588, SGxI=0.312226, gate=0.809201
+  199 F: attribution=0.178101, IG=0.180856, SGxI=0.080480, gate=0.816671
+  66 N: attribution=0.166987, IG=0.121543, SGxI=0.219540, gate=0.936370
+- Top five gate residues: 181 A=1.000000; 183 N=0.997811; 152 E=0.994016; 140 V=0.993320; 141 F=0.991126.
+- Detected anchors: VAIK=81; HRD=175; DFG=195; LGQGAFG=NOT FOUND. Top attribution motif hits=0; top gate motif hits=0.
+- Causal ratio=59.6313131313x. Separate top/random mean changes and post-mask predictions were not retained: NOT AVAILABLE.
+
+Table 4.13-G. MARK3 functional-group-to-kinase-region attention enrichment
+Group | P-loop est. | alpha-C | Pre-DFG | Hinge | Catalytic loop | Activation loop
+Amine | 0.505660 | 1.022701 | 2.209619 | 3.142701 | 2.909172 | 1.283905
+Aromatic ring | 0.599298 | 2.332713 | 6.485695 | 8.655434 | 9.639018 | 1.397956
+Halogen | 0.251655 | 4.438448 | 7.814867 | 8.827092 | 9.545510 | 1.492830
+Pyridine | 0.580633 | 2.292171 | 5.766606 | 7.954396 | 8.485456 | 1.272315
+
+Maximum enrichment=9.6390175821; matrix mean=4.1210770711. An untrained-model enrichment control for this final Davis case is NOT AVAILABLE.
+
+4.13.8 KIBA held-out neural explanations
+
+KIBA sample A: CHEMBL209534 - P10721
+- Protein length/window=976; offset=0; drug atoms=22.
+- True KIBA=11.9999984170; displayed neural prediction=11.9882; displayed absolute error=0.0118.
+- Top attributed residues (score/IG/SGxI): 409 N=1.0000/1.0000/1.0000; 405 N=0.7491/0.8145/0.5527; 111 R=0.2677/0.1615/0.5864; 308 D=0.2121/0.1420/0.4224; 292 N=0.2046/0.1955/0.2318; 407 Y=0.1765/0.1289/0.3193; 833 K=0.1705/0.1873/0.1203; 109 F=0.1232/0.1109/0.1601; 112 D=0.1192/0.0941/0.1945; 533 G=0.1172/0.0508/0.3167.
+- Top gate residues: 407 Y=1.0000; 409 N=0.9956; 405 N=0.9013; 109 F=0.8160; 111 R=0.7857; 308 D=0.7324; 504 N=0.6438; 112 D=0.6239; 535 M=0.5315.
+- Detected HRD=789-791 and DFG=809-811; no top-residue motif overlap.
+- Mean region attribution: alpha-C est.=0.0073; catalytic loop=0.0029; pre-DFG=0.0023; activation loop=0.0020; hinge=0.0019; P-loop est.=0.0016.
+- Mean region gate: catalytic loop=0.1691; P-loop est.=0.1275; alpha-C est.=0.1185; pre-DFG=0.1094; activation loop=0.0731; hinge=0.0647.
+- Active gate residues=9; attribution-gate correlation=0.5295; causal ratio=69.05x.
+- Largest trained group-region enrichment: amine-to-alpha-C=5.20x; carbonyl-to-alpha-C=2.64x; aromatic-ring-to-alpha-C=2.43x; pyridine-to-alpha-C=2.43x; ether-to-alpha-C=2.25x; amide-to-alpha-C=2.10x.
+- Largest untrained controls: ether-to-catalytic-loop=1.27x; aromatic-ring-to-catalytic-loop=1.25x; pyridine-to-catalytic-loop=1.25x; aromatic-ring-to-pre-DFG=1.21x; pyridine-to-pre-DFG=1.21x.
+
+KIBA sample B: CHEMBL1164180 - O60674
+- Full protein length=1,132; analyzed window=1,024; offset=108; drug atoms=35.
+- True KIBA=13.5000078220; displayed neural prediction=12.2044; displayed absolute error=1.2956.
+- Top attributed residues (score/IG/SGxI): 608 P=1.0000/1.0000/1.0000; 49 R=0.5820/0.6208/0.4656; 831 Y=0.3956/0.4103/0.3515; 926 S=0.3281/0.3299/0.3226; 564 N=0.2519/0.1666/0.5076; 371 C=0.1896/0.1570/0.2874; 78 M=0.1606/0.1343/0.2395; 639 S=0.1243/0.0874/0.2349; 827 S=0.0965/0.1046/0.0724; 209 C=0.0545/0.0493/0.0703.
+- Top gate residues: 371 C=1.0000; 49 R=0.9845; 608 P=0.9839; 234 T=0.8457; 233 V=0.8149; 831 Y=0.8132; 78 M=0.7853; 910 F=0.7814; 245 I=0.7271; 827 S=0.7244.
+- Detected HRD=865-867 and DFG=885-887; no top-residue motif overlap.
+- Mean region attribution: catalytic loop=0.0088; pre-DFG=0.0073; hinge=0.0053; P-loop est.=0.0016; activation loop=0.0015; alpha-C est.=0.0012.
+- Mean region gate: catalytic loop=0.4433; pre-DFG=0.2786; hinge=0.2568; alpha-C est.=0.1870; P-loop est.=0.1497; activation loop=0.1218.
+- Active gate residues=41; attribution-gate correlation=0.3836; causal ratio=71.50x.
+- Largest trained group-region enrichments: amine-to-hinge=1.00x; amine-to-pre-DFG=0.90x; pyridine-to-pre-DFG=0.31x; halogen-to-catalytic-loop=0.24x; aromatic-ring-to-pre-DFG=0.23x.
+- Largest untrained controls: amine-to-catalytic-loop=1.37x; pyridine-to-catalytic-loop=1.27x; amine-to-pre-DFG=1.27x; aromatic-ring-to-catalytic-loop=1.27x; pyridine-to-pre-DFG=1.23x.
+
+KIBA control interpretation
+The untrained network controls demonstrate that enrichment values near or above 1 can arise from length and architecture effects. For sample A, the trained maximum (5.20x) is substantially above the listed untrained maximum (1.27x). For sample B, the trained maximum (1.00x) is below the listed untrained maximum (1.37x); sample B therefore does not support a learned-enrichment superiority claim. These controls do not evaluate causal masking.
+
+4.13.9 BindingDB_Kd held-out neural explanations
+
+BindingDB sample 1: drug 11723916.0 - P13631
+- Pair key=e13e7fbc52b6b2d4b09c41b6c6358a8e1580f70ea8beb7b20dfb380bdfe24a98; window length=454.
+- True pKd=12.0000000000; neural prediction=12.3604049683; absolute error=0.3604049683.
+- Gate distribution: mean=0.2894525693; median=0.2212589744; population SD=0.2443986959; min=0.0084425805; max=0.9999999990.
+- Gate thresholds: below 0.1=19.162996%; below 0.2=45.154185%; below 0.3=70.264317%; below 0.5=83.039648%; retained above 0.5=77/454.
+- Agreement: attribution-gate Pearson=0.4786615067; attribution-cross-attention Pearson=0.7680396459; gate-cross-attention Pearson=0.3536103275; top attribution-gate Jaccard=0.5000000000; top attribution-cross-attention Jaccard=0.5789473684; top gate-cross-attention Jaccard=0.5000000000.
+- Top attributed residues (IG/SGxI/gate): 100 Y=1.000000/0.546361/0.994502; 106 S=0.754917/1.000000/0.876000; 114 F=0.909688/0.269078/0.999668; 112 G=0.539228/0.539711/0.998345; 115 R=0.439333/0.098111/0.995588; 113 F=0.346186/0.231004/1.000000; 251 F=0.310910/0.331731/0.952920; 145 C=0.327417/0.228476/0.901772.
+- Top causal positions=[100,106,114,112,115,113,251,145]; random positions=[130,229,184,383,296,9,264,20].
+- Mean top-residue absolute change=0.3391400576 pKd; mean random-residue absolute change=0.0016120672 pKd; causal ratio=210.3758781336x.
+- Motifs found: HRD starting at 127; DLG (DFG-like) starting at 223. Coherent kinase-domain criterion=False, so region inside/outside summaries are NOT AVAILABLE.
+- Highest functional-group scores: carbonyl atoms [15,16]=0.3579750745; carboxylic group [15,16,17]=0.3082263494; hydroxyl atom [17]=0.2087288992.
+
+BindingDB sample 2: drug 44403861.0 - Q16602
+- Pair key=ec00485ec525b700affa11900ee2213b3a360122a1e36b2a1a9bcd469ce1f2a0; window length=461.
+- True pKd=11.1001794976; neural prediction=7.9068827629; absolute error=3.1932967347.
+- Gate distribution: mean=0.3152293377; median=0.1677770893; population SD=0.3227193929; min=0.0061107215; max=0.9999999990.
+- Gate thresholds: below 0.1=38.177874%; below 0.2=53.579176%; below 0.3=64.859002%; below 0.5=73.752711%; retained above 0.5=121/461.
+- Agreement: attribution-gate Pearson=0.4391128027; attribution-cross-attention Pearson=0.5913807633; gate-cross-attention Pearson=0.4112486990; top attribution-gate Jaccard=0.4285714286; top attribution-cross-attention Jaccard=0.5789473684; top gate-cross-attention Jaccard=0.3636363636.
+- Top attributed residues (IG/SGxI/gate): 150 G=1.000000/1.000000/0.990500; 375 F=0.402215/0.707906/0.964765; 296 G=0.317145/0.840181/0.937910; 384 F=0.272887/0.533026/0.996021; 229 W=0.302652/0.348613/1.000000; 228 F=0.338693/0.233779/0.999929; 268 C=0.242324/0.453705/0.991103; 257 F=0.172419/0.515598/0.888805.
+- Top causal positions=[150,375,296,384,229,228,268,257]; random positions=[40,373,116,304,448,185,55,306].
+- Mean top-residue absolute change=0.2265836000 pKd; mean random-residue absolute change=0.0123986602 pKd; causal ratio=18.2748455640x.
+- Motifs and coherent kinase regions=NOT AVAILABLE for this sequence.
+- Highest functional-group scores: amide [35,36,37]=0.5933347364; carbonyl [36,37]=0.5293377361; carbonyl [7,8]=0.5171401157; amide [6,7,8]=0.3814202537; amide [27,36,37]=0.3770923723.
+
+BindingDB limitations
+- Prediction after simultaneously masking the important/random sets is NOT AVAILABLE; the files preserve individual absolute changes and their means.
+- Drug-group-to-kinase-region enrichment is NOT AVAILABLE because neither selected BindingDB sequence passed the coherent kinase-region criterion.
+- An untrained model control is NOT AVAILABLE for these final BindingDB explanations.
+
+4.13.10 What the evidence supports
+
+Supported statements
+1. The model exposes complementary residue evidence through integrated gradients, smoothed Gradient×Input, learned gates, and atom-to-residue cross-attention.
+2. On Davis, the sample-adaptive gate is supported by a controlled validation comparison: it improves predictive metrics, generalization gap, gate health, and fixed-probe causal sensitivity relative to the global gate.
+3. The six held-out examples have causal ratios above 1, ranging from 18.2748455640x to 210.3758781336x, meaning attribution-selected residues were more influential than the stored random controls under the implemented mean-embedding perturbation.
+4. The same Davis target can have materially different pair-level gate activity for different drugs; NEK5 spans 0.1087570637 to 0.7189265490 across ten paired drugs.
+5. KIBA sample A shows trained amine-to-alpha-C enrichment of 5.20x versus a maximum listed untrained control of 1.27x.
+6. Interpretation quality is not identical across samples. KIBA sample B has trained maximum enrichment 1.00x versus untrained maximum 1.37x, and BindingDB sample 2 has a large affinity error despite a causal ratio above 1.
+
+Statements that the evidence does not support
+1. The explanations do not establish experimentally verified physical binding contacts.
+2. The explanations do not cover Matrix x5, entity-prior, checkpoint mixing, or affine calibration.
+3. No isolated full-model ablation proves the predictive contribution of the gate alone.
+4. No untrained/random-model causal-masking comparison was executed.
+5. No repeated random-set masking distribution or confidence interval was saved.
+6. No complete same-protein/different-drug gate-vector comparison was saved.
+7. No softmax-versus-entmax explanation comparison was executed, and entmax exact-zero weights were not saved.
+8. No external structural database or experimentally annotated ligand-contact set was used to validate the highlighted residues.
+9. Motif overlap is zero in the two final Davis examples and the two KIBA examples; this must be stated rather than reframed as a positive overlap result.
+10. Cross-attention enrichment is association evidence and should not be called a causal or physical-contact map.
+
+4.13.11 Recommended paper tables and figures
+
+Main-text table
+- Use Table 4.13-D for the controlled global-versus-adaptive gate comparison.
+- Use a compact form of Table 4.13-E for held-out causal ratios, attribution-gate agreement, and active fractions.
+
+Main-text figure
+- Davis sample 16722836-INSRR is the strongest combined low-error case: absolute prediction error=0.0675528669, causal ratio=98.5676693592x, and complete saved residue/gate/enrichment plots.
+- Include the attribution/gate trace and functional-group-to-region enrichment heatmap.
+- Caption it explicitly as a neural-component explanation and state the 273-residue window offset.
+
+Supplementary material
+- Davis MARK3 gives a second protein with complete gate and enrichment outputs.
+- KIBA sample A supplies an untrained enrichment control.
+- BindingDB sample 1 supplies the most complete raw top-versus-random masking deltas.
+- KIBA sample B and BindingDB sample 2 should be retained as limitations/error cases rather than omitted.
+
+4.13.12 Reproducibility sources
+
+Davis final neural model and explanation code
+- gcn-drug-encoder -divse.ipynb
+- third-code-results/final-selected/final_report.json
+- third-code-results/final-selected/validation_gate_sample_diagnostics.csv
+- third-code-results/final-selected/gate_anti_saturation_verification.json
+- third-code-results/final-selected/heldout_gate_diagnostic.json
+- third-code-results/final-selected/heldout_gate_distribution.png
+- third-code-results/explanations/sample_0/explanation_report.json
+- third-code-results/explanations/sample_0/residue_attribution_and_gate.csv
+- third-code-results/explanations/sample_0/functional_group_region_enrichment.csv
+- third-code-results/explanations/sample_0/attribution_and_gate.png
+- third-code-results/explanations/sample_1/explanation_report.json
+- third-code-results/explanations/sample_1/residue_attribution_and_gate.csv
+- third-code-results/explanations/sample_1/functional_group_region_enrichment.csv
+- third-code-results/explanations/sample_1/attribution_and_gate.png
+
+KIBA final neural model and executed explanation outputs
+- kiba-gcn-esm2.ipynb, executed training/evaluation cell and held-out explanation cells 8 and 9
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_rmse_gcn_esm2_kiba.pt
+- No separate machine-readable KIBA explanation CSV/JSON was saved; the verified case-study values are embedded in the executed notebook output.
+
+BindingDB_Kd case 08 model and explanation package
+- first-code.ipynb
+- first_code_experiments.py
+- first_code/08_calibrated_checkpoint_ensemble/explanations/explanation_manifest.json
+- first_code/08_calibrated_checkpoint_ensemble/explanations/gate_diagnostics.json
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_explanation.json
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_residues.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_atoms.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_attention_pairs.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_kinase_regions.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_protein.png
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_cross_attention.png
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_drug.png
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_explanation.json
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_residues.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_atoms.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_attention_pairs.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_kinase_regions.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_protein.png
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_cross_attention.png
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_drug.png
+
+4.13.13 Compact verified-values summary
+
+- Davis adaptive validation gate: mean=0.3375332068; active fraction=0.2309871571; 66.977105% of samples within 5-30% active; near-all-active=0/2,577.
+- Davis adaptive vs global: validation MSE 0.1784986808 -> 0.1635640834; CI 0.8727234403 -> 0.8858159690; Pearson 0.8643763890 -> 0.8765626483; fixed-probe causal ratio 2.1126266319x -> 2.9839827507x.
+- Davis held-out causal ratios: 98.5676693592x and 59.6313131313x.
+- KIBA held-out causal ratios: 69.05x and 71.50x.
+- BindingDB_Kd held-out causal ratios: 210.3758781336x and 18.2748455640x.
+- KIBA sample A trained maximum group-region enrichment=5.20x; listed untrained maximum=1.27x.
+- Same-target/different-drug Davis evidence: NEK5 active fraction ranges from 0.1087570637 to 0.7189265490 across ten paired drugs.
+- These values explain only the standalone neural components; no post-hoc matrix, prior, checkpoint mixing, or calibration component is represented by residue/atom explanations.

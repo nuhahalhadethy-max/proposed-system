@@ -1,0 +1,360 @@
+4.9 Sparse Entmax Pooling
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.9. It records the exact implemented pooling mechanism, tensor flow, masking, parameterization, closest available predictive comparison, cross-dataset context, interpretability boundary, and missing controlled evidence. Numerical results are copied from stored executions or calculated directly from stored artifacts. Unsupported or unsaved quantities are marked NOT AVAILABLE.
+
+Evidence boundary
+- The finalized Davis, KIBA, and BindingDB_Kd neural models all use separate entmax-1.5 pooling modules for the atom and residue streams.
+- A controlled softmax-versus-entmax retraining experiment does not exist.
+- A controlled mean-versus-entmax retraining experiment does not exist.
+- The closest Davis comparison is the mean-pooled Bidirectional Cross-Attention Baseline versus the entmax-pooled Standalone Neural Main. That comparison also changes residue gating, local protein self-attention, and auxiliary losses; it is therefore collective and cannot assign the metric change to entmax alone.
+- The models return atom- and residue-pooling weights during a forward pass, but the completed experiment artifacts did not persist those arrays. Exact-zero rates, entropies, effective support sizes, and top pooled positions are therefore NOT AVAILABLE.
+- Residue gates, cross-attention matrices, gradient attributions, and entmax pooling weights are different signals and must not be relabeled as one another.
+
+4.9.1 Architectural role and placement
+
+Sparse entmax pooling converts each variable-length, cross-refined token sequence into one fixed-width vector while allowing low-scoring valid positions to receive exactly zero normalized weight.
+
+Final neural flow
+DrugGCN x3 atom tokens + projected/gated/locally refined ESM2 residue tokens
+-> two bidirectional atom-residue cross-attention layers
+-> separate drug and protein entmax pooling
+-> feature-wise gated multimodal fusion
+-> regression head
+
+The pooling step is after cross-modal interaction. Consequently, the atom scores are computed from protein-conditioned atom tokens, and the residue scores are computed from drug-conditioned, locally refined, cross-attended residue tokens. Pooling is not applied directly to raw graph features or raw ESM2 outputs.
+
+For a batch with A padded atom positions and L padded retained residues:
+- Cross-refined drug tensor D is in R^(B x A x 384).
+- Cross-refined protein tensor P is in R^(B x L x 384).
+- Drug pooling weights w_D are in R^(B x A).
+- Protein pooling weights w_P are in R^(B x L).
+- Pooled drug vector d is in R^(B x 384).
+- Pooled protein vector p is in R^(B x 384).
+
+4.9.2 Learned token-scoring networks
+
+The drug and protein streams use two independent instances of the same scorer architecture. Their parameters are not shared.
+
+For a token x_i in R^384, its scalar score is:
+
+s_i = W_2 GELU(W_1 x_i + b_1) + b_2,
+
+where W_1 is 384 x 384, b_1 is in R^384, W_2 is 1 x 384, and b_2 is scalar.
+
+Implemented scorer properties
+- Input dimension = 384.
+- Hidden dimension = 384.
+- Output dimension = 1 scalar per token.
+- Activation = GELU.
+- Scorer dropout = none.
+- Scorer LayerNorm = none.
+- Learned temperature = none.
+- Learned entmax alpha = none; alpha is fixed at 1.5.
+- Direct supervision on pooling weights = none.
+
+The pooling scorers are trained end-to-end through the affinity objective and any active auxiliary objectives that affect the complete neural prediction path. The gate-sparsity penalty is applied to the residue gate, not to the entmax pooling weights. No separate pooling-entropy, support-size, or exact-zero regularizer is implemented.
+
+4.9.3 Entmax-1.5 transformation
+
+For valid-token score vector s, entmax-1.5 maps scores to a probability-simplex vector:
+
+w = entmax_1.5(s),
+w_i >= 0,
+sum_i w_i = 1.
+
+Using the standard threshold form for alpha=1.5:
+
+w_i = [0.5 s_i - tau]_+^2,
+
+where [u]_+ = max(u,0), and tau is selected so that the weights sum to one over the sequence dimension.
+
+The pooled representation is the normalized weighted sum:
+
+v = sum_i w_i x_i.
+
+This operation is applied independently to atoms and residues:
+
+d = sum_a w_D,a D_a,
+p = sum_i w_P,i P_i.
+
+Because of the positive-part threshold, sufficiently low-scoring positions can receive exact weight zero. This is the mathematical sparsity property of entmax-1.5. It does not prove how many exact zeros occurred in these trained checkpoints; the corresponding weight arrays were not saved.
+
+Relationship to other normalizations
+- Mean pooling assigns every valid token weight 1/N and cannot suppress a valid position.
+- Softmax assigns a strictly positive weight to every finite valid score; it can make weights small but not exactly zero.
+- Entmax-1.5 lies between softmax and sparsemax in the alpha-entmax family and can place valid positions exactly on the boundary at zero.
+- The implemented alpha is 1.5, not tuned per dataset or per sample.
+
+Table 4.9-A. Pooling distinction
+Mechanism | Valid-token weights | Exact zero possible for finite scores | Learned token scorer in these models | Executed controlled comparator
+Masked mean | uniform 1/N | no | no | present in Davis baselines, but not as an isolated pooling toggle
+Softmax attention pooling | dense positive simplex | no | hypothetical comparator only | NOT AVAILABLE
+Entmax-1.5 pooling | sparse simplex | yes | 384->384->1 | finalized neural models
+Sparsemax, alpha=2 | sparse simplex | yes | not implemented | NOT AVAILABLE
+
+4.9.4 Padding masks and numerical implementation
+
+The implementations first calculate one score per padded token and then replace padded scores before entmax normalization.
+
+Davis and KIBA main notebooks
+s = score(x)
+s[padding] = minimum finite value of the score dtype
+w = entmax15(s, dim=-1)
+
+BindingDB_Kd case-08 experiment runner
+s = score(x)
+s[padding] = -1e4
+w = entmax15(s, dim=-1)
+
+The very negative padded scores force padded positions outside the active support for nonempty valid sequences. The returned weight vector is then used directly in the weighted sum. No explicit post-entmax renormalization is applied because `entmax15` already returns a simplex-normalized vector.
+
+All cleaned samples contain at least one valid drug atom and one valid retained residue; an all-padding pooling row is not part of the executed data path. A separate all-padding robustness test was not saved.
+
+Dependency
+- Python package = entmax.
+- Project environment version = 1.3.
+- requirements.txt pins `entmax==1.3`.
+
+4.9.5 Verified parameter count
+
+The pool parameters were counted directly from the saved Davis, KIBA, and BindingDB_Kd checkpoints. Each inspected checkpoint contains the same pooling tensor shapes.
+
+Table 4.9-B. Parameters per modality-specific pool
+Tensor | Shape | Parameters
+First score weight | 384 x 384 | 147,456
+First score bias | 384 | 384
+Final score weight | 1 x 384 | 384
+Final score bias | 1 | 1
+One complete pool | - | 148,225
+
+Two independent pools contain 296,450 trainable parameters.
+
+Checkpoint-derived context
+- Total finalized Davis and BindingDB_Kd neural checkpoint parameters = 7,870,985 each.
+- In Davis/BindingDB_Kd, each 148,225-parameter pool is 1.883182% of the checkpoint; both pools are 296,450 parameters, or 3.766365%.
+- Latest finalized KIBA checkpoint parameters = 8,218,180 because 64-dimensional drug/target identity features are enabled; each pool is 1.803623%, and both pools are 3.607246%.
+- Davis cross-attention baseline total = 6,094,977 parameters and uses parameter-free masked mean pooling.
+- Standalone neural main minus cross-attention baseline = 1,776,008 parameters across all added/changed modules.
+- The two entmax scorers account for 16.691929% of that total parameter-count difference, but this is a parameter accounting statement, not a performance attribution.
+
+The entmax transformation itself has no trainable parameters. All pooling parameters reside in the two score networks.
+
+4.9.6 Why the operation is suitable for the executed data
+
+The pooling layer must reduce highly variable token counts to one fixed 384-vector per modality.
+
+Table 4.9-C. Verified raw token-length diversity
+Dataset | Drug atoms, unique-drug min/max/mean/median | Full protein length, unique-protein min/max/mean/median | Model view limit
+Davis | 19/46/32.058824/31.5 | 242/2549/744.844327/632 | 1,024
+KIBA | 10/268/28.743714/27 | 215/4128/728.956332/620 | 1,024
+BindingDB_Kd | 5/389/38.854875/31 | 53/1984/557.781923/463.5 | 1,024
+
+The normalized weighted sum makes the output dimension independent of A or L. The possible exact-zero support can, in principle, prevent every retained token from contributing to the global vector. However, the executed artifacts do not quantify the realized support as a function of sequence length or atom count.
+
+4.9.7 Controlled-evidence status
+
+Required isolated comparisons
+- Full model with entmax-1.5 versus identical full model with softmax pooling: NOT AVAILABLE.
+- Full model with entmax-1.5 versus identical full model with masked mean pooling: NOT AVAILABLE.
+- Entmax alpha=1.5 versus another alpha: NOT AVAILABLE.
+- Separate drug-only entmax versus protein-only entmax toggles: NOT AVAILABLE.
+- Learned-alpha entmax versus fixed-alpha entmax: NOT AVAILABLE.
+- Pool scorer with versus without the 384-dimensional hidden layer: NOT AVAILABLE.
+
+The unified Davis ablation baselines provide architectural progression but not an isolated pooling ablation:
+- Concatenation baseline: independently masked-mean pools drug and protein before concatenation.
+- Bilinear baseline: independently masked-mean pools both streams before bilinear interaction.
+- Bidirectional cross-attention baseline: applies token-level cross-attention, then masked-mean pools both refined streams.
+- Standalone neural main: applies token-level cross-attention, then separate learned entmax-1.5 pools.
+
+Because the standalone main simultaneously introduces adaptive residue gating, local protein self-attention, entmax pooling, and auxiliary NCI/ranking/correlation refinement, the cross-baseline-to-main difference is collective.
+
+4.9.8 Closest available Davis performance comparison
+
+Table 4.9-D. Mean-pooled cross-attention baseline versus entmax-containing main
+Configuration | Split | Pooling | Other refinement differences | RMSE | MSE | CI | Pearson | Best epoch
+Bidirectional Cross-Attention Baseline | Validation | masked mean | no residue gate/local attention/NCI/rank/correlation refinement | 0.4273333726 | 0.1826138113 | 0.8908296089 | 0.8660675005 | 43
+Standalone Neural Main | Validation | learned entmax-1.5 | adaptive gate/local attention/NCI/rank/correlation also active | 0.4044337970 | 0.1635666962 | 0.8859534378 | 0.8765602603 | 44
+Bidirectional Cross-Attention Baseline | Untouched test | masked mean | no residue gate/local attention/NCI/rank/correlation refinement | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346 | 43
+Standalone Neural Main | Untouched test | learned entmax-1.5 | adaptive gate/local attention/NCI/rank/correlation also active | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | 44
+
+Table 4.9-E. Collective main-versus-cross-baseline change
+Metric | Validation change | Untouched-test change
+RMSE | -0.0228995756; 5.358715% reduction | -0.0109166296; 2.524265% reduction
+MSE | -0.0190471152; 10.430271% reduction | -0.0093230042; 4.984812% reduction
+CI | -0.0048761712 | -0.0023815761
+Pearson | +0.0104927597 | +0.0034727758
+
+The integrated model lowers validation/test RMSE and MSE and increases Pearson, but its CI is lower than the mean-pooled cross-attention baseline. This mixed result must be preserved. None of these changes can be assigned solely to entmax because the comparison changes several modules.
+
+Generalization-gap context
+- Cross-attention baseline train-validation RMSE gap at its selected epoch = 0.1944253525.
+- Selected standalone neural main generalization gap = 0.2198277589.
+- The main achieves lower validation and test error but has a 0.0254024064 larger stored train-validation gap.
+- This comparison is collective; it is not evidence that entmax itself increases or decreases overfitting.
+
+4.9.9 Cross-dataset performance of neural models containing entmax pooling
+
+Table 4.9-F. Held-out results
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson | Scope
+Davis standalone neural main | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | neural model containing two entmax pools
+KIBA raw Best-RMSE checkpoint | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | neural checkpoint containing two entmax pools
+BindingDB_Kd case-08 calibrated checkpoint ensemble | 4,551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324 | ensemble of neural checkpoints containing two entmax pools
+
+These are end-to-end results. They verify that the entmax pooling path was used successfully across three datasets and target formulations; they do not measure the isolated advantage of entmax.
+
+Post-hoc prediction boundary
+- Davis final Neural+Matrix x5: RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, Pearson=0.8779636404.
+- KIBA final checkpoint/entity-prior ensemble: RMSE=0.3835224091, MSE=0.1470894383, CI=0.8930227209, Pearson=0.8896378302.
+- BindingDB_Kd case 08 uses validation-selected checkpoint weights and affine calibration.
+- Matrix x5, KIBA's entity prior, checkpoint weighting, and affine calibration are external post-hoc operations. They have no entmax token weights and cannot be explained by an entmax support map.
+
+4.9.10 End-to-end behavior across protein lengths
+
+The following subgroup values come from predictions of complete models containing entmax pooling. They are not comparisons against mean or softmax and therefore cannot isolate pooling efficacy. The bins use full original protein length; proteins longer than 1,024 are represented by a selected/cropped 1,024-residue model view.
+
+Table 4.9-G. Davis standalone-neural test error by full protein length
+Length bin | n | MSE | RMSE | Pearson
+<=256 | 5 | 0.1084609044 | 0.3293340317 | 0.9995139002
+257-512 | 865 | 0.1610462722 | 0.4013057092 | 0.8641498236
+513-1,024 | 1,228 | 0.1778290744 | 0.4216978472 | 0.8635674205
+>1,024 | 480 | 0.2081304329 | 0.4562131441 | 0.8758632899
+
+The <=256 Davis bin contains only five test pairs and is not a stable subgroup estimate. RMSE increases from 0.4216978472 in the 513-1,024 bin to 0.4562131441 for full proteins longer than 1,024. Sparse pooling does not eliminate the long-protein/windowing challenge.
+
+Table 4.9-H. BindingDB_Kd case-08 test error by full protein length
+Length bin | n | MSE | RMSE | Pearson
+<=256 | 187 | 0.6460427728 | 0.8037678600 | 0.9014424010
+257-512 | 1,744 | 0.4358890105 | 0.6602189110 | 0.8863493595
+513-1,024 | 1,924 | 0.3140490156 | 0.5604007634 | 0.8822669485
+>1,024 | 696 | 0.3613184574 | 0.6010977104 | 0.8412806610
+
+KIBA per-sample final predictions were not saved, so KIBA length-stratified error is NOT AVAILABLE.
+
+4.9.11 Pooling-weight interpretability status
+
+The model forward functions expose:
+- `drug_pool_w`: normalized entmax weights over atom tokens.
+- `prot_pool_w`: normalized entmax weights over residue tokens.
+
+These weights could support direct reporting of selected atoms/residues, exact-zero fractions, support sizes, concentration, entropy, and agreement with independent attributions. The completed runs did not save these arrays.
+
+Table 4.9-I. Requested pooling diagnostics
+Diagnostic | Drug pool | Protein pool | Availability
+Exact-zero weight count/percentage | NOT AVAILABLE | NOT AVAILABLE | weights not persisted
+Nonzero support size | NOT AVAILABLE | NOT AVAILABLE | weights not persisted
+Effective support, 1/sum(w_i^2) | NOT AVAILABLE | NOT AVAILABLE | weights not persisted
+Shannon entropy | NOT AVAILABLE | NOT AVAILABLE | weights not persisted
+Maximum weight and top-k mass | NOT AVAILABLE | NOT AVAILABLE | weights not persisted
+Percentage below 0.01/0.05/0.10 | NOT AVAILABLE | NOT AVAILABLE | weights not persisted
+Support versus atom count/protein length | NOT AVAILABLE | NOT AVAILABLE | no dataset-wide pool audit
+Same protein with different drugs | not applicable as phrased | NOT AVAILABLE | paired protein-pool vectors not saved
+Pool-weight/IG correlation | NOT AVAILABLE | NOT AVAILABLE | pool vectors not saved
+Pool-weight/gate correlation | not applicable to drug pool | NOT AVAILABLE | pool vectors not saved
+Pool-weight/cross-attention correlation | NOT AVAILABLE | NOT AVAILABLE | aligned pool arrays not saved
+
+Do not substitute the following quantities:
+- Residue-gate active fraction is the fraction of sigmoid gate values above 0.5; it is not entmax support.
+- Gate entropy/effective-residue fraction characterizes pre-cross residue gating; it is not pooling entropy.
+- Drug-to-protein cross-attention is an atom-by-residue softmax matrix; it is not the atom or residue entmax pooling vector.
+- Integrated Gradients and SmoothGrad measure prediction sensitivity; they are not normalized pool weights.
+
+4.9.12 Relationship to causal and biochemical explanations
+
+Held-out causal masking ratios from complete neural models containing entmax pooling are:
+- Davis: 98.5676693592 and 59.6313131313.
+- KIBA: 69.05 and 71.50.
+- BindingDB_Kd: 210.3758781336 and 18.2748455640.
+
+These values show that masking high-gradient residues changes the neural predictions much more than masking random residues in the saved cases. They do not validate entmax support because the masking positions were selected using stabilized gradient attribution, not `prot_pool_w`.
+
+Likewise, the saved Davis and KIBA functional-group-to-protein-region enrichment tables use cross-attention matrices, not entmax atom-pooling weights. No causal masking experiment based on the top entmax-pooled atoms or residues was executed.
+
+4.9.13 Defensible paper claim
+
+The implementation-supported claim is:
+
+“After bidirectional atom-residue refinement, the model uses two independent learned entmax-1.5 pooling modules to map variable-length atom and residue sequences to fixed 384-dimensional vectors. In contrast to masked mean pooling and finite-logit softmax, entmax-1.5 can assign exact zero weight to low-scoring valid tokens while maintaining nonnegative weights that sum to one.”
+
+The performance-supported claim must remain collective:
+
+“Relative to the mean-pooled bidirectional-cross-attention baseline, the integrated Davis neural model containing adaptive residue gating, local attention, entmax pooling, and auxiliary refinements reduced untouched-test MSE from 0.1870282194 to 0.1777052152 (4.984812%) and increased Pearson from 0.8634830346 to 0.8669558104, while CI decreased by 0.0023815761.”
+
+The following claim is not supported and must not be written:
+
+“Entmax alone improved MSE/RMSE/CI/Pearson by X.”
+
+No isolated entmax experiment exists from which X can be calculated.
+
+4.9.14 Evidence-supported limitations and required future ablation
+
+1. Exact realized sparsity is not documented. The mathematical capability for exact zeros must not be presented as an observed percentage.
+2. No identical softmax-pooling comparator was trained.
+3. No identical masked-mean-pooling comparator was trained.
+4. The closest mean-to-entmax comparison changes several other modules and has mixed metrics: lower error/higher Pearson but lower CI.
+5. Alpha=1.5 was fixed rather than selected from validation data.
+6. Drug and protein pooling use the same architecture but independent parameters; no weight sharing ablation exists.
+7. There is no explicit control of support size, entropy, or stability across random seeds.
+8. There is no test of whether the same protein obtains a different protein-pooling support when paired with different drugs.
+9. There is no causal masking analysis that uses top entmax support positions versus random or zero-weight positions.
+10. The model still computes dense upstream local and cross-attention. Sparse pooling reduces the final weighted support conceptually but does not make those earlier attention operations sparse or reduce their asymptotic cost.
+11. Residues outside the retained 1,024-residue view cannot receive pooling weight.
+12. Post-hoc Matrix x5/entity-prior/calibration components are not represented by the pooling weights.
+
+Minimum controlled experiment needed to establish an isolated effect
+- Keep the fixed Davis rows, split SHA-256, seed, DrugGCN x3, ESM2 embeddings, gating, local attention, cross-attention, fusion, regression head, losses, optimizer, training budget, and validation-only selection unchanged.
+- Train masked mean, learned softmax attention pooling, and learned entmax-1.5 pooling variants with identical seeds and budgets.
+- Select checkpoints using validation data only and evaluate the untouched test set after selection.
+- Report RMSE/MSE/CI/Pearson, train-validation gap, exact-zero fraction, nonzero support, entropy, effective support, top-k mass, and support stability by protein length and atom count.
+- Compare causal masking of top pooled positions, random positions, and exact-zero positions.
+
+4.9.15 Reproducibility sources
+
+Architecture sources
+- gcn-drug-encoder -divse.ipynb
+  Final Davis `SparseAttnPool`, model placement, masking, and returned pool-weight tensors.
+- kiba-gcn-esm2.ipynb
+  Final KIBA `SparseAttnPool` and identical atom/protein pooling path.
+- first_code_experiments.py
+  BindingDB_Kd case-08 `SparsePool`; uses -1e4 padding logits and `entmax15`.
+- bindingdb-kd-gcn.ipynb
+  Original finalized BindingDB architecture containing the same `SparseAttnPool` design; case-08 execution itself is driven by first-code.ipynb/first_code_experiments.py.
+- requirements.txt
+  Reproducible dependency pin `entmax==1.3`.
+
+Checkpoint sources used for direct parameter verification
+- third-code-results/search/02_fixed_adaptive_range/best_rmse.pt
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_rmse_gcn_esm2_kiba.pt
+- first_code/08_calibrated_checkpoint_ensemble/run/best_rmse.pt
+
+Controlled-comparison and metrics sources
+- abliations-results-final/davis-unified-ablation-final.ipynb
+  Exact masked-mean baseline implementations and fixed Davis protocol.
+- abliations-results-final/ablation_results.json
+  Validation/test metrics, epochs, gaps, parameters, and split details.
+- third-code-results/final-selected/final_report.json
+  Davis standalone neural/full post-hoc metrics and selected configuration.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+  KIBA raw neural and final post-hoc results.
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+  BindingDB_Kd case-08 validation and test metrics.
+- third-code-results/final-selected/test_predictions.csv
+  Davis error and protein-length subgroup calculations.
+- first_code/08_calibrated_checkpoint_ensemble/run/test_predictions.csv
+  BindingDB_Kd error and protein-length subgroup calculations.
+- Reviewer3_Experimental_Evidence.txt
+  Consolidated verified dataset statistics, subgroup calculations, causal results, and missing-evidence inventory.
+
+4.9.16 Compact verified-values summary
+
+- Pooling method = separate learned drug/protein entmax-1.5 pools after two cross-attention layers.
+- Each scorer = 384->384->1 with GELU; fixed alpha=1.5; no learned temperature or pooling-specific sparsity penalty.
+- One pool has 148,225 parameters; both pools have 296,450. This is 3.766365% of the 7,870,985-parameter Davis/BindingDB_Kd checkpoints and 3.607246% of the latest 8,218,180-parameter KIBA checkpoint.
+- Softmax-versus-entmax ablation = NOT AVAILABLE.
+- Isolated mean-versus-entmax ablation = NOT AVAILABLE.
+- Exact-zero percentage, entropy, effective support, and selected atom/residue counts = NOT AVAILABLE because `drug_pool_w` and `prot_pool_w` were returned but not persisted.
+- Closest collective Davis test comparison: mean-pooled cross-attention baseline RMSE/MSE/CI/Pearson=0.4324675935/0.1870282194/0.8851860469/0.8634830346; entmax-containing standalone neural main=0.4215509639/0.1777052152/0.8828044708/0.8669558104.
+- Collective test change: RMSE -0.0109166296 (2.524265%); MSE -0.0093230042 (4.984812%); CI -0.0023815761; Pearson +0.0034727758.
+- End-to-end neural results containing entmax: Davis RMSE=0.4215509639; KIBA raw neural RMSE=0.3904491145; BindingDB_Kd case08 RMSE=0.6177461292.
+- The mathematical exact-zero property is verified from the implemented entmax-1.5 mapping; the realized sparsity of trained pooling vectors is NOT AVAILABLE.

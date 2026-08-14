@@ -1,0 +1,12 @@
+| cell | type     | execution_count | outputs | errors | embedded_images | html_outputs | source_file       | output_file         |
+| ---- | -------- | --------------- | ------- | ------ | --------------- | ------------ | ----------------- | ------------------- |
+| 0    | markdown | nan             | 0       | 0      | 0               | 0            | cell_00_source.md | cell_00_outputs.txt |
+| 1    | code     | 1.0             | 1       | 0      | 0               | 0            | cell_01_source.py | cell_01_outputs.txt |
+| 2    | code     | 2.0             | 2       | 0      | 0               | 0            | cell_02_source.py | cell_02_outputs.txt |
+| 3    | code     | 3.0             | 2       | 0      | 0               | 1            | cell_03_source.py | cell_03_outputs.txt |
+| 4    | markdown | nan             | 0       | 0      | 0               | 0            | cell_04_source.md | cell_04_outputs.txt |
+| 5    | code     | 4.0             | 326     | 0      | 0               | 0            | cell_05_source.py | cell_05_outputs.txt |
+| 6    | markdown | nan             | 0       | 0      | 0               | 0            | cell_06_source.md | cell_06_outputs.txt |
+| 7    | code     | 5.0             | 3       | 0      | 0               | 0            | cell_07_source.py | cell_07_outputs.txt |
+| 8    | code     | 6.0             | 3       | 0      | 0               | 0            | cell_08_source.py | cell_08_outputs.txt |
+| 9    | code     | 7.0             | 1       | 0      | 0               | 0            | cell_09_source.py | cell_09_outputs.txt |

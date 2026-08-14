@@ -1,0 +1,172 @@
+4.7 Local Protein Self-Attention
+
+Evidence policy: implementation facts are verified from the finalized Davis, KIBA, and BindingDB_Kd code and checkpoint tensors. Numerical results come from stored validation/test artifacts or direct calculations from saved predictions. The experiments do not contain a clean local-attention-only ablation; all collective comparisons are labeled accordingly, and unsupported claims are marked NOT AVAILABLE.
+
+4.7.1 Role and architectural placement
+
+Local protein self-attention refines the drug-gated protein sequence before bidirectional atom-residue cross-attention. The finalized ordering is ESM2 residue embedding -> 640-to-384 projection -> drug-conditioned residue gate -> local protein self-attention -> two bidirectional drug-protein cross-attention layers -> sparse pooling and gated fusion. Consequently, local attention operates on pair-specific gated residue tokens rather than on an unconditioned protein sequence.
+
+For a protein view of L residues, the input and output shapes are both B x L x 384. Padding is supplied as a key-padding mask so padded residues cannot contribute as keys or values. A residual path preserves the gated input even when the learned attention update is small.
+
+4.7.2 Gaussian locality-biased self-attention
+
+Let X in R^(L x 384) denote the gated protein tokens. Eight-head self-attention forms queries, keys, and values for each head h:
+Q_h=XW_h^Q, K_h=XW_h^K, V_h=XW_h^V, with head dimension 384/8=48.
+The attention logit from residue i to residue j is:
+s_ij^(h) = (q_i^(h) dot k_j^(h))/sqrt(48) + b_ij,
+b_ij = -2*(i-j)^2/(2*26^2) = -(i-j)^2/676.
+A_ij^(h)=softmax_j(s_ij^(h)) and O_h=A_h V_h.
+
+The Gaussian term is a soft prior, not a hard attention mask. Every non-padded position remains mathematically reachable, but distant residue pairs require stronger content similarity to overcome the increasingly negative positional bias. The constructor retains a `window=32` attribute, but the executed forward pass does not impose a hard 32-residue window; describing this block as hard windowed attention would be incorrect.
+
+Table 4.7-A. Locality-bias magnitude before content logits and softmax
+Sequence separation | Added logit bias | exp(bias), relative positional factor
+0 residues | 0.000000 | 1.0000000000
+13 residues | -0.250000 | 0.7788007831
+26 residues | -1.000000 | 0.3678794412
+32 residues | -1.514793 | 0.2198537120
+52 residues | -4.000000 | 0.0183156389
+78 residues | -9.000000 | 0.0001234098
+104 residues | -16.000000 | 0.0000001125
+Half-weight distance | 21.646420 residues | exp(bias)=0.5
+
+At one sigma (26 residues), the positional factor is exp(-1)=0.3678794412; at 52 residues it is exp(-4)=0.0183156389. These factors describe the prior alone. Actual attention also depends on learned query-key content and therefore cannot be reconstructed from distance alone.
+
+4.7.3 Transformer-style refinement block
+
+The eight attention heads are concatenated and projected back to 384 dimensions. The block then applies two residual-normalization stages:
+X_1 = LayerNorm[X + MultiHeadAttention(X,X,X; B_local)],
+X_out = LayerNorm[X_1 + W_2 Dropout(GELU(W_1 X_1 + b_1)) + b_2].
+The feed-forward expansion is 384 -> 768 -> 384. Davis uses dropout 0.20, KIBA uses 0.12, and BindingDB_Kd case 08 uses 0.10. Gradient checkpointing recomputes the block during backpropagation when gradients are required, reducing activation memory without changing the mathematical output.
+
+Table 4.7-B. Exact trainable parameter count verified from saved checkpoints
+Component | Tensor shapes | Parameters
+Q/K/V joint projection | weight 1152x384; bias 1152 | 443,520
+Attention output projection | weight 384x384; bias 384 | 147,840
+First LayerNorm | scale 384; shift 384 | 768
+Feed-forward 384->768 | weight 768x384; bias 768 | 295,680
+Feed-forward 768->384 | weight 384x768; bias 384 | 295,296
+Second LayerNorm | scale 384; shift 384 | 768
+Total local protein self-attention block | 12 checkpoint tensors | 1,183,872
+
+The block accounts for 15.040964% of the 7,870,985-parameter Davis/BindingDB neural model. The positional bias is generated analytically and has no trainable parameters. Checkpoint inspection returned the same 1,183,872 parameters for the Davis adaptive winner and BindingDB_Kd case-08 Best-RMSE model.
+
+4.7.4 Dataset-specific configuration
+
+Table 4.7-C. Final local-attention settings
+Dataset/configuration | Hidden width | Heads | Head width | Gaussian sigma | Bias scale | Hard window | Model limit | Dropout
+Davis final adaptive neural | 384 | 8 | 48 | 26 | 2 | none | 1024 | 0.20
+KIBA finalized neural | 384 | 8 | 48 | 26 | 2 | none | 1024 | 0.12
+BindingDB_Kd case 08 | 384 | 8 | 48 | 26 | 2 | none | 1024 | 0.10
+
+All three configurations enable the block. Davis and KIBA select kinase-aware 1,024-residue views for longer proteins; BindingDB_Kd case 08 uses the first 1,024 residues. The block therefore refines only residues retained by the outer protein-window policy.
+
+4.7.5 Computational characteristics
+
+The implementation constructs an L x L locality-bias matrix and performs dense self-attention, so theoretical attention-score time and memory scale as O(L^2), not O(L*32). At the maximum L=1,024, the bias contains 1,048,576 scalar entries per forward construction before framework broadcasting and internal attention storage. Length-bucketed batching reduces padding, and gradient checkpointing reduces stored training activations, but neither changes quadratic attention complexity.
+
+Measured local-block-only runtime, peak memory, throughput, or speedup from checkpointing: NOT AVAILABLE. The stored training times are end-to-end and cannot isolate this block.
+
+4.7.6 Controlled experimental evidence and attribution boundary
+
+The unified Davis Concatenation, Bilinear, and Bidirectional Cross-Attention baselines all omit local protein self-attention. The standalone neural main enables it together with drug-conditioned adaptive gating, sparse entmax pooling, and auxiliary NCI/ranking/correlation losses. Therefore, the available cross-attention-to-main comparison measures a bundle of refinements rather than local attention alone.
+
+Table 4.7-D. Closest available Davis comparison
+Configuration | Local protein attention | Other simultaneous differences | Test RMSE | MSE | CI | Pearson
+Bidirectional Cross-Attention Baseline | disabled | mean pooling; no residue gate, NCI, ranking, or correlation refinement | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346
+Standalone Neural Main | enabled | adaptive gate, sparse pooling, NCI/rank/correlation refinement also enabled | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+
+Collective main-versus-cross-attention change: RMSE decreases by 0.0109166296 (2.524265%), MSE decreases by 0.0093230042 (4.984812%), Pearson increases by 0.0034727758, and CI changes by -0.0023815761. The negative CI difference must be reported: the integrated main has lower error and higher Pearson but CI is 0.0023815761 below this baseline.
+
+Isolated local-attention ablation: NOT AVAILABLE. No finalized run toggles only `USE_LOCAL_SELF_ATTN` while preserving the gate, pooling, losses, split, initialization, and training budget. Hence, no numerical gain may be assigned solely to local attention.
+
+4.7.7 Evidence that local attention was held constant in the gate study
+
+The Davis fixed_global_reference and fixed_adaptive_range candidates both retain the identical local-attention block. Their controlled difference therefore isolates gate regularization and provides no estimate of the local block's benefit. It does, however, show that the block remains compatible with both gate regimes.
+
+Table 4.7-E. Davis gate candidates sharing local attention
+Candidate | Local attention | Validation RMSE | MSE | CI | Pearson | Gate mode
+fixed_global_reference | identical enabled block | 0.4224910423 | 0.1784986808 | 0.8727234403 | 0.8643763890 | global
+fixed_adaptive_range | identical enabled block | 0.4044305668 | 0.1635640834 | 0.8858159690 | 0.8765626483 | adaptive
+
+4.7.8 End-to-end cross-dataset predictive context
+
+Table 4.7-F. Held-out results of neural systems containing local protein self-attention
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson | Scope
+Davis standalone neural main | 2578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | neural component
+KIBA raw Best-RMSE checkpoint | 11766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | neural checkpoint before entity-prior ensemble
+BindingDB_Kd case-08 checkpoint ensemble | 4551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324 | neural checkpoint ensemble
+
+These are full-system results and cannot be interpreted as isolated local-attention performance. Davis Matrix x5 and KIBA's entity-prior component are external post-hoc predictors and are excluded from this table because they neither contain nor explain local protein attention.
+
+4.7.9 Performance by full protein length
+
+Table 4.7-G. Saved test performance by original protein length
+Dataset/configuration | Length bin | n | RMSE | MSE | Pearson
+Davis standalone neural | <=256 | 5 | 0.3293340317 | 0.1084609044 | 0.9995139002
+Davis standalone neural | 257-512 | 865 | 0.4013057092 | 0.1610462722 | 0.8641498236
+Davis standalone neural | 513-1024 | 1228 | 0.4216978472 | 0.1778290744 | 0.8635674205
+Davis standalone neural | >1024 | 480 | 0.4562131441 | 0.2081304329 | 0.8758632899
+BindingDB_Kd case 08 | <=256 | 187 | 0.8037678600 | 0.6460427728 | 0.9014424010
+BindingDB_Kd case 08 | 257-512 | 1744 | 0.6602189110 | 0.4358890105 | 0.8863493595
+BindingDB_Kd case 08 | 513-1024 | 1924 | 0.5604007634 | 0.3140490156 | 0.8822669485
+BindingDB_Kd case 08 | >1024 | 696 | 0.6010977104 | 0.3613184574 | 0.8412806610
+KIBA final run | all bins | NOT AVAILABLE | NOT AVAILABLE | NOT AVAILABLE | NOT AVAILABLE (per-sample test predictions were not saved)
+
+For Davis, RMSE rises from 0.4216978472 in the 513-1,024 bin to 0.4562131441 for original proteins >1,024, an increase of 0.0345152969 (8.184841%). BindingDB_Kd rises from 0.5604007634 to 0.6010977104, an increase of 0.0406969470 (7.262114%). Local attention remains operational on the retained views, but these results do not show that it eliminates the long-protein challenge.
+
+4.7.10 Residue-level and kinase-region evidence
+
+Local attention is an internal refinement block; its attention matrices were invoked with `need_weights=False` and were not saved. Therefore, direct local-attention heatmaps, entropy, head specialization, or motif-versus-background local-attention weights are NOT AVAILABLE. The stored cross-attention maps and residue gates are different mechanisms and must not be relabeled as local self-attention.
+
+Table 4.7-H. Downstream residue evidence from models containing local attention
+Dataset/sample | Protein/window | Attribution-gate r | Causal ratio | Kinase/motif evidence
+Davis sample 1 | INSRR/1024 | 0.2998522855 | 98.5676693592 | HRD=839, DFG=859; motif attribution/gate hits=0/0
+Davis sample 3 | MARK3/753 | 0.2473927392 | 59.6313131313 | VAIK=81, HRD=175, DFG=195; motif attribution/gate hits=0/0
+KIBA sample A | P10721/976 | 0.5295 | 69.05 | catalytic-loop mean gate=0.1691; gate hits=0
+KIBA sample B | O60674/1024 | 0.3836 | 71.50 | catalytic-loop mean gate=0.4433; gate hits=2
+BindingDB_Kd sample 1 | P13631/454 | 0.4786615067 | 210.3758781336 | motif-region inside/outside local-attention values NOT AVAILABLE
+BindingDB_Kd sample 2 | Q16602/461 | 0.4391128027 | 18.2748455640 | motif-region inside/outside local-attention values NOT AVAILABLE
+
+These examples show that the complete neural pathway supports residue-level attribution and strong top-versus-random perturbation ratios after local refinement. They do not establish that local attention alone caused the localization or causal sensitivity.
+
+4.7.11 Interpretation and evidence-supported limitations
+
+1. Local attention is soft Gaussian-biased dense attention, not a hard 32-residue window.
+2. An isolated local-attention on/off ablation is NOT AVAILABLE.
+3. Sigma, bias-scale, head-count, depth, feed-forward width, and hard-window alternatives were not individually tuned in stored controlled runs.
+4. Local-attention weights were not saved because `need_weights=False`; head-wise biological interpretation is NOT AVAILABLE.
+5. The module receives already gated tokens, so its behavior cannot be separated post hoc from the preceding drug-conditioned gate.
+6. The quadratic implementation may be expensive at 1,024 residues; local-block-only runtime and memory measurements are NOT AVAILABLE.
+7. Residues excluded by the outer 1,024-residue protein window cannot participate in local refinement.
+8. End-to-end Davis, KIBA, and BindingDB results demonstrate compatibility and generalization of the integrated system, not isolated superiority of this block.
+
+4.7.12 Reproducibility sources
+
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\gcn-drug-encoder -divse.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\kiba-gcn-esm2.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first-code.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code_experiments.py
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\build_third_davis_notebook.py
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\search\02_fixed_adaptive_range\best_rmse.pt
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\final-selected\final_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\search\01_fixed_global_reference\summary.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\search\02_fixed_adaptive_range\summary.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\best_rmse.pt
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\metrics.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\validation_selected_test_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\davis-unified-ablation-final.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\ablation_results.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\Reviewer3_Experimental_Evidence.txt
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\4section5.txt
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\4section6.txt
+
+BindingDB provenance note: first-code.ipynb imports first_code_experiments.py and does not execute bindingdb-kd-gcn.ipynb. The case-08 checkpoint and metrics are the authoritative BindingDB sources here.
+
+4.7.13 Section-ready verified summary
+
+- The local protein block applies eight-head, 384-dimensional dense self-attention to drug-gated residue tokens with Gaussian logit bias b_ij=-(i-j)^2/676, followed by two residual LayerNorm stages and a 384-768-384 feed-forward network.
+- Exact trainable parameters=1,183,872, verified from both Davis and BindingDB checkpoints; this is 15.040964% of the 7,870,985-parameter neural model.
+- The positional prior gives relative factors 0.3678794412 at 26 residues, 0.0183156389 at 52, and 0.0001234098 at 78, but learned content logits can modify the final attention distribution.
+- The closest collective Davis comparison changes test RMSE 0.4324675935->0.4215509639, MSE 0.1870282194->0.1777052152, CI 0.8851860469->0.8828044708, and Pearson 0.8634830346->0.8669558104; local attention is not isolated in this comparison.
+- Isolated local-attention contribution: NOT AVAILABLE. The defensible claim is that Gaussian-biased local refinement is an implemented component of the successful integrated architecture, not that a specific metric improvement was caused by this component alone.

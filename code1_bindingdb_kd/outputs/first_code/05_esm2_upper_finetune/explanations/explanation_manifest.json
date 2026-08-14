@@ -1,0 +1,8 @@
+{
+  "case": "05_esm2_upper_finetune",
+  "checkpoint_choice": "largest validation-selected checkpoint weight; seed_42 represents the multi-seed case",
+  "old_notebook_results_loaded_or_compared": false,
+  "positions": "1-based coordinates in the original protein sequence",
+  "representative_checkpoint": "pearson",
+  "run_directory": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\first_code\\05_esm2_upper_finetune\\run"
+}

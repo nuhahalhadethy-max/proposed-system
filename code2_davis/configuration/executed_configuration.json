@@ -1,0 +1,51 @@
+{
+  "authoritative_candidate": "fixed_adaptive_range",
+  "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+  "loss_coefficients": {
+    "lambda_align": 0.0,
+    "lambda_corr": 0.005,
+    "lambda_diversity": 0.0,
+    "lambda_gate": 3e-06,
+    "lambda_gate_locality": 0.0,
+    "lambda_motif": 0.0,
+    "lambda_nci": 0.0005,
+    "lambda_rank": 0.01
+  },
+  "posthoc": {
+    "calibration": {
+      "intercept": -0.11980548279736901,
+      "slope": 1.0228428948674115
+    },
+    "ensemble_weights": {
+      "Matrix x5": 0.29100000000000004,
+      "Neural GCN+ESM2": 0.709
+    },
+    "matrix_seeds": [
+      138,
+      139,
+      140,
+      141,
+      142
+    ],
+    "matrix_steps": 1200
+  },
+  "selected_configuration": {
+    "batch_size": 16,
+    "dropout": 0.2,
+    "gate_mode": "adaptive",
+    "lambda_corr": 0.005,
+    "lambda_gate": 3e-06,
+    "lambda_nci": 0.0005,
+    "lambda_rank": 0.01,
+    "lr": 5e-05,
+    "name": "final_fixed_adaptive_range",
+    "warmup_epochs": 6,
+    "weight_decay": 0.0005
+  },
+  "selected_epochs": {
+    "ci": 29,
+    "pearson": 44,
+    "rmse": 44
+  },
+  "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3"
+}

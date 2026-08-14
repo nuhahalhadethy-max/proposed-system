@@ -1,0 +1,16 @@
+{
+  "inputs": [
+    "code1_bindingdb_kd\\outputs\\first_code\\08_calibrated_checkpoint_ensemble\\run\\metrics.json",
+    "code2_davis\\outputs\\third-code-results\\final-selected\\final_report.json",
+    "code3_kiba\\outputs\\artifacts_kiba\\exact_4b14ce9839dc\\config_15477670093d\\validation_selected_test_report.json",
+    "code4_davis_ablation\\outputs\\abliations-results-final\\ablation_results.json"
+  ],
+  "outputs": [
+    "main_experiment_metrics.csv",
+    "ablation_metrics.csv",
+    "derived_improvements.csv",
+    "rankings.csv"
+  ],
+  "manual_metric_values_used": false,
+  "test_labels_used_for_selection": false
+}

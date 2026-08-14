@@ -1,0 +1,198 @@
+SECTION 4 — PROPOSED SYSTEM ARCHITECTURE: COMPONENT-ALIGNED EXPERIMENTAL RESULTS
+
+Evidence rule
+Only results found in the latest executed notebooks and saved artifacts are reported. A numerical effect is called isolated only when a controlled comparator changes that component. Otherwise, the entry is explicitly marked NOT AVAILABLE. Validation and test results are kept separate. Post-hoc ensembles are reported separately from the neural architecture.
+
+Architecture flow
+Drug molecular graph -> DrugGCN x3
+Protein sequence -> ESM2 embeddings
+Drug-conditioned residue gating -> Local protein attention
+Bidirectional drug-protein cross-attention
+Sparse entmax pooling -> Gated multimodal fusion
+Regression head -> Affinity prediction
+
+Controlled-comparison boundary
+- Davis architectural comparisons use the unified ablation execution with the same DAVIS dataset SHA-256, fixed split SHA-256, Train=20,617, Validation=2,577, Test=2,578, seed=42, DrugGCN x3, ESM2-t30 layer 30, batch size 16, learning rate 5e-5, dropout 0.2, weight decay 5e-4, and warmup 6.
+- BindingDB_Kd evidence uses the user-selected final configuration 08_calibrated_checkpoint_ensemble executed through first-code.ipynb/first_code_experiments.py on Train=36,408, Validation=4,551, Test=4,551.
+- KIBA evidence uses the finalized kiba-gcn-esm2.ipynb execution on Train=94,125, Validation=11,766, Test=11,766.
+
+4.1 Drug Molecular Graph Representation and DrugGCN x3
+Architecture role
+The molecular SMILES is canonicalized with RDKit, converted into an atom-feature graph, and encoded through three GCN layers to obtain atom-level drug representations.
+Available evidence
+- DrugGCN x3 is shared by the Davis concatenation, bilinear, bidirectional-cross-attention, and full standalone-neural executions. Therefore, the Davis fusion comparisons control the drug encoder rather than test it.
+- DrugGCN x3 is also used in the finalized KIBA and BindingDB_Kd case-08 models.
+Direct DrugGCN comparator
+- NOT AVAILABLE. No latest controlled execution replaces DrugGCN x3 with GINE, GAT, MPNN, fingerprints, or another drug encoder while keeping the remaining system fixed.
+- The baseline parameter counts cannot be interpreted as a DrugGCN effect because fusion/head parameterization differs across the baselines.
+
+4.2 Protein Sequence Representation with ESM2
+Architecture role
+Protein residues are represented by frozen ESM2-t30-150M-UR50D layer-30 embeddings. Long sequences use overlapping 512-residue ESM windows; Davis and KIBA use a kinase-aware model limit of 1,024 residues, whereas BindingDB case 08 uses max_protein_len=1,024 with prefix mode.
+Available evidence
+- ESM2 is held constant in all three executed Davis ablation baselines and the standalone neural main, so their differences are not caused by changing the protein language model.
+Direct ESM2 comparator
+- NOT AVAILABLE. There is no latest controlled ESM2-versus-CNN/RNN/Transformer/one-hot protein encoder execution under the same split and training protocol.
+- An ESM2 upper-layer fine-tuning BindingDB case exists as a separate experiment, but it simultaneously changes the training configuration and is not a clean protein-encoder ablation for Section 4.
+
+4.3 Drug-Conditioned Residue Gating
+Architecture role
+The residue gate conditions protein-residue relevance on the paired drug representation before local and cross-modal interaction modeling. The final Davis model uses the adaptive-range gate.
+Controlled global-versus-adaptive validation comparison
+- fixed_global_reference: RMSE=0.4224910423; MSE=0.1784986808; CI=0.8727234403; Pearson=0.8643763890; train-validation RMSE gap=0.2361600552; epochs completed=45.
+- fixed_adaptive_range: RMSE=0.4044305668; MSE=0.1635640834; CI=0.8858159690; Pearson=0.8765626483; train-validation RMSE gap=0.2198277589; epochs completed=45.
+- Adaptive versus global: absolute RMSE reduction=0.0180604755 (4.274759%); absolute MSE reduction=0.0149345975 (8.366783%); CI difference=0.0130925287; Pearson difference=0.0121862592; generalization-gap reduction=0.0163322963.
+Gate-health comparison
+- fixed_global_reference: mean gate=0.5709281966; mean active fraction=0.5731595229; active-fraction SD=0.3650447981; min/max=0.0000000000/1.0000000000; preferred 5-30% coverage=0.2421420256; near-zero samples=46/2577; near-all-active samples=768/2577; near-all-zero samples=6/2577; entropy=0.4118044521; effective-residue fraction=0.8822752778.
+- fixed_adaptive_range: mean gate=0.3375331816; mean active fraction=0.2309849512; active-fraction SD=0.1310614733; min/max=0.0019531250/0.7440381646; preferred 5-30% coverage=0.6697710516; near-zero samples=11/2577; near-all-active samples=0/2577; near-all-zero samples=0/2577; entropy=0.5105332790; effective-residue fraction=0.8147880314.
+Validation explanation probe
+- fixed_global_reference: causal masking ratio=2.1126266319; attribution-gate correlation=0.3952855040; kinase-attribution enrichment=0.9838751554; kinase-gate enrichment=1.0692030191.
+- fixed_adaptive_range: causal masking ratio=2.9839827507; attribution-gate correlation=0.1963992659; kinase-attribution enrichment=1.1290552616; kinase-gate enrichment=0.8145526052.
+Interpretation boundary
+- This is a direct comparison of the global and adaptive gate mechanisms because seed, split, architecture, training budget, and other hyperparameters were held fixed.
+- It is not a gate-versus-no-gate test. An isolated no-residue-gate full-model execution is NOT AVAILABLE.
+
+4.4 Local Protein Self-Attention
+Architecture role
+Local protein self-attention refines gated residue embeddings using neighborhood-sensitive attention before bidirectional drug-protein interaction modeling.
+Controlled result
+- ISOLATED LOCAL-PROTEIN-ATTENTION ABLATION: NOT AVAILABLE.
+- The Davis bidirectional-cross-attention baseline omits local protein self-attention together with residue gating, entmax pooling, and auxiliary losses. Consequently, its difference from the full model cannot be attributed to local attention alone.
+
+4.5 Bidirectional Drug-Protein Cross-Attention
+Architecture role
+Bidirectional cross-attention enables atom representations to attend to protein residues and residue representations to attend to drug atoms, replacing purely late interaction between independently pooled vectors.
+Controlled Davis progression: bilinear fusion -> bidirectional cross-attention baseline
+- Bilinear validation: RMSE=0.5034624078; MSE=0.2534743961; CI=0.8617479311; Pearson=0.8048493663; best epoch=40.
+- Cross-attention validation: RMSE=0.4273333726; MSE=0.1826138113; CI=0.8908296089; Pearson=0.8660675005; best epoch=43.
+- Bilinear test: RMSE=0.5064508664; MSE=0.2564924800; CI=0.8664851784; Pearson=0.8030027726.
+- Cross-attention test: RMSE=0.4324675935; MSE=0.1870282194; CI=0.8851860469; Pearson=0.8634830346.
+- Test change: absolute RMSE reduction=0.0739832729 (14.608184%); absolute MSE reduction=0.0694642606 (27.082377%); CI difference=0.0187008685; Pearson difference=0.0604802620.
+- Validation change: absolute RMSE reduction=0.0761290352 (15.121096%); absolute MSE reduction=0.0708605847 (27.955717%); CI difference=0.0290816779; Pearson difference=0.0612181342.
+Scope note
+- This comparison demonstrates the benefit of the richer token-level cross-modal architecture over the stored bilinear-vector baseline. It should be described as an architectural progression, not as a perfectly isolated single-layer toggle, because the cross-attention baseline uses mean pooling plus gated fusion whereas the bilinear model uses bilinear vector fusion.
+
+4.6 Sparse Entmax Pooling
+Architecture role
+Entmax pooling converts atom- and residue-level representations into compact vectors while allowing sparse weights and stronger suppression than dense softmax pooling.
+Controlled result
+- SOFTMAX-VERSUS-ENTMAX ABLATION: NOT AVAILABLE.
+- ISOLATED MEAN-VERSUS-ENTMAX ABLATION: NOT AVAILABLE.
+- The bidirectional cross-attention baseline uses mean pooling, while the full model uses entmax together with residue gating, local attention, and auxiliary objectives. Their collective performance difference cannot be assigned to entmax alone.
+- Exact-zero entmax weight percentage, entmax entropy, and effective selected-position counts were not saved: NOT AVAILABLE.
+
+4.7 Gated Multimodal Fusion
+Architecture role
+A learned fusion gate balances the pooled drug and protein representations before affinity regression.
+Controlled result
+- ISOLATED GATED-FUSION ABLATION: NOT AVAILABLE.
+- The concatenation, bilinear, and cross-attention baselines differ in their fusion mechanisms, but no execution changes only gated fusion while retaining identical preceding atom/residue representations and pooling.
+
+4.8 Regression Head and Affinity Output
+Architecture role
+The fused representation is passed through a multilayer regression head to predict pKd for Davis and BindingDB_Kd, and KIBA score for KIBA.
+Controlled result
+- CONTROLLED REGRESSION-HEAD ALTERNATIVE: NOT AVAILABLE.
+- No latest execution compares the final MLP with a linear head, shallower MLP, probabilistic head, or another regressor while keeping the encoders and fusion fixed.
+
+4.9 Full Integrated Neural Architecture
+Comparison: bidirectional cross-attention baseline -> standalone neural main
+The cross-attention baseline retains DrugGCN x3, ESM2, bidirectional cross-attention, mean pooling, gated fusion, and the MLP, while omitting drug-conditioned gating, local protein self-attention, sparse entmax pooling, and biochemical/auxiliary refinement. The standalone neural main adds these components collectively.
+- Cross-attention baseline validation: RMSE=0.4273333726; MSE=0.1826138113; CI=0.8908296089; Pearson=0.8660675005.
+- Standalone neural main validation: RMSE=0.4044337970; MSE=0.1635666962; CI=0.8859534378; Pearson=0.8765602603.
+- Validation change: absolute RMSE reduction=0.0228995756 (5.358715%); absolute MSE reduction=0.0190471152 (10.430271%); CI difference=-0.0048761712; Pearson difference=0.0104927597.
+- Cross-attention baseline untouched test: RMSE=0.4324675935; MSE=0.1870282194; CI=0.8851860469; Pearson=0.8634830346.
+- Standalone neural main untouched test: RMSE=0.4215509639; MSE=0.1777052152; CI=0.8828044708; Pearson=0.8669558104.
+- Test change: absolute RMSE reduction=0.0109166296 (2.524265%); absolute MSE reduction=0.0093230042 (4.984812%); CI difference=-0.0023815761; Pearson difference=0.0034727758.
+Metric-specific conclusion
+- The integrated main architecture lowers RMSE/MSE and raises Pearson relative to the cross-attention baseline. Its test CI is lower, so the result supports improved error and linear correlation but not improvement on every metric.
+- This is a collective architecture comparison. It does not isolate gating, local attention, entmax, or auxiliary loss individually.
+
+4.10 Post-Hoc Ensemble and Calibration
+This subsection is deliberately separated from the neural architecture. Post-hoc components do not alter DrugGCN, ESM2, gates, cross-attention, entmax, or neural explanations.
+
+Davis
+- Standalone neural validation: RMSE=0.4044337970; MSE=0.1635666962; CI=0.8859534378; Pearson=0.8765602603.
+- Final Neural + Matrix x5 calibrated validation ensemble: RMSE=0.3888853373; MSE=0.1512318056; CI=0.9115043058; Pearson=0.8846819702.
+- Validation change: absolute RMSE reduction=0.0155484597 (3.844501%); absolute MSE reduction=0.0123348906 (7.541199%); CI difference=0.0255508680; Pearson difference=0.0081217099.
+- Standalone neural untouched test: RMSE=0.4215509639; MSE=0.1777052152; CI=0.8828044708; Pearson=0.8669558104.
+- Final Neural + Matrix x5 calibrated untouched test: RMSE=0.4008783646; MSE=0.1607034632; CI=0.9094762914; Pearson=0.8779636404.
+- Test change: absolute RMSE reduction=0.0206725993 (4.903938%); absolute MSE reduction=0.0170017520 (9.567391%); CI difference=0.0266718206; Pearson difference=0.0110078300.
+- Validation-selected weights: Neural GCN+ESM2=0.709; Matrix x5=0.291. Calibration slope=1.0228428949; intercept=-0.1198054828.
+- Matrix x5 was fitted on training data; weights and calibration were selected using validation data; test labels were not used for selection.
+
+KIBA
+- Closest stored standalone-neural comparator, raw Best-RMSE checkpoint test: RMSE=0.3904491145; MSE=0.1524505110; CI=0.8924102061; Pearson=0.8874070239.
+- Final validation-selected calibrated checkpoint/entity-prior ensemble test: RMSE=0.3835224091; MSE=0.1470894383; CI=0.8930227209; Pearson=0.8896378302.
+- Test change: absolute RMSE reduction=0.0069267053 (1.774035%); absolute MSE reduction=0.0053610727 (3.516599%); CI difference=0.0006125147; Pearson difference=0.0022308063.
+- Final ensemble validation: RMSE=0.3871737677; MSE=0.1499035264; CI=0.8898791665; Pearson=0.8866025156.
+- Validation-selected weights: {"Best CI": 0.0, "Best Pearson": 0.5299880579629711, "Best RMSE": 0.34944622397473757, "Entity prior": 0.12056571806229135}. Calibration slope=0.9808899409; intercept=0.2218243047.
+- The final KIBA ensemble contains Best-RMSE, Best-CI, Best-Pearson neural checkpoints and a training-only entity prior. It is not a new neural-architecture ablation.
+
+BindingDB_Kd — selected case 08_calibrated_checkpoint_ensemble
+- Raw ci checkpoint validation: RMSE=0.5966448472; MSE=0.3559850737; CI=0.8821232973; Pearson=0.8910261624; test: RMSE=0.6249147965; MSE=0.3905185029; CI=0.8745884420; Pearson=0.8818470461.
+- Raw pearson checkpoint validation: RMSE=0.5948127961; MSE=0.3538022624; CI=0.8802297524; Pearson=0.8912658887; test: RMSE=0.6280754796; MSE=0.3944788081; CI=0.8743423332; Pearson=0.8800011644.
+- Raw rmse checkpoint validation: RMSE=0.5948098600; MSE=0.3537987696; CI=0.8802265876; Pearson=0.8912664192; test: RMSE=0.6280760258; MSE=0.3944794942; CI=0.8743382638; Pearson=0.8800013556.
+- Final calibrated checkpoint ensemble validation: RMSE=0.5880739007; MSE=0.3458309127; CI=0.8817892247; Pearson=0.8924090762.
+- Final calibrated checkpoint ensemble test: RMSE=0.6177461292; MSE=0.3816102801; CI=0.8757186474; Pearson=0.8818654324.
+- Ensemble weights [Best RMSE, Best CI, Best Pearson]=[0.55, 0.45, 0.0]; calibration slope=0.9468190873; intercept=0.3219515204.
+- Descriptive final-ensemble change relative to the lowest-error raw component on test: absolute RMSE reduction=0.0071686673 (1.147143%); absolute MSE reduction=0.0089082227 (2.281127%); CI difference=0.0011302054; Pearson difference=0.0000183863.
+- This last comparison is descriptive only; test values were not used to choose the raw component or ensemble. Case 08 selection/calibration used validation data only.
+
+4.11 Interpretability and Causal Evidence
+Davis — winning standalone neural component only
+- Validation gate audit, n=2577: mean gate=0.3375332068; mean active fraction=0.2309871571; active-fraction SD=0.1310618710; min/max=0.0019531250/0.7440381646; preferred 5-30% coverage=0.6697710516; near-zero samples=11; near-all-active samples=0; near-all-zero samples=0; mean entropy=0.5105332725; effective-residue fraction=0.8147880243.
+- Held-out sample 1, Drug_ID=16722836, Target_ID=INSRR: predicted pKd=5.8634328842; causal masking ratio=98.5676693592; attribution-gate correlation=0.2998522855; active gate residues=141; active fraction=0.1376953125; IG-SmoothGrad correlation=0.8194496434; motif attribution/gate hits=0/0.
+- Held-out sample 3, Drug_ID=447077, Target_ID=MARK3: predicted pKd=5.0079746246; causal masking ratio=59.6313131313; attribution-gate correlation=0.2473927392; active gate residues=269; active fraction=0.3572377158; IG-SmoothGrad correlation=0.4793005872; motif attribution/gate hits=0/0.
+- sample_0 functional-group/region enrichment: maximum=25.8600768778; mean=4.8422599464.
+- sample_1 functional-group/region enrichment: maximum=9.6390175821; mean=4.1210770711.
+- Davis IG, SmoothGrad, gate, masking, kinase, and enrichment evidence explains only the standalone neural GCN+ESM2 component; it does not explain Matrix x5.
+
+BindingDB_Kd — case 08 neural checkpoint explanations
+- Sample 1, pair_key=e13e7fbc52b6b2d4b09c41b6c6358a8e1580f70ea8beb7b20dfb380bdfe24a98: true pKd=12.0000000000; predicted pKd=12.3604049683; protein window=454; top-residue mean absolute masking change=0.3391400576; random-residue mean absolute change=0.0016120672; causal ratio=210.3758781336; attribution-gate Pearson=0.4786615067; attribution-cross-attention Pearson=0.7680396459; top attribution-gate Jaccard=0.5000000000.
+- Sample 2, pair_key=ec00485ec525b700affa11900ee2213b3a360122a1e36b2a1a9bcd469ce1f2a0: true pKd=11.1001794976; predicted pKd=7.9068827629; protein window=461; top-residue mean absolute masking change=0.2265836000; random-residue mean absolute change=0.0123986602; causal ratio=18.2748455640; attribution-gate Pearson=0.4391128027; attribution-cross-attention Pearson=0.5913807633; top attribution-gate Jaccard=0.4285714286.
+- Selected BindingDB gate diagnostic: protein window=454; gate min/mean/max=0.0084395753/0.2893495262/0.9996440411; active fraction=0.1696035266.
+
+KIBA — executed neural explanation samples
+- Sample A: displayed prediction=11.9882; causal ratio=69.05x; attribution-gate correlation=0.5295; active gate residues=9; protein window length=976.
+- Sample B: displayed prediction=12.2044; causal ratio=71.50x; attribution-gate correlation=0.3836; active gate residues=41; protein window length=1024.
+- Executed KIBA batch gate diagnostic: valid gate min/mean/max=0.003157, 0.140771, 0.748467; mean active fraction=0.005971.
+- KIBA untrained-model controls were reported for functional-group/region cross-attention enrichment, not for causal masking. An untrained causal-ratio control is NOT AVAILABLE.
+
+4.12 Component-Evidence Summary
+Component | Controlled evidence status | Verified result
+DrugGCN x3 | Direct comparator NOT AVAILABLE | Held constant across the Davis architectural progression
+ESM2 | Direct comparator NOT AVAILABLE | Held constant across the Davis architectural progression
+Drug-conditioned gating | AVAILABLE: global vs adaptive validation | RMSE 0.4224910423 -> 0.4044305668; CI 0.8727234403 -> 0.8858159690; Pearson 0.8643763890 -> 0.8765626483
+Local protein attention | Isolated ablation NOT AVAILABLE | Only part of the collective full-vs-cross comparison
+Bidirectional cross-attention | AVAILABLE: bilinear -> cross-attention | Test MSE 0.2564924800 -> 0.1870282194; CI 0.8664851784 -> 0.8851860469; Pearson 0.8030027726 -> 0.8634830346
+Sparse entmax pooling | Softmax/isolated ablation NOT AVAILABLE | Only part of the collective full-vs-cross comparison
+Gated fusion | Isolated ablation NOT AVAILABLE | Present in cross-attention baseline and main architecture
+Regression head | Controlled alternative NOT AVAILABLE | Same task-specific continuous-affinity output role
+Full integrated architecture | AVAILABLE: cross baseline -> standalone neural main | Test MSE 0.1870282194 -> 0.1777052152; CI 0.8851860469 -> 0.8828044708; Pearson 0.8634830346 -> 0.8669558104
+Davis post-hoc ensemble | AVAILABLE | Standalone neural test RMSE 0.4215509639 -> final ensemble 0.4008783646
+KIBA post-hoc ensemble | AVAILABLE | Raw Best-RMSE checkpoint test RMSE 0.3904491145 -> final ensemble 0.3835224091
+BindingDB case08 post-hoc ensemble | AVAILABLE | Final calibrated ensemble test RMSE=0.6177461292
+
+4.13 Source Artifacts
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\davis-unified-ablation-final.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\ablation_results.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\tables\final_ablation_comparison.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\gcn-drug-encoder -divse.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\final-selected\final_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\final-selected\validation_gate_sample_diagnostics.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\explanations\sample_0\explanation_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\explanations\sample_1\explanation_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first-code.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code_experiments.py
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\bindingdb-kd-gcn.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\metrics.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\run_manifest.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\explanations\sample_1_explanation.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\explanations\sample_2_explanation.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\kiba-gcn-esm2.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\validation_selected_test_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\run_manifest.json
+
+Implementation provenance note
+first-code.ipynb does not directly execute bindingdb-kd-gcn.ipynb. It imports first_code_experiments.py, which contains the adapted BindingDB experiment implementation and writes the selected case-08 artifacts. The original bindingdb-kd-gcn.ipynb is retained as an architecture/code provenance source; numerical case-08 claims above use the saved first_code/08_calibrated_checkpoint_ensemble results.

@@ -1,0 +1,19 @@
+{
+  "signature": "36fbdfbf9b38d087c7cec1c2e9e1fd2917c7200bf412f21b37d2b29882f90756",
+  "configuration": {
+    "name": "gate_3e6_regular",
+    "lambda_gate": 3e-06,
+    "dropout": 0.2,
+    "weight_decay": 0.0005,
+    "lr": 5e-05,
+    "lambda_rank": 0.01,
+    "lambda_corr": 0.005,
+    "lambda_nci": 0.0005,
+    "batch_size": 16,
+    "warmup_epochs": 4
+  },
+  "epochs": 12,
+  "seed": 143,
+  "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3",
+  "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39"
+}

@@ -1,0 +1,14 @@
+{
+  "shared_protocol": "identical to code2_davis",
+  "raw_affinity_unit": "Kd_nM",
+  "target_transform": "pKd = -log10(Kd_nM / 1e9)",
+  "protein_limit": 1024,
+  "protein_window": "kinase-aware",
+  "split": "exact fixed Davis split shared with code2_davis",
+  "seed": 42,
+  "matrix_x5": false,
+  "identity_factor_embeddings": false,
+  "residue_gate_penalty": false,
+  "nci_guidance": false,
+  "explanation_modules": false
+}

@@ -1,0 +1,46 @@
+{
+  "name": "gate_3e5_max",
+  "configuration": {
+    "name": "gate_3e5_max",
+    "lambda_gate": 3e-05,
+    "dropout": 0.25,
+    "weight_decay": 0.001,
+    "lr": 4e-05,
+    "lambda_rank": 0.005,
+    "lambda_corr": 0.01,
+    "lambda_nci": 0.0005,
+    "batch_size": 16,
+    "warmup_epochs": 4
+  },
+  "best_epoch": {
+    "rmse": 12,
+    "ci": 12,
+    "pearson": 12
+  },
+  "validation": {
+    "rmse": 0.5115468353358533,
+    "mse": 0.2616801647421267,
+    "ci": 0.86711990639902,
+    "pearson": 0.7921650659122748
+  },
+  "generalization_gap": 0.04530255755720347,
+  "gates": {
+    "mean_gate": 0.3107582742986542,
+    "active": 55.020178502134264,
+    "entropy": 0.5810538299055029,
+    "n_eff": 633.9454750117286,
+    "mean_length": 682.9251067132325,
+    "active_fraction": 0.08056546458942507,
+    "neff_fraction": 0.9282796441073429
+  },
+  "explanation_probe": {
+    "probe_drug_id": "16725726",
+    "probe_target_id": "SRMS",
+    "attribution_gate_corr": 0.20466634658736374,
+    "causal_masking_ratio": 159.70734126984127,
+    "kinase_attribution_enrichment": 1.0697277784347534,
+    "kinase_gate_enrichment": 1.1326704025268555
+  },
+  "epochs_completed": 12,
+  "signature": "d6d4daaf83c9fa5331797c5f8582e5e6dc2a772ce378edc655996999b5076e29"
+}

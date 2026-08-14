@@ -1,0 +1,17 @@
+{
+  "architecture": "Bidirectional Cross-Attention Baseline",
+  "seed": 42,
+  "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3",
+  "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+  "batch_size": 16,
+  "lr": 5e-05,
+  "dropout": 0.2,
+  "weight_decay": 0.0005,
+  "warmup_epochs": 6,
+  "minimum_epochs": 24,
+  "maximum_epochs": 45,
+  "patience": 8,
+  "identity_factor_embeddings": false,
+  "matrix_x5": false,
+  "gate_nci_motif_explanation_modules": false
+}

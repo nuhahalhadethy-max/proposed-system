@@ -1,0 +1,112 @@
+4.3 Drug Molecular-Graph Representation
+
+4.3.1 Molecular standardization and graph construction
+
+Each drug is supplied as a SMILES string and standardized with RDKit. The pipeline parses the original string with Chem.MolFromSmiles and converts every valid molecule to a canonical SMILES string using Chem.MolToSmiles. This ensures that graph caching and repeated interaction records use a consistent molecular representation. A molecule is accepted only when parsing succeeds, it contains at least one atom, and the constructed graph contains at least one bond.
+
+A drug is represented as an undirected molecular graph G_d=(V_d,E_d), where V_d is the atom set and E_d is the covalent-bond connectivity set. The implementation stores every chemical bond (i,j) as two directed message-passing edges, (i,j) and (j,i). Therefore, a molecule with B bonds produces 2B entries in edge_index. Molecular graphs are generated once and retained in an in-memory graph cache for reuse across all drug-protein pairs.
+
+No bond-order, bond-type, conjugation, stereochemical, or edge-feature vector is supplied to GCNConv. The graph encoder consequently models molecular topology and atom attributes, while treating all stored covalent edges identically. Non-covalent-interaction atom typing used by the auxiliary biochemical loss is a separate downstream mechanism and is not part of the 27-dimensional graph-node feature vector.
+
+4.3.2 Atom-feature representation
+
+For every atom v_i, the model constructs x_i in R^27 by concatenating the following descriptors:
+1. Atomic-number one-hot vector (10 dimensions): H, C, N, O, F, P, S, Cl, Br, and I, corresponding to atomic numbers [1,6,7,8,9,15,16,17,35,53].
+2. Atom-degree one-hot vector (6 dimensions): degrees 0-5.
+3. Total attached-hydrogen one-hot vector (5 dimensions): 0-4 hydrogens.
+4. Hybridization one-hot vector (3 dimensions): sp, sp2, and sp3.
+5. Formal charge (1 scalar dimension).
+6. Aromaticity indicator (1 binary dimension).
+7. Ring-membership indicator (1 binary dimension).
+
+Thus, 10+6+5+3+1+1+1=27 atom features are used. For each molecular graph, every feature column is divided by its maximum absolute value; an all-zero column uses a scale of one. One-hot and binary columns therefore remain unchanged, while a nonzero formal-charge column is normalized within the molecule.
+
+4.3.3 Three-layer graph convolutional drug encoder
+
+The atom-feature matrix X_d is projected from 27 to H=384 dimensions:
+H_d^(0) = X_d W_in + b_in.
+
+Three GCNConv layers then propagate information over the molecular connectivity graph. For layer l, the normalized graph-convolution operation can be written as:
+Z_d^(l) = D_tilde^(-1/2) A_tilde D_tilde^(-1/2) H_d^(l-1) W_d^(l) + b_d^(l),
+where A_tilde=A+I includes self-connections and D_tilde is its degree matrix.
+
+Each layer applies GELU activation, dropout, a residual connection, and layer normalization:
+H_d^(l) = LayerNorm[H_d^(l-1) + Dropout(GELU(Z_d^(l)))],  l=1,2,3.
+
+The resulting H_d^(3) preserves one 384-dimensional representation per atom. PyTorch Geometric batches variable-size molecular graphs and then converts the encoded atoms to a dense tensor plus a padding mask. Atom-level representations are retained for subsequent drug-conditioned protein gating, bidirectional atom-residue cross-attention, sparse pooling, attribution, and atom-masking analyses; the encoder does not prematurely collapse the molecule to a single vector.
+
+The DrugGCN module contains 456,576 trainable parameters: 10,752 in the 27-to-384 input projection, 443,520 across the three 384-to-384 GCNConv layers, and 2,304 across the three LayerNorm modules. Dropout contains no trainable parameters. The finalized Davis, KIBA, and BindingDB_Kd implementations all use three GCN layers with hidden size 384. Their model-level dropout settings are 0.20, 0.12, and 0.10, respectively.
+
+4.3.4 Verified molecular-graph coverage and diversity
+
+The following statistics were calculated directly from the canonical drug structures admitted by the finalized dataset-specific preprocessing pipelines. Atom and bond statistics are molecule-level distributions over unique canonical drugs, not interaction-weighted distributions.
+
+Davis
+- Canonical drug graphs: 68/68 usable (100.0000%); rejected graph constructions: 0.
+- Atoms per drug: minimum=19.0000, Q1=27.0000, mean=32.0588, median=31.5000, Q3=37.0000, maximum=46.0000, population SD=6.2140.
+- Bonds per drug: minimum=21.0000, Q1=30.0000, mean=35.4412, median=34.0000, Q3=41.0000, maximum=51.0000, population SD=7.0385.
+- Directed message-passing edges per drug: minimum=42.0000, Q1=60.0000, mean=70.8824, median=68.0000, Q3=82.0000, maximum=102.0000, population SD=14.0770.
+- Total graph content: 2,180 atoms, 2,410 bonds, and 4,820 directed edges.
+- Across all unique drugs, aromatic atoms=56.8807%, ring atoms=71.5596%, and heteroatoms=27.3853% of all graph atoms.
+- Multi-component canonical structures: 4/68 (5.8824%); maximum components=3.
+- Atoms outside the atomic-number vocabulary: 0 across 0 molecules.
+
+KIBA
+- Canonical drug graphs: 2068/2068 usable (100.0000%); rejected graph constructions: 0.
+- Atoms per drug: minimum=10.0000, Q1=23.0000, mean=28.7437, median=27.0000, Q3=33.0000, maximum=268.0000, population SD=11.3049.
+- Bonds per drug: minimum=11.0000, Q1=25.0000, mean=31.8443, median=30.0000, Q3=37.0000, maximum=299.0000, population SD=12.5492.
+- Directed message-passing edges per drug: minimum=22.0000, Q1=50.0000, mean=63.6886, median=60.0000, Q3=74.0000, maximum=598.0000, population SD=25.0984.
+- Total graph content: 59,442 atoms, 65,854 bonds, and 131,708 directed edges.
+- Across all unique drugs, aromatic atoms=60.6423%, ring atoms=71.6850%, and heteroatoms=27.5176% of all graph atoms.
+- Multi-component canonical structures: 21/2068 (1.0155%); maximum components=3.
+- Atoms outside the atomic-number vocabulary: 0 across 0 molecules.
+
+BindingDB_Kd
+- Canonical drug graphs: 10584/10584 usable (100.0000%); rejected graph constructions: 0.
+- Atoms per drug: minimum=5.0000, Q1=23.0000, mean=38.8549, median=31.0000, Q3=40.0000, maximum=389.0000, population SD=31.1027.
+- Bonds per drug: minimum=5.0000, Q1=25.0000, mean=41.6253, median=34.0000, Q3=44.0000, maximum=402.0000, population SD=32.1546.
+- Directed message-passing edges per drug: minimum=10.0000, Q1=50.0000, mean=83.2506, median=68.0000, Q3=88.0000, maximum=804.0000, population SD=64.3093.
+- Total graph content: 411,240 atoms, 440,562 bonds, and 881,124 directed edges.
+- Across all unique drugs, aromatic atoms=37.5885%, ring atoms=53.7246%, and heteroatoms=29.7763% of all graph atoms.
+- Multi-component canonical structures: 60/10584 (0.5669%); maximum components=10.
+- Atoms outside the atomic-number vocabulary: 159/411,240 atoms (0.0387%) across 69/10584 molecules (0.6519%); observed elements=['B', 'Na', 'Se', 'Si'].
+- For these uncommon BindingDB elements, the atomic-number one-hot subvector is all zero, although degree, hydrogen count, hybridization, formal charge, aromaticity, and ring membership remain available.
+
+4.3.5 Relationship to the controlled Davis architecture study
+
+DrugGCN x3 was deliberately held constant in all three unified Davis ablation baselines and in the standalone neural main. Consequently, the following results establish a common molecular-graph foundation for comparing fusion/interaction mechanisms, but they do not isolate the benefit of DrugGCN itself:
+- Concatenation Drug Vector + Protein Vector: validation RMSE=0.5897323659, MSE=0.3477842634, CI=0.8381164330, Pearson=0.7093269371; untouched test RMSE=0.5979048158, MSE=0.3574901687, CI=0.8436821976, Pearson=0.7027055517; best epoch=45; total model parameters=1,260,801.
+- Bilinear Drug-Protein Fusion: validation RMSE=0.5034624078, MSE=0.2534743961, CI=0.8617479311, Pearson=0.8048493663; untouched test RMSE=0.5064508664, MSE=0.2564924800, CI=0.8664851784, Pearson=0.8030027726; best epoch=40; total model parameters=57,687,681.
+- Bidirectional Cross-Attention Baseline: validation RMSE=0.4273333726, MSE=0.1826138113, CI=0.8908296089, Pearson=0.8660675005; untouched test RMSE=0.4324675935, MSE=0.1870282194, CI=0.8851860469, Pearson=0.8634830346; best epoch=43; total model parameters=6,094,977.
+- Standalone Neural Main DAVIS model: untouched test RMSE=0.4215509639, MSE=0.1777052152, CI=0.8828044708, Pearson=0.8669558104.
+
+These results show that the same graph encoder can support increasingly expressive drug-protein interaction mechanisms. However, improvements from concatenation to bilinear fusion, cross-attention, and the integrated main model must be attributed to the changing interaction/fusion architecture rather than to DrugGCN, because the molecular graph encoder is unchanged.
+
+Direct DrugGCN comparator: NOT AVAILABLE. No finalized controlled execution replaces DrugGCN x3 with GINE, GAT, MPNN, a molecular fingerprint, or another drug encoder while holding the data split, ESM2 representation, fusion mechanism, training objective, and regression head constant. Therefore, the current experiments support DrugGCN as the shared atom-level encoder but do not establish that it is superior to alternative molecular encoders.
+
+4.3.6 Dataset-level predictive context
+
+The following held-out results demonstrate that the graph representation participates successfully in the complete systems. They are end-to-end outcomes and must not be interpreted as isolated DrugGCN effects.
+- Davis standalone neural model: RMSE=0.4215509639, MSE=0.1777052152, CI=0.8828044708, Pearson=0.8669558104 on 2,578 untouched test pairs.
+- Davis final post-hoc Neural + Matrix x5 calibrated ensemble: RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, Pearson=0.8779636404 on 2,578 untouched test pairs. Matrix x5 is post-hoc and is not part of DrugGCN.
+- KIBA final validation-selected calibrated checkpoint/entity-prior ensemble: RMSE=0.3835224091, MSE=0.1470894383, CI=0.8930227209, Pearson=0.8896378302 on 11,766 test pairs.
+- BindingDB_Kd selected 08_calibrated_checkpoint_ensemble: RMSE=0.6177461292, MSE=0.3816102801, CI=0.8757186474, Pearson=0.8818654324 on 4,551 test pairs.
+
+4.3.7 Atom-level explanatory evidence
+
+Because DrugGCN preserves atom-level representations, the finalized pipelines can combine gradient attribution and atom-masking sensitivity before functional-group aggregation. This provides molecular localization evidence, although it is not a controlled encoder comparison.
+- BindingDB case-08 sample 1: top atom index=7 (C), fused atom score=0.9999999988, gradient score=0.5217976091, masking score=0.9999999995; highest-scoring detected functional group=Carbonyl with score=0.3579750745.
+- BindingDB case-08 sample 2: top atom index=49 (N), fused atom score=0.9999999989, gradient score=0.7026992685, masking score=0.9999999993; highest-scoring detected functional group=Amide with score=0.5933347364.
+- Davis final saved summaries report functional-group/protein-region enrichment maxima of 25.8600768778 and 9.6390175821 for the two held-out explanation samples. These are cross-modal neural explanation results; they do not explain the post-hoc Matrix x5 component.
+- KIBA executed explanations retain atom-level gradient and masking outputs and functional-group aggregation, but a separate machine-readable atom-result artifact was not saved; additional exact aggregate atom statistics are NOT AVAILABLE.
+
+4.3.8 Representation scope and limitations
+
+The graph construction has four evidence-supported limitations that should be stated explicitly:
+1. Bond features are omitted. Single, double, triple, aromatic, conjugated, and stereochemical bonds share the same connectivity representation inside GCNConv.
+2. The atomic-number vocabulary is restricted to ten elements. Davis and KIBA are completely covered, but 159 atoms in 69 BindingDB_Kd molecules use B, Na, Se, or Si and therefore receive an all-zero atomic-number subvector.
+3. Canonical SMILES with dot-separated components are retained as one graph containing disconnected components: 4 Davis, 21 KIBA, and 60 BindingDB_Kd structures. No salt/mixture standardization beyond RDKit canonicalization is applied.
+4. A direct molecular-encoder ablation is unavailable, so the study cannot claim that DrugGCN x3 is intrinsically better than other drug encoders. The verified architectural contribution lies in how its atom-level output is integrated with drug-conditioned gating, cross-modal attention, sparse pooling, and causal atom/residue analysis.
+
+
+

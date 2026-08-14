@@ -1,0 +1,504 @@
+4.11 Multi-Objective Training Function
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.11. It records the exact implemented training objectives, equations, coefficients, optimizer behavior, validation-only model-selection rules, controlled evidence, held-out results, and evidentiary limits for the latest finalized Davis, KIBA, and BindingDB_Kd executions. Numerical results are copied from saved artifacts or calculated directly from them. An unexecuted comparison is marked NOT AVAILABLE.
+
+Evidence boundary
+- Davis refers to the final fixed_adaptive_range standalone neural model in gcn-drug-encoder -divse.ipynb. Matrix x5 is a validation-selected post-hoc component and is not part of the neural training objective.
+- KIBA refers to the latest finalized config_15477670093d execution in kiba-gcn-esm2.ipynb. Its trainable identity features belong to the neural model; its later train-only entity-prior ensemble component is not a training-loss term.
+- BindingDB_Kd refers to the user-designated 08_calibrated_checkpoint_ensemble execution launched by first-code.ipynb through first_code_experiments.py. Checkpoint mixing and affine calibration occur after neural training.
+- The Davis unified ablation baselines use a common MSE + ranking + correlation objective. They intentionally omit residue-gate and NCI losses because the corresponding baseline architectures do not contain those modules.
+- Only Davis contains a controlled final comparison between global one-sided gate sparsity and the adaptive anti-saturation objective. No completed run isolates NCI, ranking, or correlation loss while holding every other choice fixed.
+
+4.11.1 Objective design and notation
+
+For a mini-batch of B drug-target pairs, let:
+- y_i be the true affinity.
+- yhat_i be the predicted affinity.
+- g_i,r be the sigmoid residue-gate value for residue r of sample i.
+- v_i,r be 1 for a valid residue and 0 for padding.
+- l_i = sum_r v_i,r be the valid protein length used by the model.
+
+The final neural systems combine four possible optimization goals:
+1. pointwise affinity accuracy through mean squared error;
+2. correct within-batch affinity ordering through a pairwise ranking loss;
+3. linear agreement between predictions and targets through a correlation loss;
+4. biologically and numerically stable residue selection through NCI guidance and, for final Davis, adaptive gate regularization.
+
+The objective is optimized only on training batches. Validation metrics select checkpoints/configurations. Test labels are not inputs to loss weighting, hyperparameter selection, checkpoint selection, ensemble fitting, or calibration.
+
+4.11.2 Primary affinity-regression loss
+
+All finalized neural runs use mean squared error as the primary prediction loss:
+
+L_MSE = (1/B) * sum_i (yhat_i - y_i)^2.
+
+The corresponding training RMSE printed in the histories is:
+
+RMSE_train = sqrt(L_MSE aggregated over all training samples in the epoch).
+
+Important implementation details
+- Davis and BindingDB_Kd optimize pKd directly.
+- KIBA optimizes the original continuous KIBA score directly.
+- The selected Davis, KIBA, and BindingDB_Kd configurations do not standardize the labels during neural training.
+- The last regression layer has no sigmoid, clamp, or other output restriction.
+- The primary MSE is the only loss component used to calculate the displayed training RMSE. Auxiliary losses affect gradients but are not included in that displayed RMSE.
+
+4.11.3 Pairwise ranking objective
+
+Davis, KIBA, and all three unified Davis ablation baselines use the same within-batch ranking loss. BindingDB_Kd case 08 does not use it.
+
+For each upper-triangular pair (i,j), define:
+
+Delta_y(i,j)    = y_i - y_j,
+Delta_yhat(i,j) = yhat_i - yhat_j.
+
+Only pairs satisfying |Delta_y(i,j)| >= 0.10 are retained. With temperature T=0.25:
+
+L_rank = mean_(i,j) softplus[-sign(Delta_y(i,j)) * Delta_yhat(i,j) / 0.25].
+
+If a batch contains no eligible pair, L_rank is exactly zero for that batch.
+
+Interpretation
+- A correctly ordered pair gives a positive signed prediction margin and a smaller penalty.
+- An incorrectly ordered pair gives a negative signed margin and a larger penalty.
+- The 0.10 target-gap threshold avoids applying ordering pressure to near-tied affinity labels.
+- This loss is batch-dependent: the available comparison pairs are determined by the composition of each length-bucketed training batch.
+
+4.11.4 Batchwise correlation objective
+
+Davis, KIBA, and all three unified Davis ablation baselines also use the same differentiable batchwise correlation loss. BindingDB_Kd case 08 does not use it.
+
+Let:
+
+yhat_c = yhat - mean(yhat),
+y_c    = y - mean(y).
+
+Then:
+
+L_corr = 1 - (yhat_c dot y_c) / (||yhat_c||_2 * ||y_c||_2).
+
+This is one minus the cosine similarity of centered predictions and targets, equivalent to a batch Pearson-type correlation objective. If either centered vector makes the denominator <= 1e-8, the implementation returns zero for this term.
+
+Interpretation
+- MSE controls the numerical affinity scale and pointwise error.
+- L_corr rewards linear co-variation even when absolute scaling is imperfect.
+- L_corr does not replace MSE because correlation alone is invariant to affine scale changes.
+
+4.11.5 Non-covalent-interaction-guided residue objective
+
+4.11.5.1 Davis and KIBA chemistry-derived prior
+
+Davis and KIBA use the same RDKit-derived, drug-dependent NCI prior. Each drug atom is assigned one interaction class using the following precedence:
+
+formal positive/negative charge -> H-bond donor/acceptor -> aromatic -> hydrophobic -> neutral.
+
+Halogens are included in the hydrophobic class. The residue-compatibility sets are:
+
+Atom-side interaction type | Compatible protein residues
+Hydrophobic | W F Y L I V M A
+Donor | D E N Q H S T Y
+Acceptor | K R H W N Q S T Y
+Positive/cationic atom partner | D E
+Negative/anionic atom partner | K R H
+Aromatic | W F Y H
+Neutral | all 20 canonical amino acids
+
+For atom type t and residue r, the unnormalized compatibility prior is:
+
+b_r,t = 0.85 if residue r is compatible with type t,
+        0.35 otherwise.
+
+If n_t is the number of atoms of type t and N_atom is the total atom count, the pair-specific blended prior is:
+
+q_r = sum_t (n_t / N_atom) * b_r,t.
+
+The code divides q by its maximum when that maximum is nonzero, masks padding, and compares it with the valid gate vector using cosine distance:
+
+L_NCI = mean_i [1 - cosine(g_i, q_i)].
+
+Samples with missing atom types, empty sequences, or effectively zero gate/prior norms are skipped. The batch loss is averaged over the remaining valid samples.
+
+This objective is soft guidance, not residue-level ground-truth supervision. It aligns the learned gate with a coarse interaction-compatibility prior inferred from the paired molecule's atom-type composition.
+
+4.11.5.2 BindingDB_Kd simplified prior
+
+BindingDB_Kd case 08 uses a simpler sequence-only compatible-residue set:
+
+S_binding = {H,D,E,K,R,N,Q,S,T,C,Y,W}.
+
+Its prior is 0.85 on residues in S_binding and 0.35 elsewhere, followed by the same cosine-distance form. The function receives the drug SMILES argument but does not use it to construct this prior. Therefore:
+- the BindingDB_Kd residue gate itself remains drug-conditioned through the neural architecture;
+- the BindingDB_Kd NCI auxiliary prior is not drug-specific and must not be described as an atom-type-conditioned biochemical loss;
+- the richer RDKit atom-type formulation is verified only for the finalized Davis and KIBA notebooks.
+
+4.11.6 Davis gate-stability objective
+
+4.11.6.1 Global reference objective
+
+The fixed_global_reference candidate uses the original one-sided global gate pressure:
+
+L_gate_global = mean_i [(sum_r g_i,r * v_i,r) / l_i].
+
+Minimizing this term encourages smaller mean gates but supplies no explicit lower activity bound, upper activity range, entropy floor, or cross-sample stability constraint.
+
+4.11.6.2 Final adaptive anti-saturation objective
+
+The selected fixed_adaptive_range candidate replaces only the internal gate-regularizer formulation. Architecture, split, seed, training budget, optimizer settings, and all other loss coefficients are unchanged.
+
+First, the implementation clamps p_i,r = g_i,r to [1e-6, 1-1e-6] and defines a differentiable approximation to the fraction above 0.5:
+
+a_i = [sum_r sigmoid((p_i,r - 0.5)/0.06) * v_i,r] / l_i.
+
+The sample-adaptive target decreases smoothly with protein length:
+
+u_i   = clip[(ln(l_i)-ln(128))/(ln(1024)-ln(128)), 0, 1],
+tau_i = 0.22 - 0.10*u_i.
+
+Thus tau_i ranges from approximately 22% for short proteins to 12% for long proteins, while the soft allowed activity interval remains 5-30%.
+
+The seven internal penalties are:
+
+1. Soft activity-range penalty
+P_range = mean_i {ReLU(0.05-a_i)^2 + ReLU(a_i-0.30)^2}.
+
+2. Weak adaptive-target penalty
+P_target = SmoothL1(a, tau).
+
+3. Mean-gate anti-collapse range
+m_i = [sum_r p_i,r*v_i,r]/l_i,
+P_mean = mean_i {ReLU(0.03-m_i)^2 + ReLU(m_i-0.70)^2}.
+
+4. Bernoulli-entropy floor
+H_i = -(1/l_i) * sum_r v_i,r[p_i,r ln(p_i,r) + (1-p_i,r)ln(1-p_i,r)],
+P_entropy = mean_i ReLU(0.18-H_i)^2.
+
+5. Effective-support range
+w_i,r = p_i,r*v_i,r / sum_s p_i,s*v_i,s,
+N_eff,i = exp[-sum_r w_i,r ln(w_i,r)],
+f_eff,i = N_eff,i/l_i,
+P_support = mean_i {ReLU(0.05-f_eff,i)^2 + ReLU(f_eff,i-0.85)^2}.
+
+6. Cross-sample stability
+P_cross = Var_i(a_i-tau_i), using the population variance (unbiased=False).
+
+7. Direct saturation-margin penalty
+s_i = (1/l_i) * sum_r p_i,r(1-p_i,r)v_i,r,
+P_sat = mean_i ReLU(0.055-s_i)^2.
+
+The complete adaptive internal objective is:
+
+A_gate = P_range
+       + 0.15*P_target
+       + 0.20*P_mean
+       + 0.15*P_entropy
+       + 0.15*P_support
+       + 0.10*P_cross
+       + 0.10*P_sat.
+
+The function returns:
+
+L_gate_adaptive = A_gate * stop_gradient(mean_i l_i).
+
+The detached mean-length multiplier keeps the fixed external coefficient, 3e-6, numerically meaningful beside a per-sample MSE. No gradient passes through the length multiplier.
+
+4.11.7 Exact finalized objectives
+
+Table 4.11-A. Active neural training objectives
+Dataset/configuration | Exact implemented objective | Active coefficients
+Davis fixed_adaptive_range | L_MSE + lambda_gate*L_gate_adaptive + lambda_NCI*L_NCI + lambda_rank*L_rank + lambda_corr*L_corr | lambda_gate=3e-6; lambda_NCI=5e-4; lambda_rank=0.01; lambda_corr=0.005
+KIBA config_15477670093d | L_MSE + lambda_gate*L_gate_global + lambda_NCI*L_NCI + lambda_rank*L_rank + lambda_corr*L_corr | lambda_gate=0.0; lambda_NCI=2e-4; lambda_rank=0.02; lambda_corr=0.02
+BindingDB_Kd case 08 | L_MSE + lambda_NCI*L_NCI | lambda_NCI=5e-4
+Davis concatenation baseline | L_MSE + 0.01*L_rank + 0.005*L_corr | no gate or NCI term
+Davis bilinear baseline | L_MSE + 0.01*L_rank + 0.005*L_corr | no gate or NCI term
+Davis bidirectional cross-attention baseline | L_MSE + 0.01*L_rank + 0.005*L_corr | no gate or NCI term
+
+Critical KIBA clarification
+The KIBA source contains an outdated nearby comment saying “exactly two aux terms.” The executable loss expression is authoritative: it adds NCI, ranking, and correlation, while the defined gate-sparsity term is multiplied by 0.0. Therefore the active KIBA auxiliary objective has three nonzero terms, not two.
+
+Removed/inactive losses
+- Davis and KIBA gate-locality-loss coefficient: 0.0.
+- Davis and KIBA motif-loss coefficient: 0.0.
+- Davis and KIBA diversity-loss coefficient: 0.0.
+- Davis and KIBA gate/pool-alignment-loss coefficient: 0.0.
+- KIBA global gate-sparsity coefficient: 0.0.
+- BindingDB_Kd ranking loss: not implemented in case 08.
+- BindingDB_Kd correlation loss: not implemented in case 08.
+- No direct loss is applied to the 384-dimensional gated multimodal-fusion vector in any final run.
+- Sparse entmax is an architectural pooling operation; no separate entmax sparsity penalty is present.
+
+4.11.8 Optimization and regularization protocol
+
+Table 4.11-B. Final optimization settings
+Setting | Davis | KIBA | BindingDB_Kd case 08
+Seed | 42 | 42 | 42
+Batch size | 16 | 12 | 8
+Maximum epochs | 45 | 90 | 70
+Minimum epochs before stopping | 24 | 30 | 20
+Early-stopping patience | 8 | 15 | 12
+Primary learning rate | 5e-5 | 8e-5 | 8e-5
+Identity learning rate | not applicable; identity disabled | 2e-4 | not applicable; identity disabled
+Weight decay | 5e-4 | 2e-4 | 1e-4
+Configured model dropout | 0.20 | 0.12 | 0.10
+Warmup epochs | 6 | 5 | 4
+Optimizer | AdamW | AdamW | AdamW
+Gradient norm clipping | 1.0 | 1.0 | 1.0
+Mixed precision | CUDA FP16 autocast + GradScaler when CUDA is available | same | same
+Label standardization | false | false | false
+Identity/factor features | disabled | enabled, dimension 64 | disabled
+
+Parameter grouping
+- Davis: matrix-shaped weights receive weight decay; biases and parameters with fewer than two dimensions receive zero weight decay.
+- KIBA: the same decay/no-decay separation is used; identity embeddings and scalar entity biases form a third zero-weight-decay group with LR=2e-4.
+- BindingDB_Kd: matrix-shaped base parameters receive weight decay, bias/low-dimensional parameters receive zero weight decay, and no online ESM2 group is active in case 08.
+
+Learning-rate schedules
+- Davis: six-epoch linear warmup followed by cosine decay to 2% of the base LR.
+- KIBA: five-epoch linear warmup followed by cosine decay to 2% of each parameter group's base LR.
+- BindingDB_Kd: four-epoch linear warmup followed by cosine decay without the 2% floor.
+
+Initialization
+- The last regression-layer weights are initialized to zero.
+- Its bias is initialized to the training-target mean for all three finalized configurations.
+- KIBA additionally initializes trainable drug/target scalar biases from train-only entity effects.
+
+Training safeguards
+- The gradient norm is clipped after GradScaler unscaling and before the optimizer step.
+- Validation loaders are deterministic and unshuffled.
+- Davis and KIBA training batches are length-bucketed to reduce padding while preserving deterministic epoch-dependent shuffling.
+- Davis candidates were explicitly trained from epoch 1 without optimizer/checkpoint reuse; the final report records optimizer_or_resume_state_reused=false.
+- BindingDB_Kd supports crash-safe resume, but its run signature must match the configuration exactly.
+
+4.11.9 Training loss versus model-selection objective
+
+The differentiable training loss and the validation-only selection logic are separate.
+
+Davis
+- Each candidate saves independent Best-RMSE, Best-CI, and Best-Pearson checkpoints.
+- Early stopping is driven by validation RMSE after the 24-epoch minimum.
+- Both global and adaptive candidates used the identical seed, split, maximum 45 epochs, and patience=8.
+- Both completed all 45 epochs.
+- Candidate selection occurred only after both runs finished.
+- The Pareto/composite validation criterion covered RMSE, CI, Pearson, train-validation RMSE gap, gate-health/stability, and causal/kinase preservation guards.
+- The selected candidate was fixed_adaptive_range; the selected primary Best-RMSE epoch was 44.
+- No additional neural retraining occurred after selection.
+
+KIBA
+- Separate Best-RMSE, Best-CI, and Best-Pearson checkpoints were saved.
+- Early stopping was driven by validation RMSE after epoch 30 with patience=15.
+- The run completed 90 epochs.
+- Best epochs were RMSE=89, CI=83, and Pearson=77.
+- Validation data alone selected the checkpoint/entity-prior mixture and affine calibration.
+
+BindingDB_Kd case 08
+- Separate Best-RMSE, Best-CI, and Best-Pearson checkpoints were saved.
+- Early stopping was driven by validation RMSE after epoch 20 with patience=12.
+- Best epochs were RMSE=54, CI=55, and Pearson=54.
+- Validation grid search selected checkpoint weights [0.55, 0.45, 0.00] for [Best-RMSE, Best-CI, Best-Pearson].
+- Validation-only affine calibration selected slope=0.9468190873 and intercept=0.3219515204.
+
+Post-hoc prediction mixing is not part of the multi-objective neural loss. Matrix x5, KIBA's entity prior, checkpoint ensembling, and affine calibration do not backpropagate through DrugGCN, ESM2, the residue gate, attention, pooling, fusion, or the regression head.
+
+4.11.10 Controlled evidence: Davis global versus adaptive gate objective
+
+This is the strongest direct loss-formulation evidence available. Only the gate-regularization function changes; all other coefficients and training/protocol settings remain fixed.
+
+Table 4.11-C. Validation-only controlled gate-objective comparison
+Candidate | Gate objective | Best-RMSE epoch | RMSE | MSE | CI | Pearson | Train-validation RMSE gap
+fixed_global_reference | one-sided mean gate | 41 | 0.4224910423 | 0.1784986808 | 0.8727234403 | 0.8643763890 | 0.2361600552
+fixed_adaptive_range | adaptive range + anti-saturation | 44 | 0.4044305668 | 0.1635640834 | 0.8858159690 | 0.8765626483 | 0.2198277589
+
+Verified adaptive-minus-global changes
+- RMSE reduction = 0.0180604755, or 4.2747593992%.
+- MSE reduction = 0.0149345975, or 8.3667831191%.
+- CI increase = 0.0130925287.
+- Pearson increase = 0.0121862592.
+- Train-validation RMSE-gap reduction = 0.0163322963, or 6.9157742647%.
+
+Table 4.11-D. Validation gate health for the same comparison (n=2,577)
+Statistic | Global reference | Adaptive range | Adaptive change
+Mean gate | 0.5709281966 | 0.3375331816 | -0.2333950150
+Mean active fraction, gate>0.5 | 0.5731595229 | 0.2309849512 | -0.3421745717
+Active-fraction SD | 0.3650447981 | 0.1310614733 | -0.2339833248
+Active-fraction minimum | 0.0000000000 | 0.0019531250 | +0.0019531250
+Active-fraction maximum | 1.0000000000 | 0.7440381646 | -0.2559618354
+Mean Bernoulli entropy | 0.4118044521 | 0.5105332790 | +0.0987288269
+Mean effective-residue fraction | 0.8822752778 | 0.8147880314 | -0.0674872465
+Samples within 5-30% active | 24.2142025611% | 66.9771051610% | +42.7629025999 percentage points
+Near-zero-active samples | 46 | 11 | -35
+Near-all-active samples | 768 | 0 | -768
+Near-all-zero samples | 6 | 0 | -6
+High-saturation residue fraction | 0.1011479745 | 0.0018249343 | -0.0993230402
+
+Table 4.11-E. Fixed validation explanation probe
+Candidate | Attribution-gate correlation | Causal masking ratio | Kinase attribution enrichment | Kinase gate enrichment
+Global reference | 0.3952855040 | 2.1126266319 | 0.9838751554 | 1.0692030191
+Adaptive range | 0.1963992659 | 2.9839827507 | 1.1290552616 | 0.8145526052
+
+The adaptive loss improved all four predictive/generalization validation criteria, eliminated near-all-active and near-all-zero samples in this audit, and increased the causal masking ratio by 0.8713561188. Attribution-gate correlation decreased by 0.1988862382, so no claim should be made that the adaptive loss improves every explanation statistic. Both candidates passed the stored causal/kinase preservation guard.
+
+The untouched test set was evaluated only after validation selected the adaptive winner. A directly comparable global-candidate test result is therefore NOT AVAILABLE by design.
+
+4.11.11 Shared-objective Davis architecture baselines
+
+All three Davis ablation baselines were trained with the identical objective L_MSE + 0.01*L_rank + 0.005*L_corr, split, seed, optimizer settings, batch size, and checkpoint rule. Their differences therefore cannot be explained by a change in their training loss.
+
+Table 4.11-F. Untouched-test ablations under the shared baseline objective
+Architecture | RMSE | MSE | CI | Pearson | Best-RMSE epoch
+Independent mean pooling + concatenation | 0.5979048158 | 0.3574901687 | 0.8436821976 | 0.7027055517 | 45
+Bilinear drug-protein fusion | 0.5064508664 | 0.2564924800 | 0.8664851784 | 0.8030027726 | 40
+Bidirectional cross-attention baseline | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346 | 43
+
+This controlled baseline sequence supports architectural interaction modeling under a constant multi-objective prediction loss.
+
+The Standalone Neural Main Davis model additionally introduces drug-conditioned residue gating, local protein attention, sparse entmax pooling, the adaptive gate objective, and NCI guidance while retaining the same MSE/ranking/correlation coefficients.
+
+Table 4.11-G. Cross-attention baseline to integrated main model
+Configuration | Test RMSE | Test MSE | Test CI | Test Pearson
+Bidirectional cross-attention baseline | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346
+Standalone Neural Main | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+Main minus baseline | -0.0109166296 | -0.0093230042 | -0.0023815761 | +0.0034727758
+
+The integrated main reduces RMSE by 2.524265% and MSE by 4.984812% relative to the cross-attention baseline, and increases Pearson by 0.0034727758, while CI decreases by 0.0023815761. This is a collective architecture-plus-objective comparison. It does not isolate the numerical effect of L_NCI or L_gate_adaptive.
+
+4.11.12 Final held-out performance associated with the objectives
+
+Table 4.11-H. Standalone neural checkpoint results
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson | Best-RMSE epoch
+Davis fixed_adaptive_range standalone neural | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | 44
+KIBA config_15477670093d raw Best-RMSE neural | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | 89
+BindingDB_Kd case-08 raw Best-RMSE component | 4,551 | 0.6280760258 | 0.3944794942 | 0.8743382638 | 0.8800013556 | 54
+
+Table 4.11-I. Separately selected post-hoc final predictions
+Dataset/configuration | Validation RMSE | Test RMSE | Test MSE | Test CI | Test Pearson
+Davis Neural + Matrix x5 + affine calibration | 0.3888853373 | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404
+KIBA checkpoint + train-only entity-prior + affine calibration | 0.3871737677 | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302
+BindingDB_Kd checkpoint ensemble + affine calibration | 0.5880739007 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324
+
+These final post-hoc rows demonstrate the complete prediction protocols, not the isolated effect of the differentiable multi-objective losses.
+
+4.11.13 What the stored evidence supports
+
+Supported statements
+1. The finalized Davis model jointly optimizes pointwise error, ordering, correlation, gate stability, and an atom-type-conditioned NCI prior.
+2. The finalized KIBA neural model jointly optimizes pointwise error, ordering, correlation, and the atom-type-conditioned NCI prior; direct gate-sparsity pressure is disabled.
+3. The user-designated BindingDB_Kd case 08 optimizes MSE plus a simplified sequence-only NCI cosine loss.
+4. Under an otherwise controlled Davis protocol, replacing one-sided global gate pressure with the adaptive anti-saturation objective improves validation RMSE, MSE, CI, Pearson, generalization gap, and the recorded gate-saturation profile.
+5. The Davis concatenation, bilinear, and cross-attention baselines share the same MSE/ranking/correlation objective, so their architectural comparison is not confounded by different objective coefficients.
+6. All final checkpoint and post-hoc selections are validation-only in the stored reports; test_labels_used_for_selection=false.
+
+Claims that are not supported by an isolated execution
+- “NCI loss alone improves RMSE/CI/Pearson”: NOT AVAILABLE.
+- “Ranking loss alone improves CI”: NOT AVAILABLE.
+- “Correlation loss alone improves Pearson”: NOT AVAILABLE.
+- “The complete multi-objective loss is superior to MSE-only training”: NOT AVAILABLE.
+- “The exact reported coefficients are globally optimal”: NOT AVAILABLE.
+- “Dynamic loss weighting is superior to fixed coefficients”: NOT AVAILABLE; dynamic weighting was not executed.
+- “KIBA gate sparsity benefits from lambda_gate”: NOT AVAILABLE; its coefficient is exactly zero.
+- “BindingDB_Kd uses a drug-atom-conditioned NCI prior”: false for the selected case-08 implementation.
+
+4.11.14 Missing loss diagnostics
+
+The following quantities were not persisted by the final training histories:
+- per-epoch or per-batch raw L_NCI values: NOT AVAILABLE;
+- per-epoch or per-batch raw L_rank values: NOT AVAILABLE;
+- per-epoch or per-batch raw L_corr values: NOT AVAILABLE;
+- Davis per-component P_range, P_target, P_mean, P_entropy, P_support, P_cross, and P_sat curves: NOT AVAILABLE;
+- gradient norms contributed separately by each objective: NOT AVAILABLE;
+- cosine similarity or conflict between objective gradients: NOT AVAILABLE;
+- uncertainty-based, GradNorm, PCGrad, or other adaptive weighting comparisons: NOT AVAILABLE;
+- repeated-seed mean +/- standard deviation for the final loss configurations: NOT AVAILABLE;
+- isolated coefficient sweeps for lambda_NCI, lambda_rank, lambda_corr, or lambda_gate around the final settings: NOT AVAILABLE;
+- an untouched-test global-versus-adaptive Davis comparison: NOT AVAILABLE because only the validation-selected winner was tested.
+
+4.11.15 Recommended quantitative presentation in the paper
+
+The strongest loss-specific table for Section 4.11 is Table 4.11-C plus Table 4.11-D. It is a controlled validation comparison and demonstrates that the adaptive gate objective solves a measured failure mode without sacrificing prediction quality.
+
+The ablation baseline table should be presented separately as shared-objective architectural evidence. The cross-attention-to-main result may be reported as integrated-system evidence, with an explicit note that it jointly changes architecture and gate/NCI supervision.
+
+Safe concise result statement
+“With architecture, split, seed, optimizer, budget, and all other loss weights fixed, the adaptive gate objective reduced Davis validation RMSE from 0.422491 to 0.404431 (4.2748%) and MSE from 0.178499 to 0.163564 (8.3668%), while increasing CI from 0.872723 to 0.885816 and Pearson r from 0.864376 to 0.876563. The fraction of validation proteins within the preferred 5-30% active-gate range increased from 24.2142% to 66.9771%, and near-all-active samples decreased from 768/2,577 to 0/2,577.”
+
+Do not attribute the final post-hoc ensemble improvements to the multi-objective neural loss.
+
+4.11.16 Reproducibility sources
+
+Davis implementation and final evidence
+- gcn-drug-encoder -divse.ipynb
+  Exact loss functions, adaptive regularizer, candidate training loop, AdamW groups, scheduler, gradient clipping, and validation-only selection.
+- third-code-results/final-selected/final_report.json
+  Selected candidate, epochs, validation metrics, test metrics, gate statistics, causal/kinase validation, and protocol-integrity flags.
+- third-code-results/search/01_fixed_global_reference/training_history.json
+  Global-candidate training history.
+- third-code-results/search/02_fixed_adaptive_range/training_history.json
+  Adaptive-candidate training history.
+- third-code-results/final-selected/gate_anti_saturation_verification.json
+  Per-protein validation gate acceptance audit.
+- Davis split SHA-256: b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3.
+- Davis dataset SHA-256 in final report: 8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39.
+
+KIBA implementation and final evidence
+- kiba-gcn-esm2.ipynb
+  Exact NCI, ranking, correlation, zero-weight gate-sparsity expression, optimizer groups, schedule, and training loop.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/run_manifest.json
+  Latest finalized coefficients, seed, dataset hash, identity configuration, optimizer hyperparameters, and run signature.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/training_history_gcn_esm2_kiba.json
+  Ninety-epoch training/validation and gate-monitoring history.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+  Validation-selected mixture/calibration and untouched-test results.
+- KIBA dataset SHA-256: 4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437.
+
+BindingDB_Kd implementation and final evidence
+- first-code.ipynb
+  Interactive case selection and execution entry point.
+- first_code_experiments.py
+  Exact case-08 MSE+NCI objective, optimizer/scheduler, checkpoint selection, validation ensemble grid, and affine calibration.
+- first_code/08_calibrated_checkpoint_ensemble/run/run_manifest.json
+  Exact selected-case configuration and training-label settings.
+- first_code/08_calibrated_checkpoint_ensemble/run/history.json
+  Training and validation history.
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+  Per-checkpoint validation/test metrics, validation-selected weights/calibration, and final test metrics.
+- BindingDB_Kd input SHA-256 enforced by first_code_experiments.py: cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924.
+
+Davis ablation implementation and evidence
+- abliations-results-final/davis-unified-ablation-final.ipynb
+  Shared MSE+ranking+correlation objective and common optimization protocol for all three baselines.
+- abliations-results-final/ablation_results.json
+  Consolidated validation/test results and main-model reference.
+- abliations-results-final/tables/final_ablation_comparison.csv
+  Final baseline comparison table.
+- abliations-results-final/runs/*/run_manifest.json
+  Per-baseline architecture and protocol manifests.
+- abliations-results-final/runs/*/training_history.json
+  Per-baseline histories.
+
+4.11.17 Verified values summary
+
+Davis final neural objective
+L = MSE + 3e-6*adaptive gate + 5e-4*NCI + 0.01*ranking + 0.005*correlation.
+
+KIBA final neural objective
+L = MSE + 2e-4*NCI + 0.02*ranking + 0.02*correlation; lambda_gate=0.0.
+
+BindingDB_Kd case-08 neural objective
+L = MSE + 5e-4*simplified NCI.
+
+Controlled Davis gate-objective evidence
+- Global validation: RMSE=0.4224910423, MSE=0.1784986808, CI=0.8727234403, Pearson=0.8643763890.
+- Adaptive validation: RMSE=0.4044305668, MSE=0.1635640834, CI=0.8858159690, Pearson=0.8765626483.
+- Adaptive relative reductions: RMSE=4.2747593992%; MSE=8.3667831191%.
+- Preferred 5-30% gate-range coverage: 24.2142025611% -> 66.9771051610%.
+- Near-all-active validation samples: 768/2,577 -> 0/2,577.
+- Adaptive candidate selected at Best-RMSE epoch 44.
+
+Final standalone neural test results
+- Davis: RMSE=0.4215509639, MSE=0.1777052152, CI=0.8828044708, Pearson=0.8669558104.
+- KIBA: RMSE=0.3904491145, MSE=0.1524505110, CI=0.8924102061, Pearson=0.8874070239.
+- BindingDB_Kd Best-RMSE checkpoint component: RMSE=0.6280760258, MSE=0.3944794942, CI=0.8743382638, Pearson=0.8800013556.
+
+Final separately selected post-hoc test results
+- Davis Neural+Matrix x5: RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, Pearson=0.8779636404.
+- KIBA validation-selected final prediction: RMSE=0.3835224091, MSE=0.1470894383, CI=0.8930227209, Pearson=0.8896378302.
+- BindingDB_Kd case-08 calibrated checkpoint ensemble: RMSE=0.6177461292, MSE=0.3816102801, CI=0.8757186474, Pearson=0.8818654324.

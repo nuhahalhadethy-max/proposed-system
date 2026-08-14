@@ -1,0 +1,56 @@
+{
+  "authoritative_case": "08_calibrated_checkpoint_ensemble",
+  "protocol_integrity": {
+    "aggregation": "median pKd per canonical SMILES/protein pair",
+    "clean_aggregated_pairs": 45510,
+    "dataset_sha256": "cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924",
+    "label": "pKd=-log10(Kd_nM/1e9), finite positive Kd, pKd in [2,12]",
+    "means": {
+      "test": 5.780074540989113,
+      "train": 5.7812108380416145,
+      "valid": 5.777160656793754
+    },
+    "old_notebook_results_loaded_or_compared": false,
+    "protein_length": "30..2000",
+    "raw_rows": 52274,
+    "replicates_represented": 51603,
+    "sizes": {
+      "test": 4551,
+      "train": 36408,
+      "valid": 4551
+    },
+    "split": "fixed stratified pair 80/10/10 seed 42",
+    "split_sha256": "3f2d69381979ba0ad379a11a305715d52008dd6a8701f265fdf37012ccdfd944"
+  },
+  "run_manifest": {
+    "config": {
+      "affine_calibration": true,
+      "batch_size": 8,
+      "checkpoint_ensemble": true,
+      "description": "Validation-selected RMSE/CI/Pearson ensemble and affine calibration",
+      "dropout": 0.1,
+      "epochs": 70,
+      "esm_finetune_layers": 0,
+      "esm_learning_rate": 1e-06,
+      "grad_accum": 1,
+      "identity_dim": 64,
+      "identity_features": false,
+      "lambda_nci": 0.0005,
+      "learning_rate": 8e-05,
+      "max_protein_len": 1024,
+      "min_epochs": 20,
+      "name": "08_calibrated_checkpoint_ensemble",
+      "patience": 12,
+      "seed": 42,
+      "standardize_labels": false,
+      "warmup_epochs": 4,
+      "weight_decay": 0.0001,
+      "window_mode": "prefix"
+    },
+    "label_mean": 5.7812108380416145,
+    "label_std": 1.0,
+    "old_notebook_results_loaded_or_compared": false,
+    "signature": "14cfd97e17d0e4b1be5997f9813ed23375ca897dea0ce584a127aafce767a611",
+    "test_labels_used_for_selection": false
+  }
+}

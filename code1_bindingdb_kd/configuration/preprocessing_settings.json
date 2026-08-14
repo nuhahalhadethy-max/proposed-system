@@ -1,0 +1,13 @@
+{
+  "raw_columns": ["Drug", "Target", "Y"],
+  "raw_affinity_unit": "Kd_nM",
+  "target_transform": "pKd = -log10(Kd_nM / 1e9)",
+  "filters": ["non-missing", "numeric finite positive Kd", "pKd in [2,12]", "protein length 30..2000"],
+  "drug_preprocessing": "RDKit canonical SMILES; invalid structures removed",
+  "protein_preprocessing": "uppercase; retain standard 20 amino acids",
+  "duplicate_rule": "median pKd per canonical-SMILES/cleaned-protein pair",
+  "split": "label-stratified pair-wise 80/10/10",
+  "seed": 42,
+  "protein_model_limit": 1024,
+  "window_mode_for_selected_case": "prefix"
+}

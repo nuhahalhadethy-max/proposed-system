@@ -1,0 +1,27 @@
+{
+  "accepted": true,
+  "selected_candidate": "fixed_adaptive_range",
+  "selected_epochs": {
+    "rmse": 44,
+    "ci": 29,
+    "pearson": 44
+  },
+  "selected_primary_epoch": 44,
+  "ensemble_weights": {
+    "Neural GCN+ESM2": 0.709,
+    "Matrix x5": 0.29100000000000004
+  },
+  "standalone_neural_test_metrics": {
+    "rmse": 0.4215509639337801,
+    "mse": 0.17770521519349916,
+    "ci": 0.8828044707679851,
+    "pearson": 0.8669558103895443
+  },
+  "test_metrics": {
+    "rmse": 0.4008783646124626,
+    "mse": 0.16070346321436252,
+    "ci": 0.9094762914096549,
+    "pearson": 0.8779636403684112
+  },
+  "additional_training_permitted": false
+}

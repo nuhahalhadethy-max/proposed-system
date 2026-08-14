@@ -1,0 +1,46 @@
+{
+  "calibration": {
+    "intercept": 0.21957864817922992,
+    "slope": 0.9695748822420799
+  },
+  "case": "trial_lr12e4_b8_d18_w1e4",
+  "checkpoints": {
+    "ci": {
+      "validation": {
+        "ci": 0.8463795934380317,
+        "mse": 0.5308627723070894,
+        "pearson": 0.8304772185350973,
+        "rmse": 0.7286033024266974
+      }
+    },
+    "pearson": {
+      "validation": {
+        "ci": 0.8463627346070657,
+        "mse": 0.530862905560707,
+        "pearson": 0.8304770169097038,
+        "rmse": 0.7286033938712522
+      }
+    },
+    "rmse": {
+      "validation": {
+        "ci": 0.845390095698515,
+        "mse": 0.5298846098767628,
+        "pearson": 0.8304626969776107,
+        "rmse": 0.7279317343520357
+      }
+    }
+  },
+  "ensemble_weights": [
+    0.5,
+    0.0,
+    0.5
+  ],
+  "old_notebook_results_loaded_or_compared": false,
+  "test_labels_used_for_selection": false,
+  "validation": {
+    "ci": 0.845862751587621,
+    "mse": 0.5264836303458705,
+    "pearson": 0.8306838562290981,
+    "rmse": 0.725591917227494
+  }
+}

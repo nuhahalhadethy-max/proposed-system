@@ -1,0 +1,13 @@
+{
+  "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+  "interaction_key_note": "Package-generated Drug_ID/Target_ID key; not a training input",
+  "protocol": "label-stratified pair-wise 80/10/10",
+  "seed": 42,
+  "sizes": {
+    "test": 2578,
+    "train": 20617,
+    "valid": 2577
+  },
+  "split_hash_definition": "SHA-256 of compact sorted JSON containing original processed dataframe indices",
+  "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3"
+}

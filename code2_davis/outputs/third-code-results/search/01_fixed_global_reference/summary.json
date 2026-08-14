@@ -1,0 +1,58 @@
+{
+  "name": "fixed_global_reference",
+  "configuration": {
+    "name": "fixed_global_reference",
+    "gate_mode": "global",
+    "lambda_gate": 3e-06,
+    "dropout": 0.2,
+    "weight_decay": 0.0005,
+    "lr": 5e-05,
+    "lambda_rank": 0.01,
+    "lambda_corr": 0.005,
+    "lambda_nci": 0.0005,
+    "batch_size": 16,
+    "warmup_epochs": 6
+  },
+  "best_epoch": {
+    "rmse": 41,
+    "ci": 21,
+    "pearson": 42
+  },
+  "validation": {
+    "rmse": 0.422491042330082,
+    "mse": 0.17849868084915915,
+    "ci": 0.8727234402636957,
+    "pearson": 0.8643763890403157
+  },
+  "generalization_gap": 0.2361600551854444,
+  "gates": {
+    "mean_gate": 0.5709281966067072,
+    "mean_gate_std": 0.282265727866681,
+    "active_fraction": 0.5731595229152568,
+    "active_fraction_std": 0.3650447980589827,
+    "active_fraction_min": 0.0,
+    "active_fraction_max": 1.0,
+    "entropy": 0.4118044520607222,
+    "neff_fraction": 0.882275277808696,
+    "low_saturation_fraction": 0.010806139862353866,
+    "high_saturation_fraction": 0.10114797450429307,
+    "within_target_range_fraction": 0.2421420256111758,
+    "near_zero_active_samples": 46,
+    "near_all_active_samples": 768,
+    "near_all_zero_samples": 6,
+    "sample_count": 2577,
+    "active": 0.5731595229152568,
+    "n_eff": 0.882275277808696,
+    "mean_length": 682.9251098632812
+  },
+  "explanation_probe": {
+    "probe_drug_id": "16725726",
+    "probe_target_id": "SRMS",
+    "attribution_gate_corr": 0.3952855040411956,
+    "causal_masking_ratio": 2.112626631853786,
+    "kinase_attribution_enrichment": 0.9838751554489136,
+    "kinase_gate_enrichment": 1.0692030191421509
+  },
+  "epochs_completed": 45,
+  "signature": "6792f5df33de71e4848fd7a60a90879fe7c1cc481886f2c899d50570c5dac766"
+}

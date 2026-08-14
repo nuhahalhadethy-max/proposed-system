@@ -1,0 +1,9 @@
+BindingDB Kd GCN run: COMPLETE
+
+Execution: 7/7 code cells executed, 0 errors, finish marker present.
+New test best-RMSE checkpoint: RMSE=0.6929, MSE=0.4800, CI=0.8821, Pearson=0.8973.
+Original stored best-RMSE checkpoint: RMSE=0.6653, MSE=0.4427, CI=0.8704, Pearson=0.8650.
+Interpretation: new ranking/correlation improved; absolute error worsened on a different, larger, more diverse dataset.
+Resumed training: 7 epochs, 29.8 minutes, early-stopped; surviving pre-shutdown RMSE checkpoint remained best.
+Engineering: restart-safe, reproducible, local, length-bucketed, cached, and ~1.94x faster per epoch.
+Known monitoring-only issue: gate_entropy is NaN due to FP16 clamp rounding.

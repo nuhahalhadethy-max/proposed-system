@@ -1,0 +1,178 @@
+4.5 ESM2-Based Protein Encoder
+
+Evidence policy: numerical values below are taken from the finalized notebook executions and saved JSON/CSV artifacts, or calculated directly from the stored datasets and predictions. End-to-end affinity results are explicitly distinguished from isolated protein-encoder evidence. Unsupported controlled comparisons are marked NOT AVAILABLE.
+
+4.5.1 Purpose and residue-level interface
+
+The protein branch converts each cleaned amino-acid sequence into a contextual vector for every retained residue. The finalized Davis, KIBA, and BindingDB_Kd pipelines use the pretrained ESM-2 model esm2_t30_150M_UR50D and extract the final transformer layer (representation layer 30). Each residue is initially represented by a 640-dimensional ESM-2 vector. Unlike a single sequence-level fingerprint, the output remains a residue-token matrix, allowing the downstream drug-conditioned gate, local protein attention, bidirectional atom-residue cross-attention, sparse pooling, integrated gradients, SmoothGrad, motif localization, and residue-masking analyses to operate at residue resolution.
+
+For a retained protein view of length L, the cached language-model representation is E in R^(L x 640). A trainable affine projection maps it to the common multimodal width H=384:
+H_p^(0) = E W_p + b_p, where W_p is in R^(640 x 384) and b_p is in R^384.
+The projection contains exactly 640*384+384=246,144 trainable parameters. No activation is applied immediately after this projection in the finalized implementations; the projected residue tokens are passed to the downstream interaction-specific protein modules.
+
+4.5.2 Protein-sequence cleaning
+
+Protein strings are upper-cased and restricted to the 20 canonical amino-acid alphabet {A,C,D,E,F,G,H,I,K,L,M,N,P,Q,R,S,T,V,W,Y}. Characters outside this set are removed, and an empty cleaned sequence is rejected. Davis and KIBA retain their complete validated interaction matrices after drug/protein cleaning. BindingDB_Kd additionally retains proteins with cleaned lengths from 30 through 2,000 residues before canonical drug-protein pairs are median-aggregated.
+
+Table 4.5-A. Final protein-sequence coverage before the 1,024-residue model limit
+Dataset | Unique full sequences | Full-length minimum | Mean | Median | Maximum | Population SD | Unique >512 | Unique >1,024
+Davis | 379 | 242 | 744.8443 | 632.0000 | 2549 | 372.8135 | 254 (67.018470%) | 70 (18.469657%)
+KIBA | 229 | 215 | 728.9563 | 620.0000 | 4128 | 433.0859 | 141 (61.572052%) | 42 (18.340611%)
+BindingDB_Kd | 1394 | 53 | 557.7819 | 463.5000 | 1984 | 340.0321 | 566 (40.602582%) | 153 (10.975610%)
+
+The corresponding interaction-weighted counts exceeding 512/1,024 residues are 17,272/4,760 of 25,772 Davis pairs, 72,576/22,714 of 117,657 KIBA pairs, and 26,168/7,015 of 45,510 BindingDB_Kd pairs. Thus, long-sequence handling is materially exercised in all three datasets rather than being a dormant implementation feature.
+
+4.5.3 Verified ESM-2 configuration and parameterization
+
+Direct runtime inspection of the installed pretrained model verified 30 transformer layers, embedding width 640, 20 attention heads, an alphabet size of 33 tokenizer symbols, and 148,140,154 total pretrained parameters. The model name's 150M designation is therefore a rounded model-family label; 148,140,154 is the exact parameter count returned by the installed implementation.
+
+Table 4.5-B. Protein-encoder configuration
+Component | Verified setting | Parameters stored | Parameters trained in finalized main runs
+Pretrained language model | esm2_t30_150M_UR50D | 148,140,154 | 0 (frozen)
+Transformer depth / heads | 30 layers / 20 heads | included above | 0
+Extracted representation | layer 30, 640 dimensions per residue | included above | 0
+Overlap reconstruction normalization | functional layer_norm over 640 features | 0 affine parameters | 0
+Protein projection | Linear(640,384) | 246,144 | 246,144
+Finalized protein path through projection | frozen ESM-2 plus trainable projection | 148,386,298 | 246,144
+
+All finalized main runs use frozen ESM-2 features. ESM-2 is placed in evaluation mode, every pretrained parameter has requires_grad=False, inference is performed without gradients, embeddings are transferred to CPU, and cached tensors are loaded in FP16. The cached FP16 representation is cast back to float for the learned 640-to-384 projection. Freezing removes the 148.14M language-model parameters from affinity-training optimization while retaining the pretrained residue context.
+
+4.5.4 Overlapping-window embedding reconstruction
+
+ESM-2 extraction uses windows of 512 residues with stride 256. A final tail-aligned window is appended whenever the regular stride does not cover the sequence end. BOS and EOS token positions are removed after layer-30 extraction, leaving one vector per biological residue. If residue i occurs in c_i overlapping ESM windows, its reconstructed vector is:
+e_i = LayerNorm[(1/c_i) * sum over windows j containing i of r_(j,i)^(30)].
+This overlap average avoids a single hard discontinuity at each 512-residue ESM boundary. Functional layer normalization is applied over the 640 feature dimensions before the tensor is cached. The cache key is SHA-256('esm2_t30_layer30_ln_v1:' + cleaned_sequence), preventing features produced by a different sequence or cache version from being silently reused.
+
+This extraction-window mechanism must not be confused with BindingDB experiment 06_overlapping_windows. The 512/256 overlap is the shared low-level ESM embedding procedure. Case 06 proposed averaging three different outer protein views during affinity prediction, but no completed metrics artifact exists for that case.
+
+Table 4.5-C. ESM extraction workload over unique proteins
+Dataset | Sequence cached by ESM | Unique cache entries required | Multi-window proteins | Total ESM windows | Mean windows/protein | Median | Maximum
+Davis | kinase-aware model view, at most 1,024 residues | 379 | 254 | 771 | 2.0343 | 2.0 | 3
+KIBA | kinase-aware model view, at most 1,024 residues | 229 | 141 | 450 | 1.9651 | 2.0 | 3
+BindingDB_Kd case 08 | full cleaned sequence cached; prefix selected downstream | 1394 | 566 | 2503 | 1.7956 | 1.0 | 7
+
+4.5.5 Outer model-window policy
+
+Davis and KIBA use a kinase-aware outer window only when a protein exceeds 1,024 residues. The selector searches HRD/HCD/HGD, DFG/DYG/DLG, and VAIK/VAVK anchors. It prefers a coherent HRD-like to DFG-like pair separated by 10-140 residues, otherwise a VAIK-like to DFG-like pair separated by 30-180 residues, then an available DFG-like or HRD-like anchor, and finally the sequence midpoint. The 1,024-residue crop is centered as closely as sequence boundaries permit. This produced positive nonzero offsets for 2,720 Davis pair rows (40 unique proteins; maximum offset 1,525) and 16,013 KIBA rows (31 unique proteins; maximum offset 3,104). All original interaction rows were retained.
+
+BindingDB_Kd case 08 uses max_protein_len=1,024 and window_mode='prefix'. Full cleaned sequences are embedded and cached with the overlapping ESM routine, but the affinity model consumes residues 1-1,024 for proteins longer than the limit. This affects 153/1,394 unique proteins and 7,015/45,510 interaction rows.
+
+Table 4.5-D. Residue coverage after the outer 1,024-residue model limit
+Dataset | Model-view minimum | Mean | Median | Maximum | Total full residues across unique proteins | Total model-view residues | Aggregate retained fraction
+Davis | 242 | 680.8865 | 632.0000 | 1024 | 282296 | 258056 | 91.413268%
+KIBA | 215 | 660.9127 | 620.0000 | 1024 | 166931 | 151349 | 90.665604%
+BindingDB_Kd | 53 | 526.0624 | 463.5000 | 1024 | 777548 | 733331 | 94.313277%
+
+The aggregate retained fraction summarizes sequence coverage across unique proteins; it is not a learned attention statistic and does not measure biological relevance. Padding masks prevent padded positions from contributing to attention or pooling, and length-bucketed batches reduce padding overhead during training.
+
+4.5.6 Trainability study: frozen ESM-2 versus upper-layer fine-tuning
+
+BindingDB experiment 05_esm2_upper_finetune is the only executed run that changes ESM-2 trainability. It unfreezes the upper transformer layer (4,923,520 parameters) and the final ESM layer normalization (1,280 parameters), for 4,924,800 trainable pretrained-ESM parameters; including the 246,144 projection gives 5,170,944 trainable parameters in the protein encoder/projection path. The finalized case 08 keeps all 148,140,154 ESM parameters frozen and trains only the 246,144-parameter projection.
+
+Table 4.5-E. BindingDB exploratory ESM trainability comparison
+Run | ESM policy | Outer protein limit | Batch/accumulation | Training ceiling | Validation metrics | Test metrics
+05_esm2_upper_finetune | upper transformer layer + final ESM normalization trainable | 512 prefix | 2/4 | 30 epochs | RMSE=0.6126940454; MSE=0.3753939933; CI=0.8751819628; Pearson=0.8826034550 | RMSE=0.6397338075; MSE=0.4092593445; CI=0.8720173583; Pearson=0.8726721244
+08_calibrated_checkpoint_ensemble | ESM-2 fully frozen | 1024 prefix | 8/1 | 70 epochs | RMSE=0.5880739007; MSE=0.3458309127; CI=0.8817892247; Pearson=0.8924090762 | RMSE=0.6177461292; MSE=0.3816102801; CI=0.8757186474; Pearson=0.8818654324
+
+Numerically, case 08 has test RMSE lower by 0.0219876783 (3.437004% relative), MSE lower by 0.0276490644 (6.755879% relative), CI higher by 0.0037012890, and Pearson higher by 0.0091933080 than case 05.
+
+Interpretation boundary: this is NOT a clean isolated frozen-versus-fine-tuned ESM ablation. Case 05 simultaneously changes the outer sequence limit (512 versus 1,024), batch size, gradient accumulation, learning rate, dropout, training ceiling, minimum epochs, and patience. The table verifies that the frozen 1,024-residue finalized configuration performed better in these stored executions; it does not prove that freezing alone caused the difference.
+
+4.5.7 Controlled Davis architecture study with ESM-2 held constant
+
+The unified Davis ablation uses the same frozen ESM2-t30 layer-30 representations, 640-to-384 projection, kinase-aware 1,024-residue handling, fixed split, seed, and training protocol for all three baselines. Therefore, the following table demonstrates that the protein representation supports multiple fusion architectures, but performance differences must be attributed to the changed interaction/fusion mechanism rather than ESM-2.
+
+Table 4.5-F. Controlled Davis baselines sharing the same ESM-2 encoder
+Architecture | Best epoch | Validation RMSE/MSE/CI/Pearson | Untouched-test RMSE/MSE/CI/Pearson
+Concatenation Drug Vector + Protein Vector | 45 | RMSE=0.5897323659; MSE=0.3477842634; CI=0.8381164330; Pearson=0.7093269371 | RMSE=0.5979048158; MSE=0.3574901687; CI=0.8436821976; Pearson=0.7027055517
+Bilinear Drug-Protein Fusion | 40 | RMSE=0.5034624078; MSE=0.2534743961; CI=0.8617479311; Pearson=0.8048493663 | RMSE=0.5064508664; MSE=0.2564924800; CI=0.8664851784; Pearson=0.8030027726
+Bidirectional Cross-Attention Baseline | 43 | RMSE=0.4273333726; MSE=0.1826138113; CI=0.8908296089; Pearson=0.8660675005 | RMSE=0.4324675935; MSE=0.1870282194; CI=0.8851860469; Pearson=0.8634830346
+Standalone Neural Main DAVIS reference | 44 (primary RMSE checkpoint) | RMSE=0.4044337970; MSE=0.1635666962; CI=0.8859534378; Pearson=0.8765602603 | RMSE=0.4215509639; MSE=0.1777052152; CI=0.8828044708; Pearson=0.8669558104
+
+Direct ESM-2 comparator: NOT AVAILABLE. No finalized controlled run replaces ESM-2 with a CNN, RNN, one-hot encoder, another protein language model, or randomly initialized transformer while holding the dataset split, DrugGCN, interaction architecture, objectives, optimizer, and training budget fixed. Consequently, the evidence supports ESM-2 as the shared residue representation but does not establish isolated superiority over alternative protein encoders.
+
+4.5.8 End-to-end predictive context across datasets
+
+Table 4.5-G. Held-out test results of systems containing the frozen ESM-2 encoder
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson | Scope
+Davis standalone neural main | 2578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | neural DrugGCN+ESM2 component
+Davis final Neural+Matrix x5 ensemble | 2578 | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404 | post-hoc ensemble; not an ESM-only result
+KIBA raw Best-RMSE neural checkpoint | 11766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | neural GCN+ESM2 checkpoint
+KIBA final calibrated checkpoint/entity-prior ensemble | 11766 | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302 | includes 0.1205657181 entity-prior weight
+BindingDB_Kd case 08 calibrated neural checkpoint ensemble | 4551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324 | frozen-ESM neural checkpoint ensemble
+
+These are end-to-end system results. They verify that the frozen residue representation participates in successful models across three affinity formulations and dataset scales; they do not quantify the isolated gain caused by ESM-2.
+
+4.5.9 Performance by full protein length
+
+The following bins were calculated directly from saved per-sample predictions and the original full protein lengths. They assess behavior on long targets but do not isolate ESM-2 from the remaining neural architecture.
+
+Table 4.5-H. Test performance stratified by full protein length
+Dataset/configuration | Full-length bin | n | RMSE | MSE | Pearson
+Davis standalone neural main | <=256 | 5 | 0.3293340317 | 0.1084609044 | 0.9995139002
+Davis standalone neural main | 257-512 | 865 | 0.4013057092 | 0.1610462722 | 0.8641498236
+Davis standalone neural main | 513-1024 | 1228 | 0.4216978472 | 0.1778290744 | 0.8635674205
+Davis standalone neural main | >1024 | 480 | 0.4562131441 | 0.2081304329 | 0.8758632899
+BindingDB_Kd case 08 | <=256 | 187 | 0.8037678466 | 0.6460427512 | 0.9014424033
+BindingDB_Kd case 08 | 257-512 | 1744 | 0.6602189107 | 0.4358890101 | 0.8863493589
+BindingDB_Kd case 08 | 513-1024 | 1924 | 0.5604007662 | 0.3140490188 | 0.8822669473
+BindingDB_Kd case 08 | >1024 | 696 | 0.6010977164 | 0.3613184646 | 0.8412806530
+KIBA final run | all length bins | NOT AVAILABLE | NOT AVAILABLE | NOT AVAILABLE | NOT AVAILABLE (final per-sample test predictions were not saved)
+
+For Davis, the >1,024 group has RMSE 0.4562131441, which is 0.0345152969 higher (8.184841%) than the 513-1,024 group. For BindingDB_Kd, the corresponding difference is 0.0406969501 (7.262115%). These results show useful performance on long targets while also identifying a remaining long-sequence error increase; they should not be presented as proof that truncation is harmless.
+
+4.5.10 Residue-resolution explanatory evidence
+
+The residue-token representation enables downstream position-level explanations. These values validate that model outputs remain traceable to protein positions; they are evidence for the complete neural model, not an isolated evaluation of ESM-2 embeddings.
+
+Table 4.5-I. Held-out examples retaining residue-level explanatory access
+Dataset/sample | Protein | Full/model length | Prediction | Attribution evidence | Causal masking ratio
+Davis sample 1 | INSRR | 1297/1024 | 5.8634328842 | attribution-gate r=0.2998522855; IG-SmoothGrad r=0.8194496434; active residues=141 | 98.5676693592
+Davis sample 3 | MARK3 | 753/753 | 5.0079746246 | attribution-gate r=0.2473927392; IG-SmoothGrad r=0.4793005872; active residues=269 | 59.6313131313
+KIBA sample A | P10721 | 976/976 | 11.9882 | attribution-gate r=0.5295; active residues=9 | 69.05
+KIBA sample B | O60674 | 1132/1024, offset 108 | 12.2044 | attribution-gate r=0.3836; active residues=41 | 71.50
+BindingDB_Kd sample 1 | P13631 | 454/454 | 12.3604049683 | attribution-gate r=0.4786615067; attribution-cross-attention r=0.7680396459 | 210.3758781336
+BindingDB_Kd sample 2 | Q16602 | 461/461 | 7.9068827629 | attribution-gate r=0.4391128027; attribution-cross-attention r=0.5913807633 | 18.2748455640
+
+4.5.11 Evidence-supported limitations
+
+1. Protein-encoder isolation: an ESM-2-versus-alternative-encoder controlled ablation is NOT AVAILABLE.
+2. Fine-tuning isolation: the only upper-layer fine-tuning execution changes several training and length settings simultaneously, so its difference from case 08 cannot be assigned solely to freezing.
+3. Outer truncation: proteins longer than 1,024 residues are represented by one 1,024-residue view. The kinase-aware policy improves focus for Davis/KIBA, but omitted residues cannot participate in gating, attention, pooling, or attribution. BindingDB case 08 uses a prefix and is therefore not motif-centered.
+4. Full long-protein ensembling: BindingDB case 06 multi-view outer-window averaging has no completed metrics artifact; a controlled prefix-versus-kinase-aware-versus-overlapping-view comparison is NOT AVAILABLE.
+5. Frozen contextual features: the language model does not adapt its pretrained weights to affinity supervision in the finalized systems; task adaptation begins at the 640-to-384 projection and later interaction layers.
+6. Sequence-only protein input: no experimental structure, predicted 3D coordinates, solvent exposure, pocket annotations, post-translational modifications, or mutation metadata are passed into ESM-2 in these finalized executions.
+7. Length-stratified results: saved predictions permit Davis and BindingDB_Kd subgroup analysis, but equivalent KIBA per-length test metrics are NOT AVAILABLE.
+
+4.5.12 Reproducibility sources
+
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\gcn-drug-encoder -divse.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\kiba-gcn-esm2.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first-code.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code_experiments.py
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\bindingdb-kd-gcn.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\davis-unified-ablation-final.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\heret\DAVIS.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\heret\KIBA_data.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\heret\BindingDB_Kd.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\final-selected\final_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\final-selected\test_predictions.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\validation_selected_test_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\metrics.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\run_manifest.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\test_predictions.csv
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\05_esm2_upper_finetune\run\metrics.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\05_esm2_upper_finetune\run\run_manifest.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\ablation_results.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\Reviewer3_Experimental_Evidence.txt
+
+BindingDB provenance note: first-code.ipynb imports first_code_experiments.py; it does not directly execute bindingdb-kd-gcn.ipynb. The selected case-08 and case-05 numerical evidence therefore comes from the first_code experiment folders. The original BindingDB notebook is architecture/history provenance only.
+
+4.5.13 Section-ready verified summary
+
+- All three finalized neural pipelines use frozen esm2_t30_150M_UR50D layer-30 residue embeddings (640 dimensions), overlapping 512-residue extraction windows with stride 256, overlap averaging, layer normalization, FP16 disk caching, and a trainable 640-to-384 projection.
+- Exact installed ESM-2 parameters: 148,140,154; finalized trainable ESM parameters: 0; trainable protein projection parameters: 246,144.
+- Unique protein coverage: Davis=379 (maximum 2549 residues), KIBA=229 (maximum 4128), BindingDB_Kd=1394 (maximum 1984).
+- Proteins exceeding 1,024 residues: Davis=70/379, KIBA=42/229, BindingDB_Kd=153/1394.
+- Standalone/raw neural held-out results containing ESM-2: Davis RMSE=0.4215509639; MSE=0.1777052152; CI=0.8828044708; Pearson=0.8669558104; KIBA raw Best-RMSE checkpoint RMSE=0.3904491145; MSE=0.1524505110; CI=0.8924102061; Pearson=0.8874070239; BindingDB_Kd case 08 RMSE=0.6177461292; MSE=0.3816102801; CI=0.8757186474; Pearson=0.8818654324.
+- Direct controlled ESM-2-versus-other-protein-encoder evidence: NOT AVAILABLE. End-to-end results must not be written as an isolated ESM-2 gain.

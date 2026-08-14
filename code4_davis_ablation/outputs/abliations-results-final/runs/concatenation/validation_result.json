@@ -1,0 +1,27 @@
+{
+  "slug": "concatenation",
+  "architecture": "Concatenation Drug Vector + Protein Vector",
+  "best_epoch": 45,
+  "best_epochs": {
+    "rmse": 45,
+    "ci": 39,
+    "pearson": 45
+  },
+  "epochs_completed": 45,
+  "training_seconds": 1097.1870987415314,
+  "parameter_count": 1260801,
+  "train_rmse_at_best_epoch": 0.5773601434061505,
+  "train_validation_gap": 0.012372222518602483,
+  "validation": {
+    "rmse": 0.589732365924753,
+    "mse": 0.34778426341920676,
+    "ci": 0.8381164330206172,
+    "pearson": 0.7093269370549445
+  },
+  "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_rmse.pt",
+  "checkpoints": {
+    "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_rmse.pt",
+    "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_ci.pt",
+    "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_pearson.pt"
+  }
+}

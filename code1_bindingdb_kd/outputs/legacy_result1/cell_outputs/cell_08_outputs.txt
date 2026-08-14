@@ -1,0 +1,209 @@
+===== OUTPUT 000 [stream] [stdout] =====
+
+======================================================================
+EXPLAINER SAMPLE B (v18.2 NCI, BindingDB Kd) — IG-Centered Analysis
+======================================================================
+
+===== OUTPUT 001 [stream] [stdout] =====
+Sample index   : 3
+Protein length : 648
+Drug atoms     : 41
+
+===== OUTPUT 002 [stream] [stdout] =====
+Predicted pKd  : 6.1234
+
+======================================================================
+TOP ATTRIBUTED RESIDUES
+======================================================================
+ 1. Residue  170 K | score=1.0000 IG=1.0000 sG×I=0.7127 ★
+ 2. Residue  474 F | score=0.9135 IG=0.9198 sG×I=0.6321
+ 3. Residue  163 R | score=0.7867 IG=0.8053 sG×I=0.5048 ★
+ 4. Residue  154 C | score=0.7631 IG=0.8709 sG×I=0.2203 ★
+ 5. Residue  258 S | score=0.6778 IG=0.5054 sG×I=1.0000 ★
+ 6. Residue  167 C | score=0.6068 IG=0.7248 sG×I=0.0786 ★
+ 7. Residue  530 V | score=0.6059 IG=0.6874 sG×I=0.1874
+ 8. Residue  451 T | score=0.6045 IG=0.5488 sG×I=0.5979 ★
+ 9. Residue  374 K | score=0.5041 IG=0.5453 sG×I=0.2355 ★
+10. Residue  255 R | score=0.4887 IG=0.4833 sG×I=0.3646 ★
+11. Residue  468 M | score=0.4529 IG=0.4174 sG×I=0.4296
+12. Residue   68 V | score=0.4447 IG=0.3102 sG×I=0.7203
+13. Residue  146 L | score=0.3962 IG=0.2793 sG×I=0.6331
+14. Residue  470 S | score=0.3923 IG=0.3364 sG×I=0.4474 ★
+15. Residue  598 F | score=0.3777 IG=0.3473 sG×I=0.3603
+16. Residue  356 S | score=0.3591 IG=0.2302 sG×I=0.6424 ★
+17. Residue  257 T | score=0.3412 IG=0.2480 sG×I=0.5227 ★
+18. Residue  165 Q | score=0.3202 IG=0.3668 sG×I=0.0882 ★
+19. Residue  142 R | score=0.3050 IG=0.3561 sG×I=0.0642 ★
+20. Residue  536 V | score=0.3013 IG=0.2663 sG×I=0.3199
+21. Residue  155 Q | score=0.2716 IG=0.1724 sG×I=0.4912 ★
+22. Residue  532 S | score=0.2667 IG=0.2796 sG×I=0.1516 ★
+23. Residue  469 K | score=0.2641 IG=0.2220 sG×I=0.3145 ★
+24. Residue  162 F | score=0.2617 IG=0.2544 sG×I=0.2084
+25. Residue  420 T | score=0.2540 IG=0.2228 sG×I=0.2746 ★
+
+======================================================================
+TOP GATE-LOCALIZED RESIDUES
+======================================================================
+ 1. Residue  530 V | gate=1.0000
+ 2. Residue  451 T | gate=0.9857 ★
+ 3. Residue  468 M | gate=0.9778
+ 4. Residue  450 Q | gate=0.9687 ★
+ 5. Residue  170 K | gate=0.9678 ★
+ 6. Residue  469 K | gate=0.9577 ★
+ 7. Residue  154 C | gate=0.9571 ★
+ 8. Residue  528 S | gate=0.9542 ★
+ 9. Residue  532 S | gate=0.9467 ★
+10. Residue  470 S | gate=0.9397 ★
+11. Residue  163 R | gate=0.9304 ★
+12. Residue  534 G | gate=0.9261
+13. Residue  529 D | gate=0.9206 ★
+14. Residue  168 G | gate=0.9066
+15. Residue  531 Y | gate=0.8908 ★
+16. Residue  467 D | gate=0.8904 ★
+17. Residue  536 V | gate=0.8893
+18. Residue  535 I | gate=0.8878
+19. Residue  449 R | gate=0.8795 ★
+20. Residue  474 F | gate=0.8726
+21. Residue  374 K | gate=0.8690 ★
+22. Residue  533 Y | gate=0.8668 ★
+23. Residue  165 Q | gate=0.8645 ★
+24. Residue  169 Y | gate=0.8602 ★
+25. Residue  472 N | gate=0.8464 ★
+
+======================================================================
+TOP DRUG ATOMS
+======================================================================
+ 1. Atom  22 (C) | fused=1.0000 grad=1.0000 mask=1.0000
+ 2. Atom  27 (N) | fused=0.6529 grad=0.5425 mask=0.7082
+ 3. Atom  21 (C) | fused=0.5280 grad=0.5605 mask=0.5117
+ 4. Atom  19 (C) | fused=0.4889 grad=0.4580 mask=0.5044
+ 5. Atom  28 (C) | fused=0.4832 grad=0.3704 mask=0.5396
+ 6. Atom  15 (N) | fused=0.4130 grad=0.3281 mask=0.4554
+ 7. Atom   6 (C) | fused=0.3859 grad=0.7345 mask=0.2115
+ 8. Atom  24 (C) | fused=0.3594 grad=0.4093 mask=0.3345
+ 9. Atom  23 (C) | fused=0.3594 grad=0.4093 mask=0.3344
+10. Atom  25 (C) | fused=0.3594 grad=0.4093 mask=0.3344
+11. Atom  18 (N) | fused=0.3288 grad=0.2511 mask=0.3676
+12. Atom  31 (N) | fused=0.3125 grad=0.5190 mask=0.2093
+13. Atom  26 (N) | fused=0.2598 grad=0.5666 mask=0.1063
+14. Atom  32 (C) | fused=0.2557 grad=0.7327 mask=0.0172
+15. Atom  30 (C) | fused=0.2171 grad=0.3642 mask=0.1436
+16. Atom  38 (C) | fused=0.2148 grad=0.1066 mask=0.2689
+17. Atom  33 (O) | fused=0.2120 grad=0.1806 mask=0.2277
+18. Atom   2 (C) | fused=0.2103 grad=0.0950 mask=0.2679
+19. Atom   7 (N) | fused=0.2088 grad=0.2218 mask=0.2023
+20. Atom  20 (C) | fused=0.1979 grad=0.2870 mask=0.1533
+21. Atom   5 (N) | fused=0.1735 grad=0.1663 mask=0.1771
+22. Atom  35 (C) | fused=0.1599 grad=0.1158 mask=0.1819
+23. Atom   4 (C) | fused=0.1581 grad=0.0547 mask=0.2099
+24. Atom  34 (C) | fused=0.1511 grad=0.1524 mask=0.1504
+25. Atom  10 (C) | fused=0.1446 grad=0.1797 mask=0.1270
+
+======================================================================
+FUNCTIONAL GROUPS
+======================================================================
+ 1. Pyridine           atoms=[31, 30, 29, 28, 34, 32] score=0.2443
+ 2. Aromatic ring      atoms=[28, 29, 30, 31, 32, 34] score=0.2443
+ 3. Amide              atoms=[15, 16, 17] score=0.1839
+ 4. Aromatic ring      atoms=[4, 5, 6, 7, 8, 36] score=0.1815
+ 5. Amide              atoms=[18, 16, 17] score=0.1558
+ 6. Ether              atoms=[39, 38, 40] score=0.1545
+ 7. Ether              atoms=[1, 0, 2] score=0.1535
+ 8. Ether              atoms=[9, 8, 10] score=0.1272
+ 9. Aromatic ring      atoms=[2, 3, 4, 36, 37, 38] score=0.1197
+10. Aromatic ring      atoms=[10, 11, 12, 13, 14, 35] score=0.0844
+
+======================================================================
+KINASE MOTIF ANALYSIS
+======================================================================
+HRD        at residues 465-467
+DFG        at residues 485-487
+
+Anchor positions
+  DFG     : 485
+  HRD     : 465
+  VAIK    : not found
+  LGQGAFG : not found
+  Kinase  : YES (2 anchor(s))
+
+======================================================================
+MOTIF OVERLAP
+======================================================================
+HRD       
+  Gate hits        : [467]
+
+======================================================================
+DOMINANT REGIONS
+======================================================================
+By attribution:
+  1. Hinge (HRD<->DFG)        attr=0.1678 a_hits=2
+  2. Catalytic loop (HRD)     attr=0.1422 a_hits=3
+  3. Pre-DFG / b5             attr=0.1178 a_hits=4
+  4. P-loop (est<-DFG)        attr=0.0988 a_hits=3
+  5. Activation loop          attr=0.0201 a_hits=0
+  6. aC-helix (est<-HRD)      attr=0.0036 a_hits=0
+By gate:
+  1. Catalytic loop (HRD)     gate=0.7611 g_hits=5
+  2. Pre-DFG / b5             gate=0.5546 g_hits=6
+  3. Hinge (HRD<->DFG)        gate=0.4967 g_hits=3
+  4. Activation loop          gate=0.2183 g_hits=0
+  5. P-loop (est<-DFG)        gate=0.1246 g_hits=0
+  6. aC-helix (est<-HRD)      gate=0.0126 g_hits=0
+
+======================================================================
+FINAL SUMMARY
+======================================================================
+Causal ratio           : 7.24x [STRONG]
+Attribution-gate corr  : 0.5981
+Active gate residues   : 91
+
+======================================================================
+INTERPRETATION
+======================================================================
+Gate localization aligns with kinase motifs while IG
+attribution highlights affinity-relevant residues outside
+the canonical motifs. In this file the gate is NOT trained
+on motif positions (no region_overlap_loss), so the gate-
+motif overlap is EMERGENT, not enforced.
+======================================================================
+
+======================================================================
+CROSS-ATTENTION  GROUP <-> MOTIF/REGION  (exploratory associations)
+======================================================================
+A (atoms x residues): (41, 648) | row-sum~1.000
+Note: A is a POST-GATED association map, not an interaction/contact map.
+
+GROUP x REGION  (ENRICHMENT = observed / uniform-expected)
+                 P-loop (est<-DF aC-helix (est<-    Pre-DFG / b5 Hinge (HRD<->DF Catalytic loop  Activation loop
+Carbonyl                    1.21            0.00            2.03            2.70            2.16            0.90   (n_atoms=2)
+Amide                       1.65            0.00            1.07            1.44            1.10            2.51   (n_atoms=4)
+Ether                       0.02            0.01            3.31            6.78            2.13            3.12   (n_atoms=9)
+Aromatic ring               0.12            0.01            6.66           12.37            2.65            0.77   (n_atoms=22)
+Pyridine                    0.06            0.01            7.71           13.55            3.83            1.25   (n_atoms=6)
+
+TOP GROUP -> REGION ASSOCIATIONS (enrichment)
+   1. Pyridine         -> Hinge (HRD<->DFG)    13.55x expected
+   2. Aromatic ring    -> Hinge (HRD<->DFG)    12.37x expected
+   3. Pyridine         -> Pre-DFG / b5         7.71x expected
+   4. Ether            -> Hinge (HRD<->DFG)    6.78x expected
+   5. Aromatic ring    -> Pre-DFG / b5         6.66x expected
+   6. Pyridine         -> Catalytic loop (HRD) 3.83x expected
+   7. Ether            -> Pre-DFG / b5         3.31x expected
+   8. Ether            -> Activation loop      3.12x expected
+   9. Carbonyl         -> Hinge (HRD<->DFG)    2.70x expected
+  10. Aromatic ring    -> Catalytic loop (HRD) 2.65x expected
+  11. Amide            -> Activation loop      2.51x expected
+  12. Carbonyl         -> Catalytic loop (HRD) 2.16x expected
+
+----------------------------------------------------------------------
+CONTROL — UNTRAINED model (fresh weights). High enrichment
+here = length/architecture artifact, NOT learned signal:
+  1. Aromatic ring    -> Catalytic loop (HRD) 1.34x  (untrained)
+  2. Pyridine         -> Catalytic loop (HRD) 1.33x  (untrained)
+  3. Pyridine         -> Pre-DFG / b5         1.29x  (untrained)
+  4. Aromatic ring    -> Pre-DFG / b5         1.29x  (untrained)
+  5. Ether            -> Catalytic loop (HRD) 1.28x  (untrained)
+
+======================================================================
+EXPLAINABILITY TEST COMPLETE
+======================================================================

@@ -1,0 +1,159 @@
+{
+  "package": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\system-execution",
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "check": "exists:code1_bindingdb_kd/source/first-code.ipynb",
+      "passed": true
+    },
+    {
+      "check": "exists:code1_bindingdb_kd/source/first_code_experiments.py",
+      "passed": true
+    },
+    {
+      "check": "exists:code2_davis/source/gcn-drug-encoder -divse.ipynb",
+      "passed": true
+    },
+    {
+      "check": "exists:code3_kiba/source/kiba-gcn-esm2.ipynb",
+      "passed": true
+    },
+    {
+      "check": "exists:code4_davis_ablation/source/davis-unified-ablation-final.ipynb",
+      "passed": true
+    },
+    {
+      "check": "exists:code1_bindingdb_kd/splits/split_manifest.json",
+      "passed": true
+    },
+    {
+      "check": "exists:code2_davis/splits/split_manifest.json",
+      "passed": true
+    },
+    {
+      "check": "exists:code3_kiba/splits/split_manifest.json",
+      "passed": true
+    },
+    {
+      "check": "exists:code4_davis_ablation/splits/split_manifest.json",
+      "passed": true
+    },
+    {
+      "check": "split_counts:code1_bindingdb_kd",
+      "passed": true,
+      "actual": {
+        "train": 36408,
+        "valid": 4551,
+        "test": 4551
+      },
+      "expected": {
+        "test": 4551,
+        "train": 36408,
+        "valid": 4551
+      }
+    },
+    {
+      "check": "split_counts:code2_davis",
+      "passed": true,
+      "actual": {
+        "train": 20617,
+        "valid": 2577,
+        "test": 2578
+      },
+      "expected": {
+        "test": 2578,
+        "train": 20617,
+        "valid": 2577
+      }
+    },
+    {
+      "check": "split_counts:code3_kiba",
+      "passed": true,
+      "actual": {
+        "train": 94125,
+        "valid": 11766,
+        "test": 11766
+      },
+      "expected": {
+        "test": 11766,
+        "train": 94125,
+        "valid": 11766
+      }
+    },
+    {
+      "check": "dataset_sha256:code1_bindingdb_kd",
+      "passed": true,
+      "actual": "cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924",
+      "expected": "cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924"
+    },
+    {
+      "check": "dataset_sha256:code2_davis",
+      "passed": true,
+      "actual": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+      "expected": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39"
+    },
+    {
+      "check": "dataset_sha256:code3_kiba",
+      "passed": true,
+      "actual": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437",
+      "expected": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437"
+    },
+    {
+      "check": "prediction_metrics:Davis:standalone_neural_prediction",
+      "passed": true,
+      "calculated": {
+        "mse": 0.17770521519349916,
+        "rmse": 0.4215509639337801,
+        "pearson": 0.8669558103895442
+      },
+      "field_matches": {
+        "mse": true,
+        "rmse": true,
+        "pearson": true
+      }
+    },
+    {
+      "check": "prediction_metrics:Davis:final_ensemble_prediction",
+      "passed": true,
+      "calculated": {
+        "mse": 0.16070346321436255,
+        "rmse": 0.4008783646124626,
+        "pearson": 0.8779636403684112
+      },
+      "field_matches": {
+        "mse": true,
+        "rmse": true,
+        "pearson": true
+      }
+    },
+    {
+      "check": "prediction_metrics:BindingDB_Kd",
+      "passed": true,
+      "calculated": {
+        "mse": 0.3816102801907443,
+        "rmse": 0.6177461292397908,
+        "pearson": 0.8818654323539338
+      },
+      "field_matches": {
+        "mse": true,
+        "rmse": true,
+        "pearson": true
+      }
+    },
+    {
+      "check": "prediction_metrics:KIBA",
+      "passed": true,
+      "calculated": {
+        "mse": 0.1470955176970791,
+        "rmse": 0.38353033478080856,
+        "pearson": 0.8896330014429238
+      },
+      "field_matches": {
+        "mse": true,
+        "rmse": true,
+        "pearson": true
+      }
+    }
+  ],
+  "checksums_written": true
+}

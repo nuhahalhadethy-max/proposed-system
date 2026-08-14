@@ -1,0 +1,24 @@
+{
+  "run_signature": "b1fcfd4e20176ef00dffda6cd9dc5e23facabe9edc3bfd33fbd3a8142dbffc3b",
+  "config": {
+    "dataset_sha256": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437",
+    "pairs": 117657,
+    "seed": 42,
+    "split": "warm_label_stratified_80_10_10_v1",
+    "max_protein_len": 1024,
+    "protein_window": "kinase_aware_v1",
+    "batch_size": 8,
+    "hidden": 384,
+    "heads": 8,
+    "n_gcn": 3,
+    "n_cross": 2,
+    "logit_shift": 0.0,
+    "lambda_gate": 0.0,
+    "lambda_nci": 0.0005,
+    "learning_rate": 5e-05,
+    "epochs": 60,
+    "warmup_epochs": 4
+  },
+  "python": "3.11.9",
+  "torch": "2.11.0+cu130"
+}

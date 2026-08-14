@@ -1,0 +1,12 @@
+[
+  {
+    "name": "stderr",
+    "output_type": "stream",
+    "text": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\.venv\\Lib\\site-packages\\tqdm\\auto.py:21: TqdmWarning: IProgress not found. Please update jupyter and ipywidgets. See https://ipywidgets.readthedocs.io/en/stable/user_install.html\n  from .autonotebook import tqdm as notebook_tqdm\n"
+  },
+  {
+    "name": "stdout",
+    "output_type": "stream",
+    "text": "Torch: 2.11.0+cu130\nCUDA available: True\nCUDA runtime: 13.0\nGPU: NVIDIA GeForce RTX 4070 Ti SUPER\n"
+  }
+]

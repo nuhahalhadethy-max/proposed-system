@@ -1,0 +1,31 @@
+{
+  "config": {
+    "affine_calibration": true,
+    "batch_size": 2,
+    "checkpoint_ensemble": true,
+    "description": "Online ESM2 with its upper transformer layer trainable",
+    "dropout": 0.12,
+    "epochs": 30,
+    "esm_finetune_layers": 1,
+    "esm_learning_rate": 1e-06,
+    "grad_accum": 4,
+    "identity_dim": 64,
+    "identity_features": false,
+    "lambda_nci": 0.0005,
+    "learning_rate": 5e-05,
+    "max_protein_len": 512,
+    "min_epochs": 10,
+    "name": "05_esm2_upper_finetune",
+    "patience": 7,
+    "seed": 42,
+    "standardize_labels": false,
+    "warmup_epochs": 4,
+    "weight_decay": 0.0001,
+    "window_mode": "prefix"
+  },
+  "label_mean": 5.7812108380416145,
+  "label_std": 1.0,
+  "old_notebook_results_loaded_or_compared": false,
+  "signature": "6675c37ab8ba50a4954ff097c82264a28db241479295c686e4b230b3fb9dba56",
+  "test_labels_used_for_selection": false
+}

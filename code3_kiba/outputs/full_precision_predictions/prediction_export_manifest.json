@@ -1,0 +1,33 @@
+{
+  "provenance": "Deterministic reevaluation of the exact validation-selected stored KIBA checkpoints; no training was performed.",
+  "source_notebook": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\kiba-gcn-esm2.ipynb",
+  "checkpoint_names": [
+    "Best RMSE",
+    "Best CI",
+    "Best Pearson",
+    "Entity prior"
+  ],
+  "weights": {
+    "Best RMSE": 0.35130176832126936,
+    "Best CI": 0.0,
+    "Best Pearson": 0.5281330730612618,
+    "Entity prior": 0.12056515861746878
+  },
+  "calibration": {
+    "slope": 0.980894817701017,
+    "intercept": 0.2217681215923849
+  },
+  "validation_metrics": {
+    "rmse": 0.38717803721712013,
+    "mse": 0.14990683250330164,
+    "ci": 0.8898805293942075,
+    "pearson": 0.8865998546644455
+  },
+  "test_metrics": {
+    "rmse": 0.3835303347808086,
+    "mse": 0.14709551769707913,
+    "ci": 0.8930217113405181,
+    "pearson": 0.8896330014429239
+  },
+  "test_labels_used_for_selection": false
+}

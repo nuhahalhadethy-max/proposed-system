@@ -1,0 +1,272 @@
+5. Results and Discussion
+
+5.1 Evaluation protocol and reporting conventions
+
+The proposed system was evaluated on Davis, KIBA, and BindingDB_Kd using fixed, seed-42, pair-wise 80/10/10 train/validation/test partitions. Model parameters were optimized from training data, while early stopping, neural checkpoint selection, candidate selection, post-hoc component weights, and affine calibration were determined using validation data only. Test labels were excluded from all selection operations. The protocols are random pair-wise rather than entity-disjoint; Davis and KIBA explicitly verify that all validation/test drugs and targets occur in training. Consequently, the results do not represent drug-cold or target-cold generalization.
+
+Two result levels are reported. “Standalone neural” denotes the selected differentiable DrugGCN×3–ESM2 model, which is the component addressed by residue- and atom-level explanations. “Final predictor” denotes the validation-selected post-hoc prediction after adding Matrix x5 for Davis, a checkpoint/entity-prior mixture for KIBA, or a checkpoint mixture for BindingDB_Kd, followed by affine calibration. This distinction prevents gains from post-hoc components from being attributed solely to the neural architecture.
+
+RMSE and MSE are expressed in the target units used by each dataset. Davis and BindingDB_Kd use pKd, whereas KIBA retains the original KIBA score. Their absolute error values therefore should not be interpreted as a direct cross-dataset ranking. CI and Pearson are dimensionless, but their comparison is also conditioned on differences in dataset composition and split difficulty.
+
+Table 5.1. Dataset and split summary
+Dataset | Final pairs | Unique drugs | Unique proteins | Target | Train | Validation | Test
+Davis | 25,772 | 68 | 379 | pKd | 20,617 | 2,577 | 2,578
+KIBA | 117,657 | 2,068 | 229 | KIBA score | 94,125 | 11,766 | 11,766
+BindingDB_Kd | 45,510 | 10,584 | 1,394 | median-aggregated pKd | 36,408 | 4,551 | 4,551
+
+Davis contains a particularly concentrated response distribution: 18,343 of 25,772 pairs (71.174142%) have pKd=5, corresponding to the 10,000-nM assay boundary. BindingDB_Kd is substantially more diverse in entity count and was reduced from 52,274 raw rows to 45,510 canonical, median-aggregated drug-protein pairs. KIBA is the largest interaction table, with 117,657 observations and 2,068 drugs. These differences motivate dataset-specific optimization and post-hoc configurations rather than one uniform hyperparameter set.
+
+5.2 Overall predictive performance
+
+Table 5.2 reports the final untouched-test results. The standalone rows isolate the neural architecture, whereas the final rows include the explicitly named validation-selected post-hoc components.
+
+Table 5.2. Untouched-test performance
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson
+Davis standalone adaptive neural | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+Davis Neural+Matrix x5, calibrated | 2,578 | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404
+KIBA raw Best-RMSE neural | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239
+KIBA checkpoint/entity-prior mixture, calibrated | 11,766 | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302
+BindingDB_Kd raw Best-RMSE neural | 4,551 | 0.6280760258 | 0.3944794942 | 0.8743382638 | 0.8800013556
+BindingDB_Kd case-08 checkpoint mixture, calibrated | 4,551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324
+
+The final Davis predictor achieved RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, and Pearson=0.8779636404. Its CI above 0.90 indicates strong pair ordering on the fixed warm split. The final KIBA predictor obtained the lowest numerical RMSE in Table 5.2 (0.3835224091), but this value is on the KIBA-score scale and is not directly comparable to the pKd RMSE values. BindingDB_Kd is the most heterogeneous entity set and produced final RMSE=0.6177461292, with CI=0.8757186474 and Pearson=0.8818654324.
+
+The consistency of CI and Pearson across three differently scaled affinity formulations supports cross-dataset applicability of the neural interaction design. It does not establish cold-start generalization, because all three experiments use pair-wise rather than entity-disjoint protocols.
+
+5.3 Contribution of validation-selected post-hoc prediction
+
+Table 5.3 quantifies the final change relative to each dataset’s raw Best-RMSE neural checkpoint. These are collective gains from different post-hoc mechanisms and should not be treated as a controlled comparison of calibration algorithms.
+
+Table 5.3. Final-predictor gain over the raw Best-RMSE neural checkpoint
+Dataset | RMSE reduction | Relative RMSE reduction | MSE reduction | Relative MSE reduction | CI difference | Pearson difference
+Davis | 0.0206725993 | 4.903938% | 0.0170017520 | 9.567391% | +0.0266718206 | +0.0110078300
+KIBA | 0.0069267053 | 1.774035% | 0.0053610727 | 3.516599% | +0.0006125147 | +0.0022308063
+BindingDB_Kd | 0.0103298966 | 1.644689% | 0.0128692140 | 3.262328% | +0.0013803836 | +0.0018640768
+
+Davis displayed the largest post-hoc benefit. Its validation-selected weights were 0.709 for the neural checkpoint and 0.291 for Matrix x5. On test, the uncalibrated weighted mixture reached RMSE=0.4007098503 and MSE=0.1605683841, whereas affine calibration changed these to RMSE=0.4008783646 and MSE=0.1607034632. Thus, almost all Davis error improvement arose from combining complementary neural and matrix predictions; validation-fitted affine calibration slightly worsened test RMSE by 0.0001685144. The positive affine transformation left CI and Pearson unchanged for the fixed mixture.
+
+KIBA combined the Best-RMSE, Best-CI, Best-Pearson, and train-only entity-prior components with weights 0.3494462240, 0, 0.5299880580, and 0.1205657181. The zero Best-CI weight shows that the checkpoint with the strongest individual validation CI was not required by the validation residual-minimizing mixture. The modest final gain suggests that the three neural checkpoints were highly correlated, while the shrunk entity prior added a small complementary signal.
+
+BindingDB_Kd selected weights [0.55,0.45,0] for the Best-RMSE, Best-CI, and Best-Pearson checkpoints. Its 1.644689% relative RMSE improvement was smaller than Davis’s but occurred without an external matrix factorization component. Intermediate raw-mixture predictions were not saved for KIBA or BindingDB_Kd, so their ensemble and calibration contributions cannot be decomposed further.
+
+5.4 Architectural comparison and ablation findings
+
+The unified Davis ablation study provides the only controlled architecture comparison. All three baselines use the exact Davis rows and split, seed 42, DrugGCN×3, frozen ESM2-t30 embeddings, hidden dimension 384, batch size 16, learning rate 5×10^-5, dropout 0.20, weight decay 5×10^-4, six warmup epochs, and validation-only Best-RMSE checkpoint selection. Matrix x5, affine calibration, identity embeddings, residue-gate losses, and explanation modules were excluded from these baseline results.
+
+Table 5.4. Unified Davis ablation results
+Architecture | Best epoch | Validation RMSE | Validation MSE | Validation CI | Validation Pearson | Test RMSE | Test MSE | Test CI | Test Pearson
+Concatenation Drug Vector + Protein Vector | 45 | 0.5897323659 | 0.3477842634 | 0.8381164330 | 0.7093269371 | 0.5979048158 | 0.3574901687 | 0.8436821976 | 0.7027055517
+Bilinear Drug-Protein Fusion | 40 | 0.5034624078 | 0.2534743961 | 0.8617479311 | 0.8048493663 | 0.5064508664 | 0.2564924800 | 0.8664851784 | 0.8030027726
+Bidirectional Cross-Attention Baseline | 43 | 0.4273333726 | 0.1826138113 | 0.8908296089 | 0.8660675005 | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346
+Standalone Neural Main | 44 | 0.4044305668 | 0.1635640834 | 0.8858159690 | 0.8765626483 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+
+The main validation entry in Table 5.4 is the selected adaptive candidate’s stored candidate-selection result. Its independently reloaded standalone validation prediction is RMSE=0.4044337970, MSE=0.1635666962, CI=0.8859534378, and Pearson=0.8765602603; the negligible numerical difference is retained rather than silently merged.
+
+5.4.1 Independent concatenation versus bilinear interaction
+
+Replacing independent vector concatenation with bilinear fusion reduced test RMSE from 0.5979048158 to 0.5064508664 and MSE from 0.3574901687 to 0.2564924800. The absolute MSE reduction was 0.1009976887, equivalent to 28.251879%. CI increased by 0.0228029808 and Pearson by 0.1002972209. This provides direct evidence that a learned multiplicative interaction is more effective than simple late concatenation under an otherwise shared Davis protocol.
+
+5.4.2 Bilinear fusion versus bidirectional cross-attention
+
+Moving from pooled bilinear fusion to token-level bidirectional cross-attention reduced test RMSE by 0.0739832729 and MSE by 0.0694642606 (27.082377%). CI rose from 0.8664851784 to 0.8851860469, and Pearson rose from 0.8030027726 to 0.8634830346. This is the clearest controlled evidence for explicit cross-modal interaction: atom and residue tokens benefit from reciprocal refinement before pooling.
+
+5.4.3 Cross-attention baseline versus integrated neural model
+
+Adding the combined residue-selection/refinement system—adaptive drug-conditioned gating, local protein self-attention, entmax pooling, and auxiliary NCI/ranking/correlation objectives—reduced test RMSE from 0.4324675935 to 0.4215509639 and MSE from 0.1870282194 to 0.1777052152. The MSE reduction was 0.0093230042 (4.984812%), and Pearson increased by 0.0034727758. However, CI decreased by 0.0023815761, from 0.8851860469 to 0.8828044708. The integrated model therefore improved error and linear correlation but did not dominate the cross-attention baseline on every metric.
+
+Relative to independent concatenation, the standalone main neural model reduced test RMSE by 0.1763538519 (29.495305%) and MSE by 0.1797849535 (50.290880%), while increasing CI by 0.0391222732 and Pearson by 0.1642502587. This end-to-end comparison demonstrates the value of richer interaction modeling collectively, but it does not isolate each added module.
+
+5.4.4 Scope of the ablation evidence
+
+The following isolated experiments were not executed and therefore cannot be assigned individual numerical gains:
+- full model without the drug-conditioned residue gate;
+- full model without local protein self-attention;
+- softmax pooling versus entmax-1.5;
+- full model without the NCI auxiliary objective;
+- full model without ranking or correlation loss;
+- ungated versus gated multimodal fusion;
+- alternative regression heads;
+- corresponding architectural ablations on KIBA or BindingDB_Kd.
+
+Accordingly, the cross-attention-baseline-to-main transition is a collective ablation. Its improvement must not be attributed exclusively to gating, local attention, entmax, or biochemical guidance.
+
+5.5 Adaptive residue-gate comparison
+
+Davis provides a controlled comparison between the original one-sided global gate pressure and the final sample-adaptive anti-saturation objective. The architecture, data split, seed, batch size, optimizer, loss coefficients, and 45-epoch budget were identical. Both candidates were trained from epoch 1 and selected using validation data only.
+
+Table 5.5. Davis validation-only global versus adaptive gate comparison
+Measure | Global reference | Adaptive range | Adaptive change
+RMSE | 0.4224910423 | 0.4044305668 | -0.0180604755
+MSE | 0.1784986808 | 0.1635640834 | -0.0149345975 (-8.366783%)
+CI | 0.8727234403 | 0.8858159690 | +0.0130925287
+Pearson | 0.8643763890 | 0.8765626483 | +0.0121862592
+Train-validation RMSE gap | 0.2361600552 | 0.2198277589 | -0.0163322963
+Mean gate | 0.5709281966 | 0.3375331816 | -0.2333950150
+Mean active fraction | 0.5731595229 | 0.2309849512 | -0.3421745717
+Samples within preferred 5-30% range | 0.2421420256 | 0.6697710516 | +0.4276290260
+Near-zero-active samples | 46 | 11 | -35
+Near-all-active samples | 768 | 0 | -768
+Fixed-probe causal ratio | 2.1126266319 | 2.9839827507 | +0.8713561188
+Kinase attribution enrichment | 0.9838751554 | 1.1290552616 | +0.1451801062
+Kinase gate enrichment | 1.0692030191 | 0.8145526052 | -0.2546504139
+
+The adaptive objective improved all four validation prediction metrics, reduced the generalization gap, and eliminated near-all-active validation samples. On the complete validation split, its mean active fraction was 0.2309871571 with population SD=0.1310618710; 66.977105% of samples fell within the preferred 5-30% active range, and no sample was near-all-active or near-all-zero. These results address the earlier gate-saturation failure directly.
+
+The fixed-probe causal ratio increased by 41.245155%, and kinase attribution enrichment improved. Kinase gate enrichment decreased from 1.0692030191 to 0.8145526052, showing that healthier sparsity does not guarantee improvement in every localization statistic. The adaptive candidate was retained because its combined predictive, generalization, gate-stability, and causal profile was stronger, not because every explanation metric increased.
+
+5.6 BindingDB_Kd configuration comparison
+
+Several completed BindingDB experiment cases share the same rows and fixed split and can be compared directly. The user-designated final configuration is case 08 because it implements validation-selected checkpoint mixing and affine calibration. It is not the numerically strongest completed BindingDB run on the stored test metrics.
+
+Table 5.6. Completed directly comparable BindingDB_Kd cases
+Configuration | Test RMSE | Test MSE | Test CI | Test Pearson
+00_current_modded | 0.6155914892 | 0.3789528815 | 0.8767493038 | 0.8828051658
+01_early_stopping | 0.6403530791 | 0.4100520659 | 0.8710696694 | 0.8728739982
+05_esm2_upper_finetune | 0.6397338075 | 0.4092593445 | 0.8720173583 | 0.8726721244
+08_calibrated_checkpoint_ensemble | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324
+
+Case 00 is better than case 08 by RMSE=0.0021546400, MSE=0.0026573986, CI=0.0010306565, and Pearson=0.0009397334. Thus, case 08 should be described as the finalized calibrated protocol rather than the best observed BindingDB configuration. The upper-ESM2 fine-tuning run also changed protein length, batch size, accumulation, learning rate, dropout, and epoch budget; its result is not an isolated frozen-versus-fine-tuned ESM2 ablation.
+
+5.7 Interpretability and causal validation results
+
+Interpretability was evaluated after model selection and was restricted to the selected neural checkpoints. Matrix x5, the KIBA entity prior, checkpoint mixing, and affine calibration do not generate residue- or atom-level explanations.
+
+Table 5.7. Held-out neural explanation cases
+Dataset | Drug | Target | Absolute prediction error | Active residues/fraction | Attribution-gate correlation | Causal ratio
+Davis | 16722836 | INSRR | 0.0675528669 pKd | 141/1,024=0.1376953125 | 0.2998522855 | 98.5676693592x
+Davis | 447077 | MARK3 | 1.1227936556 pKd | 269/753=0.3572377158 | 0.2473927392 | 59.6313131313x
+KIBA | CHEMBL209534 | P10721 | 0.0118 from displayed prediction | 9/976=0.0092213115 | 0.5295 | 69.05x
+KIBA | CHEMBL1164180 | O60674 | 1.2956 from displayed prediction | 41/1,024=0.0400390625 | 0.3836 | 71.50x
+BindingDB_Kd | 11723916.0 | P13631 | 0.3604049683 pKd | 77/454=0.1696035242 | 0.4786615067 | 210.3758781336x
+BindingDB_Kd | 44403861.0 | Q16602 | 3.1932967347 pKd | 121/461=0.2624728850 | 0.4391128027 | 18.2748455640x
+
+For every selected case, attribution-guided masking changed the prediction more than the stored random-residue control, producing ratios from 18.274846x to 210.375878x. BindingDB sample 1 provides the most complete perturbation record: masking the eight top-attribution residues changed predicted pKd by 0.3391400576 on average, compared with 0.0016120672 for eight seeded random residues. These results establish model sensitivity to the selected positions under the implemented mean-embedding replacement. They do not establish physical binding contacts or biological causality.
+
+The same-target/different-drug Davis diagnostic gives additional evidence of pair specificity. Among ten validation drugs paired with target NEK5, the aggregate active-residue fraction ranged from 0.1087570637 to 0.7189265490. Full per-pair gate vectors were not stored, so gate-vector correlations, mean absolute differences, and top-k overlap cannot be reported.
+
+Functional-group-to-region enrichment was strongest for the Davis INSRR example, with a maximum value of 25.8600768778, and for MARK3, with a maximum of 9.6390175821. KIBA sample A produced trained amine-to-alpha-C enrichment of 5.20x, compared with a maximum listed untrained control of 1.27x. In contrast, KIBA sample B had a trained maximum of 1.00x and an untrained maximum of 1.37x. The latter case is important negative evidence: cross-attention enrichment is not uniformly stronger after training and should be interpreted as a learned association rather than a physical contact probability.
+
+No top-residue motif overlap occurred in the two final Davis or two KIBA cases. Kinase anchors and region-level trends were still reported, but absence of motif overlap must not be reframed as positive biological validation. Untrained-model causal masking, multiple random-mask repetitions, confidence intervals, and external structural-contact validation are not available.
+
+5.8 Error and subgroup analysis
+
+Per-sample final predictions were saved for Davis and BindingDB_Kd but not for KIBA. Table 5.8 summarizes distributional error statistics calculated directly from the saved predictions.
+
+Table 5.8. Final prediction-error distributions
+Dataset | n | MAE | RMSE | Mean residual bias | Residual population SD | Absolute-error Q25 | Median | Q75
+Davis final | 2,578 | 0.2171866094 | 0.4008783628 | +0.0020160356 | 0.4008732934 | 0.0249820286 | 0.0707982204 | 0.2411051581
+BindingDB_Kd case 08 | 4,551 | 0.3574105578 | 0.6177461292 | +0.0010759321 | 0.6177451923 | 0.0547524779 | 0.1218804717 | 0.4928964052
+
+Both final predictors have negligible mean bias, but their residual distributions contain substantial outliers. Davis’s worst case was drug 25127112 with JAK2(JH1domain-catalytic): true pKd=10.4436974992, prediction=7.0841619024, and absolute error=3.3595355968. BindingDB_Kd’s worst case was pair 95fc16b6e5f1203eb2c23215befef6884fd68e58023054d412c8377e9a80a9b7 (drug 117972616.0, target P07900): true pKd=9.853872, prediction=4.6355261359, and absolute error=5.2183458641.
+
+Table 5.9. Error by original protein length
+Dataset | Length bin | n | MSE | RMSE | Pearson
+Davis final | <=256 | 5 | 0.0967491528 | 0.3110452585 | 0.9997541106
+Davis final | 257-512 | 865 | 0.1508222828 | 0.3883584462 | 0.8714200728
+Davis final | 513-1,024 | 1,228 | 0.1555852443 | 0.3944429544 | 0.8784637830
+Davis final | >1,024 | 480 | 0.1922704668 | 0.4384865640 | 0.8848606551
+BindingDB_Kd case 08 | <=256 | 187 | 0.6460427728 | 0.8037678600 | 0.9014424010
+BindingDB_Kd case 08 | 257-512 | 1,744 | 0.4358890105 | 0.6602189110 | 0.8863493595
+BindingDB_Kd case 08 | 513-1,024 | 1,924 | 0.3140490156 | 0.5604007634 | 0.8822669485
+BindingDB_Kd case 08 | >1,024 | 696 | 0.3613184574 | 0.6010977104 | 0.8412806610
+
+For Davis, RMSE increased from 0.3944429544 in the 513-1,024 bin to 0.4384865640 above 1,024 residues, an 11.166% increase. BindingDB_Kd similarly increased from 0.5604007634 to 0.6010977104, a 7.262% increase. However, BindingDB’s <=256 bin was more difficult than every longer bin, so sequence length alone does not explain its errors. The protein-window policy, target distribution, entity frequency, and chemical diversity may all contribute.
+
+Table 5.10. Error by drug atom count
+Dataset | Atom-count bin | n | MSE | RMSE | Pearson
+Davis final | <=20 | 73 | 0.1248171429 | 0.3532946970 | 0.8777013083
+Davis final | 21-40 | 2,260 | 0.1455807697 | 0.3815504812 | 0.8823134777
+Davis final | >40 | 245 | 0.3108952388 | 0.5575798049 | 0.8364500426
+BindingDB_Kd case 08 | <=20 | 281 | 0.8049444820 | 0.8971869827 | 0.8627543489
+BindingDB_Kd case 08 | 21-40 | 3,656 | 0.3124786565 | 0.5589979039 | 0.8909874439
+BindingDB_Kd case 08 | >40 | 614 | 0.5995065431 | 0.7742780787 | 0.8355631665
+
+Both datasets show weaker performance for drugs above 40 atoms than for the dominant 21-40-atom group. BindingDB also performs poorly for very small molecules, suggesting a U-shaped difficulty pattern rather than monotonic degradation with atom count.
+
+Davis affinity-stratified RMSE increased from 0.2001602149 at pKd<=5 to 0.5443539463 for (5,6], 0.6580526287 for (6,7], and 0.8801105476 above 7. BindingDB_Kd similarly reached RMSE=0.9595782803 above pKd 7, compared with 0.4303517673 at pKd<=5. The scarcity of high-affinity observations and Davis’s large boundary mass at pKd=5 make extreme affinities substantially more difficult. The extremely small Davis errors at pKd=5 should therefore be interpreted in the context of censoring and label concentration, not as uniform precision across the affinity range.
+
+KIBA per-sample predictions were not saved, so KIBA MAE, residual quantiles, worst/best cases, and subgroup analyses are NOT AVAILABLE.
+
+5.9 Model size and computational cost
+
+Table 5.11. Davis architecture cost
+Architecture | Trainable parameters | Training time (s) | Train-validation RMSE gap
+Concatenation | 1,260,801 | 1,097.187099 | 0.0123722225
+Bilinear fusion | 57,687,681 | 5,803.972061 | 0.1805075966
+Bidirectional cross-attention | 6,094,977 | 1,925.509251 | 0.1944253525
+Standalone neural main | 7,870,985 | 3,621.783887 | 0.2198277589
+
+The high-dimensional bilinear model is the largest and slowest ablation but is inferior to cross-attention on every reported predictive metric. Bidirectional cross-attention reduces the parameter count by 51,592,704 (89.434526%) relative to that bilinear implementation while improving test MSE by 27.082377%. The integrated main model adds approximately 1.776 million parameters over the cross-attention baseline and improves error/Pearson, although its selected-epoch train-validation gap is larger and its test CI is slightly lower.
+
+The selected Davis candidate required 3,621.783887 seconds; training both global and adaptive candidates required 7,220.679923 seconds. KIBA’s 90 displayed epoch times sum to 36,539 seconds (10.149722 hours). BindingDB_Kd case 08 required 12,432.145440 seconds (3.453374 hours). Exact inference time was not stored for any final model.
+
+5.10 Scientific interpretation
+
+Three conclusions follow from the controlled evidence.
+
+First, interaction modeling matters. Concatenation, bilinear fusion, and bidirectional cross-attention form a consistent performance hierarchy on the shared Davis protocol. The 27.082377% MSE reduction from bilinear fusion to bidirectional cross-attention directly supports reciprocal atom-residue refinement over pooled late interaction.
+
+Second, residue selection must be constrained for both prediction and explanation stability. The adaptive Davis gate simultaneously improved RMSE, CI, Pearson, generalization gap, preferred sparsity coverage, saturation frequency, and fixed-probe causal sensitivity. This result is stronger than simply observing a sparse gate because it compares two gates under identical training conditions and rejects sparsity improvements that degrade validation performance.
+
+Third, post-hoc predictors provide complementary but dataset-dependent gains. Matrix x5 produced the largest improvement on Davis, whereas checkpoint/entity mixing yielded smaller gains on KIBA and BindingDB_Kd. Because these mechanisms are external to the neural explanation path, prediction accuracy and mechanistic interpretability must be reported as related but separate properties.
+
+The evidence also identifies remaining challenges. High-affinity pairs and large drugs have larger errors, proteins exceeding the 1,024-residue view remain more difficult than mid-length proteins, and explanation quality varies by case. These observations argue against presenting attention or attribution as universal biological validation and motivate future cold-start splits, full-length efficient protein modeling, repeated-seed evaluation, and externally annotated structural benchmarks.
+
+5.11 Comparison boundaries and threats to validity
+
+No verified external state-of-the-art comparison table is included here because the stored project evidence does not contain source-attributed external metrics with confirmed identical rows, label transformations, and split protocols. Literature values evaluated under different Davis/KIBA preprocessing or cold/warm splits would not be directly comparable. External comparisons should be added only after checking the original sources and protocol compatibility.
+
+The main limitations of the present evidence are:
+- one final neural seed per dataset; mean±standard deviation and confidence intervals are unavailable;
+- pair-wise rather than cold-drug/cold-target evaluation;
+- architectural ablations only on Davis;
+- collective rather than isolated ablation of gating, local attention, entmax, and auxiliary supervision;
+- no softmax-versus-entmax experiment;
+- no saved KIBA per-sample final predictions;
+- no repeated random-control distribution for causal masking;
+- no external structure/contact validation of highlighted residues;
+- no independent calibration set separate from validation;
+- dataset-specific post-hoc mechanisms, preventing their gains from serving as a controlled cross-dataset comparison.
+
+Within these limits, the stored experiments demonstrate that explicit bidirectional interaction improves over independent and bilinear late fusion, adaptive gate control corrects saturation without sacrificing validation accuracy, and the integrated system achieves strong fixed pair-wise prediction and causal-sensitivity evidence across Davis, KIBA, and BindingDB_Kd.
+
+5.12 Reproducibility sources for Section 5
+
+Overall Davis results
+- gcn-drug-encoder -divse.ipynb
+- third-code-results/final-selected/final_report.json
+- third-code-results/final-selected/test_predictions.csv
+- third-code-results/final-selected/predictions_and_ensemble.npz
+- third-code-results/selected_configuration.json
+
+Davis ablations
+- abliations-results-final/ablation_results.json
+- abliations-results-final/runs/concatenation/final_result.json
+- abliations-results-final/runs/bilinear/final_result.json
+- abliations-results-final/runs/bidirectional_cross_attention/final_result.json
+- abliations-results-final/davis-unified-ablation-final.ipynb
+
+Davis gate comparison and explanations
+- third-code-results/search/01_fixed_global_reference/summary.json
+- third-code-results/search/02_fixed_adaptive_range/summary.json
+- third-code-results/final-selected/gate_anti_saturation_verification.json
+- third-code-results/final-selected/validation_gate_sample_diagnostics.csv
+- third-code-results/explanations/sample_0/
+- third-code-results/explanations/sample_1/
+
+KIBA
+- kiba-gcn-esm2.ipynb
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/run_manifest.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/training_history_gcn_esm2_kiba.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+
+BindingDB_Kd
+- first-code.ipynb
+- first_code_experiments.py
+- first_code/08_calibrated_checkpoint_ensemble/run/run_manifest.json
+- first_code/08_calibrated_checkpoint_ensemble/run/history.json
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+- first_code/08_calibrated_checkpoint_ensemble/run/test_predictions.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/
+
+The paths above are provenance records for numerical verification. They are not intended to appear verbatim in the narrative body of a submitted manuscript; they may instead be transferred to a reproducibility appendix, data-availability statement, or supplementary material.

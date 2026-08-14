@@ -1,0 +1,192 @@
+4.15 End-to-End Algorithm
+
+Purpose
+The following is a copy-ready LaTeX algorithm for the complete proposed drug-target affinity system. It follows the ruled, vertical-line, line-numbered algorithm2e style used in document.tex. The algorithm keeps neural learning, validation-only selection, dataset-specific post-hoc prediction, untouched-test evaluation, and neural-only causal interpretation as separate stages.
+
+Required packages and definitions
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+
+\SetAlCapNameFnt{\bfseries}
+\SetAlCapFnt{\normalfont}
+\SetKwInput{KwData}{Data}
+\SetKwInput{KwResult}{Result}
+
+Copy-ready algorithm
+
+\begin{algorithm}[t]
+    \small
+    \caption{End-to-End Drug--Target Affinity Learning and Causal Interpretation}
+    \label{alg:end-to-end-dta}
+
+    \KwData{Dataset $s\in\{\mathrm{Davis},\mathrm{KIBA},\mathrm{BindingDB\_Kd}\}$;
+    raw pairs $\mathcal{D}_s$; seed $42$; frozen ESM2-t30; dataset-specific
+    configuration $\mathcal{C}_s$ from Section~4.14}
+
+    \KwResult{Frozen standalone neural model $f_{\theta^*}$; optional
+    validation-selected final predictor $F_s$; untouched-test metrics;
+    neural-only explanation record $\mathcal{E}_s$}
+
+    Set Python, NumPy, and PyTorch seeds to $42$ and enable deterministic execution\;
+
+    \tcp{Dataset construction}
+    Canonicalize every SMILES and clean every protein to the 20 standard amino acids\;
+    \eIf{$s=\mathrm{KIBA}$}{
+        Retain the continuous KIBA score without label transformation\;
+    }{
+        Convert valid $K_d$ in nM to $\mathrm{p}K_d=9-\log_{10}(K_d^{\mathrm{nM}})$\;
+    }
+    \If{$s=\mathrm{BindingDB\_Kd}$}{
+        Retain $2\leq\mathrm{p}K_d\leq12$ and protein lengths $30$--$2000$\;
+        group by canonical drug and cleaned full protein, and use median pKd\;
+    }
+    Create the fixed seed-$42$, label-stratified, pair-wise $80/10/10$ split
+    $(\mathcal{D}_{tr},\mathcal{D}_{va},\mathcal{D}_{te})$ and verify stored hashes\;
+
+    \tcp{Reusable input representations}
+    Build one graph per drug using 27-dimensional atom features and bidirectional bonds\;
+    Encode proteins with frozen ESM2-t30 layer 30 using 512-residue windows,
+    stride 256, overlap averaging, and a maximum model view of 1024 residues\;
+    Use a kinase-aware outer view for Davis/KIBA and a prefix view for BindingDB_Kd\;
+
+    \tcp{Validation-search candidates}
+    \eIf{$s=\mathrm{Davis}$}{
+        $\mathcal{Q}\leftarrow\{\texttt{fixed\_global\_reference},
+        \texttt{fixed\_adaptive\_range}\}$\;
+    }{
+        $\mathcal{Q}\leftarrow\{\mathcal{C}_s\}$\;
+    }
+
+    \tcp{Neural training}
+    \ForEach{$q\in\mathcal{Q}$}{
+        Initialize $f_{\theta_q}$, AdamW, GradScaler, and warmup--cosine scheduling\;
+        \For{$e\leftarrow1$ \KwTo $E_{\max,s}$}{
+            \ForEach{length-bucketed training mini-batch $\mathcal{B}$}{
+                $D\leftarrow\operatorname{DrugGCN}_{\times3}(G_d)\in\mathbb{R}^{A\times384}$\;
+                $P\leftarrow W_pE_p+b_p\in\mathbb{R}^{L\times384}$\;
+                $g\leftarrow\sigma(\operatorname{SmoothConv}_5(\operatorname{MLP}([P;\operatorname{mean}(D)])))$\;
+                $P\leftarrow\operatorname{LocalAttn}_{8h}(P\odot g)$ with Gaussian distance bias\;
+                $(D,P)\leftarrow\operatorname{BiCrossAttn}_{8h,\times2}(D,P)$\;
+                $d^*\leftarrow\operatorname{EntmaxPool}_{1.5}(D)$ and
+                $p^*\leftarrow\operatorname{EntmaxPool}_{1.5}(P)$\;
+                $\alpha\leftarrow\sigma(W_f[d^*;p^*]+b_f)$ and
+                $z\leftarrow\alpha\odot d^*+(1-\alpha)\odot p^*$\;
+                \If{$s=\mathrm{KIBA}$}{
+                    Refine $z$ using 64-dimensional train-only drug/target identity embeddings\;
+                }
+                $\widehat y\leftarrow\operatorname{MLP}_{384\to512\to256\to128\to1}(z)$\;
+                Compute $\mathcal{L}_s$ using the dataset-specific objective below\;
+                Backpropagate, unscale, clip the gradient norm to $1.0$, and update $\theta_q$\;
+            }
+            Evaluate on $\mathcal{D}_{va}$ only and save independent
+            Best-RMSE, Best-CI, and Best-Pearson checkpoints\;
+            \If{$e\geq E_{\min,s}$ and validation-RMSE staleness reaches $P_s$}{
+                stop training candidate $q$\;
+            }
+        }
+    }
+
+    \tcp{Validation-only neural selection}
+    \eIf{$s=\mathrm{Davis}$}{
+        Select the Pareto/composite winner using validation RMSE, CI, Pearson,
+        train--validation gap, gate stability, and causal/kinase guards\;
+        load its already-trained Best-RMSE checkpoint without retraining\;
+    }{
+        Freeze the Best-RMSE, Best-CI, and Best-Pearson checkpoints\;
+    }
+
+    \tcp{Dataset-specific post-hoc path; no neural backpropagation}
+    \eIf{$s=\mathrm{Davis}$}{
+        Train Matrix x5 on $\mathcal{D}_{tr}$ only; choose the neural/Matrix
+        weight and affine calibration on $\mathcal{D}_{va}$ only\;
+    }{
+        \eIf{$s=\mathrm{KIBA}$}{
+            Fit a shrunk drug/target prior on $\mathcal{D}_{tr}$ only\;
+            choose nonnegative checkpoint/prior weights and affine calibration
+            on $\mathcal{D}_{va}$ only\;
+        }{
+            Choose three-checkpoint simplex weights and affine calibration
+            on $\mathcal{D}_{va}$ only\;
+        }
+    }
+    Freeze all checkpoints, post-hoc states, weights, slope, and intercept\;
+
+    \tcp{Untouched-test reporting and causal interpretation}
+    Evaluate frozen $f_{\theta^*}$ and $F_s$ on $\mathcal{D}_{te}$; report
+    RMSE, MSE, CI, and Pearson without changing any preceding decision\;
+    After evaluation, explain held-out neural predictions using integrated gradients,
+    smoothed Gradient$\times$Input, gates, atom attribution, cross-attention,
+    kinase regions, functional groups, and top-versus-random residue masking\;
+    $\mathcal{E}_s\leftarrow$ explanation maps and causal ratios for
+    $f_{\theta^*}$ only, never for post-hoc components or calibration\;
+    Save hashes, configurations, checkpoints, histories, predictions, metrics,
+    figures, and explanation artifacts\;
+
+\end{algorithm}
+
+Dataset-specific objective used inside the algorithm
+
+\[
+\mathcal{L}_{\mathrm{Davis}}=
+\mathcal{L}_{\mathrm{MSE}}
++3\times10^{-6}\mathcal{L}_{\mathrm{gate,adaptive/global}}
++5\times10^{-4}\mathcal{L}_{\mathrm{NCI}}
++0.01\mathcal{L}_{\mathrm{rank}}
++0.005\mathcal{L}_{\mathrm{corr}}.
+\]
+
+\[
+\mathcal{L}_{\mathrm{KIBA}}=
+\mathcal{L}_{\mathrm{MSE}}
++2\times10^{-4}\mathcal{L}_{\mathrm{NCI}}
++0.02\mathcal{L}_{\mathrm{rank}}
++0.02\mathcal{L}_{\mathrm{corr}},
+\qquad \lambda_{\mathrm{gate}}=0.
+\]
+
+\[
+\mathcal{L}_{\mathrm{BindingDB\_Kd}}=
+\mathcal{L}_{\mathrm{MSE}}
++5\times10^{-4}\mathcal{L}_{\mathrm{NCI}}.
+\]
+
+The Davis/KIBA NCI term uses the paired molecule's RDKit-derived interaction-type composition. BindingDB_Kd uses the finalized sequence-only compatible-residue prior. The BindingDB prior must not be described as drug-atom-type conditioned.
+
+Dataset-specific configuration tuple
+
+\[
+\mathcal{C}_{\mathrm{Davis}}=
+(B=16,\eta=5\times10^{-5},\lambda_{wd}=5\times10^{-4},p=0.20,
+E_{\max}=45,E_{\min}=24,P=8,W=6,L_{\max}=1024).
+\]
+
+\[
+\mathcal{C}_{\mathrm{KIBA}}=
+(B=12,\eta=8\times10^{-5},\eta_{id}=2\times10^{-4},
+\lambda_{wd}=2\times10^{-4},p=0.12,E_{\max}=90,
+E_{\min}=30,P=15,W=5,L_{\max}=1024).
+\]
+
+\[
+\mathcal{C}_{\mathrm{BindingDB\_Kd}}=
+(B=8,\eta=8\times10^{-5},\lambda_{wd}=10^{-4},p=0.10,
+E_{\max}=70,E_{\min}=20,P=12,W=4,L_{\max}=1024).
+\]
+
+Here $B$ is batch size, $\eta$ is the main learning rate,
+$\lambda_{wd}$ is weight decay, $p$ is dropout, $E_{\max}/E_{\min}$ are
+the maximum/minimum epochs, $P$ is validation-RMSE patience, $W$ is warmup,
+and $L_{\max}$ is the retained protein-view limit. KIBA uses identity LR
+$\eta_{id}$; identity/factor embeddings are disabled for Davis and BindingDB_Kd.
+
+Verified final selection constants
+
+- Davis: fixed_adaptive_range; Best-RMSE epoch 44; Neural/Matrix x5 weights 0.709/0.291; affine slope 1.0228428949; intercept -0.1198054828.
+- KIBA: Best-RMSE/CI/Pearson epochs 89/83/77; weights 0.3494462240/0/0.5299880580 and entity-prior weight 0.1205657181; affine slope 0.9808899409; intercept 0.2218243047.
+- BindingDB_Kd: Best-RMSE/CI/Pearson epochs 54/55/54; weights 0.55/0.45/0; affine slope 0.9468190873; intercept 0.3219515204.
+
+Interpretation boundary
+
+The algorithm returns two distinct objects. The final predictor $F_s$ may contain validation-selected post-hoc information, whereas $\mathcal{E}_s$ explains only the differentiable neural checkpoint $f_{\theta^*}$. Residue and atom evidence must not be attributed to Matrix x5, the KIBA entity prior, checkpoint mixing, or affine calibration.

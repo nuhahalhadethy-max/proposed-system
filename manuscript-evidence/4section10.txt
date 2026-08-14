@@ -1,0 +1,432 @@
+4.10 Gated Multimodal Fusion and Affinity Regression
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.10. It describes the final content-fusion gate, dataset-specific prediction path, regression head, target definitions, training objectives, checkpoint selection, held-out performance, post-hoc calibration, controlled-evidence limits, and reproducibility sources. All numerical values come from the latest finalized executions and saved artifacts or are calculated directly from them. Unsupported quantities are marked NOT AVAILABLE.
+
+Evidence boundary
+- Davis uses the final fixed_adaptive_range standalone neural checkpoint, with Matrix x5 reported only as a separate post-hoc component.
+- KIBA uses the latest finalized `config_15477670093d` checkpoint. Its neural path includes 64-dimensional drug/target identity features after content fusion; its final post-hoc entity prior remains a separate component.
+- BindingDB_Kd uses the user-designated `08_calibrated_checkpoint_ensemble` execution through first-code.ipynb/first_code_experiments.py. Its identity features are disabled.
+- The feature-wise gated fusion and MLP regression head are identical between the Davis Bidirectional Cross-Attention Baseline and Standalone Neural Main. Their performance difference therefore does not measure the fusion gate or regression head.
+- No execution replaces only the gated fusion while keeping all preceding representations and the head fixed.
+- No execution replaces only the regression MLP with a linear, shallow, probabilistic, or other head.
+- Fusion-gate vectors are returned by the Davis/KIBA notebook models but were not persisted in the completed artifacts. Empirical modality-weight distributions are NOT AVAILABLE.
+
+4.10.1 Position in the final neural architecture
+
+The final content path is:
+
+Cross-refined atom tokens -> sparse entmax drug pooling -> d in R^384
+Cross-refined residue tokens -> sparse entmax protein pooling -> p in R^384
+[d ; p] -> feature-wise sigmoid fusion gate
+-> fused content representation z in R^384
+-> dataset-specific final representation path
+-> four-layer regression MLP
+-> one continuous affinity value
+
+The fusion module receives already interaction-aware vectors. It is not the first drug-protein interaction mechanism: bidirectional cross-attention has already exchanged atom/residue context before pooling. Fusion decides how much of the pooled drug and protein streams to retain in each of 384 latent features.
+
+4.10.2 Feature-wise gated multimodal fusion
+
+Let d,p in R^(B x 384) be the pooled drug and protein representations. The model concatenates them and predicts a 384-dimensional gate:
+
+g = sigmoid(W_g [d ; p] + b_g),
+
+where W_g is in R^(384 x 768), b_g is in R^384, and g is in (0,1)^(B x 384).
+
+The fused representation is:
+
+z = g elementwise-multiply d + (1-g) elementwise-multiply p.
+
+Interpretation
+- g_j close to 1 emphasizes drug feature j.
+- g_j close to 0 emphasizes protein feature j.
+- Intermediate values form a convex interpolation for that latent feature.
+- The complement is exact: the two modality coefficients for feature j sum to one.
+- The gate is feature-wise, not one scalar per sample.
+- There is no additional activation, normalization, residual concatenation, or dropout inside the content-fusion module.
+- There is no direct sparsity, entropy, balance, or saturation loss on g.
+
+The fusion gate is different from the drug-conditioned residue gate. The residue gate operates over protein positions before local/cross attention; the fusion gate operates over 384 latent features after atom/residue pooling.
+
+4.10.3 Fusion parameterization
+
+Table 4.10-A. Gated-fusion parameters
+Tensor | Shape | Parameters
+Fusion weight W_g | 384 x 768 | 294,912
+Fusion bias b_g | 384 | 384
+Total gated fusion | - | 295,296
+
+Checkpoint verification
+- Davis final neural checkpoint: fusion keys `fusion.gate.0.weight/bias`.
+- KIBA latest checkpoint: fusion keys `fusion.gate.0.weight/bias`.
+- BindingDB_Kd case 08: equivalent keys `fuse.0.weight/bias`.
+- Davis cross-attention baseline: fusion keys `fusion.gate.0.weight/bias`.
+- All four inspected modules contain exactly 295,296 fusion parameters.
+
+Parameter share
+- Davis and BindingDB_Kd checkpoint total = 7,870,985; fusion share = 3.751703%.
+- Latest KIBA checkpoint total = 8,218,180; fusion share = 3.593204%.
+- Davis cross-attention baseline total = 6,094,977; fusion share = 4.844908%.
+
+4.10.4 Dataset-specific representation after content fusion
+
+Davis
+- Identity/factor embeddings are disabled.
+- The fused 384-vector z enters the regression head directly.
+- Matrix x5 is not inside the neural model.
+
+BindingDB_Kd case 08
+- Identity features are disabled.
+- The fused 384-vector z enters the regression head directly.
+- Checkpoint ensembling and affine calibration occur only after independent neural predictions have been produced.
+
+KIBA latest finalized neural model
+- Content fusion first produces z in R^384 using the same feature-wise equation.
+- Trainable drug and target embeddings have dimension 64.
+- The model concatenates [z ; e_drug ; e_target] in R^512.
+- A 512->384 linear layer, GELU, dropout 0.12, and LayerNorm produce the final 384-vector passed to the MLP.
+- Separate trainable scalar drug and target biases are added to the MLP output.
+
+KIBA equations
+
+u = LayerNorm(Dropout(GELU(W_id [z ; e_drug ; e_target] + b_id))),
+y_hat_neural = MLP(u) + b_drug + b_target.
+
+Table 4.10-B. KIBA identity-path parameters
+Component | Parameters
+Drug identity embedding, 2,069 x 64 | 132,416
+Target identity embedding, 230 x 64 | 14,720
+Drug scalar bias, 2,069 x 1 | 2,069
+Target scalar bias, 230 x 1 | 230
+Identity fusion Linear, 512->384 | 196,992
+Identity-fusion LayerNorm | 768
+Total KIBA identity path | 347,195
+
+The KIBA split is warm: all validation/test drug and target identities occur in training. These learned identities are part of the raw neural checkpoint. The later train-only shrunk entity-prior predictor used in the final ensemble is a different post-hoc component and must not be conflated with these embeddings.
+
+4.10.5 Affinity regression head
+
+The regression head maps a 384-dimensional fused representation to one scalar through four affine layers:
+
+h_1 = Dropout_1(GELU(W_1 z + b_1)),       384 -> 512
+h_2 = Dropout_2(GELU(W_2 h_1 + b_2)),     512 -> 256
+h_3 = Dropout_3(GELU(W_3 h_2 + b_3)),     256 -> 128
+y_hat = W_4 h_3 + b_4,                    128 -> 1
+
+There is no activation after the last linear layer. The neural output is an unconstrained real-valued affinity estimate.
+
+Table 4.10-C. Regression-head parameters
+Layer | Weight | Bias | Total
+384->512 | 196,608 | 512 | 197,120
+512->256 | 131,072 | 256 | 131,328
+256->128 | 32,768 | 128 | 32,896
+128->1 | 128 | 1 | 129
+Total | - | - | 361,473
+
+Table 4.10-D. Final head dropout
+Configuration | Dropout after 512 | after 256 | after 128
+Davis final neural and Davis ablation baselines | 0.20 | 0.20 | 0.15
+KIBA latest neural | 0.20 | 0.20 | 0.15
+BindingDB_Kd case 08 | 0.10 | 0.10 | 0.10
+
+Dropout is active only during training. The parameter count is unchanged by the dropout values.
+
+Fusion-plus-head parameter context
+- Fusion + MLP = 295,296 + 361,473 = 656,769 parameters.
+- Davis/BindingDB_Kd: 656,769 / 7,870,985 = 8.344178%.
+- KIBA: 656,769 / 8,218,180 = 7.991660%.
+- KIBA content fusion + identity path + MLP = 1,003,964 parameters, or 12.216379% of its checkpoint.
+
+4.10.6 Target variables and neural output semantics
+
+Table 4.10-E. Predicted quantities
+Dataset | Raw affinity | Neural target | Transformation | Final neural activation
+Davis | Kd in nM | pKd | pKd = -log10(Kd_nM/1e9) = 9-log10(Kd_nM) | none
+KIBA | integrated KIBA score | raw KIBA score | none | none
+BindingDB_Kd | Kd in nM | median-aggregated pKd | pKd = -log10(Kd_nM/1e9) = 9-log10(Kd_nM) | none
+
+Verified target ranges
+- Davis pKd: 5.0000000000 to 10.7958800173; mean=5.4084610816; sample SD=0.8310704103. Values at raw Kd=10,000 nM map to pKd=5; 18,343/25,772 rows are at that censoring boundary.
+- KIBA score: 0.0000000000 to 17.2001794980; mean=11.7206850643; sample SD=0.8342722567.
+- BindingDB_Kd aggregated pKd: 2.0000000000 to 12.0000000000; mean=5.7806921902; sample SD=1.3038440195.
+
+The final selected Davis, KIBA, and BindingDB_Kd neural runs do not standardize labels inside the reported model outputs. No sigmoid/clamp forces predictions into the observed target range. Post-hoc affine calibration can also produce real values outside that range.
+
+4.10.7 Training objectives reaching the regression output
+
+All primary prediction losses are mean squared error. Auxiliary losses affect the learned representation/head through joint backpropagation but do not change the scalar output definition.
+
+Davis final selected candidate
+
+L_Davis = MSE(y_hat,y)
+          + 3e-6 * stable adaptive gate regularization
+          + 5e-4 * NCI-guided gate loss
+          + 0.01 * pairwise ranking loss
+          + 0.005 * correlation loss.
+
+KIBA latest finalized neural model
+
+L_KIBA = MSE(y_hat,y)
+         + 0.0 * gate sparsity loss
+         + 2e-4 * NCI-guided gate loss
+         + 0.02 * pairwise ranking loss
+         + 0.02 * correlation loss.
+
+BindingDB_Kd case 08
+
+L_BindingDB = MSE(y_hat,y) + 5e-4 * NCI-guided gate loss.
+
+The BindingDB case-08 runner does not add ranking or correlation loss. None of the three final objectives includes direct supervision of the content-fusion gate.
+
+4.10.8 Checkpoint and evaluation protocol
+
+Table 4.10-F. Final selection protocol
+Dataset | Validation-selected checkpoints | Best epochs | Test handling
+Davis | Best RMSE/CI/Pearson saved; adaptive candidate selected by validation Pareto/composite criterion | RMSE=44, CI=29, Pearson=44 | standalone neural evaluated on untouched test; external ensemble selected on validation
+KIBA | Best RMSE/CI/Pearson checkpoints | RMSE=89, CI=83, Pearson=77 | validation-selected checkpoint/entity-prior/calibration ensemble evaluated on test
+BindingDB_Kd case 08 | Best RMSE/CI/Pearson checkpoints | RMSE=54, CI=55, Pearson=54 | validation weights/calibration fixed before test
+
+No test labels were used to fit the neural fusion/head, choose checkpoints, determine ensemble weights, or fit affine calibration.
+
+4.10.9 Controlled-evidence status for gated fusion
+
+Isolated comparisons
+- Gated feature-wise fusion versus concatenation after the same cross-attention/pooling outputs: NOT AVAILABLE.
+- Gated feature-wise fusion versus addition/mean after the same outputs: NOT AVAILABLE.
+- Gated feature-wise fusion versus bilinear fusion after the same outputs: NOT AVAILABLE.
+- Scalar modality gate versus 384-dimensional feature-wise gate: NOT AVAILABLE.
+- Fusion without sigmoid/complement coupling: NOT AVAILABLE.
+- Fusion-gate regularization versus no regularization: NOT AVAILABLE.
+- Shared versus dataset-specific fusion parameters: NOT AVAILABLE.
+
+The available Davis architecture sequence is informative but confounded.
+
+Table 4.10-G. Davis fusion-path progression on untouched test
+Architecture | Interaction/pooling/fusion path | RMSE | MSE | CI | Pearson | Parameters
+Concatenation | independent mean vectors -> concatenation -> 768-input MLP | 0.5979048158 | 0.3574901687 | 0.8436821976 | 0.7027055517 | 1,260,801
+Bilinear | independent mean vectors -> 384-output bilinear -> MLP | 0.5064508664 | 0.2564924800 | 0.8664851784 | 0.8030027726 | 57,687,681
+Bidirectional Cross-Attention Baseline | token cross-attention -> mean pooling -> gated fusion -> MLP | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346 | 6,094,977
+Standalone Neural Main | gate/local/cross refinement -> entmax pooling -> same gated fusion/MLP | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | 7,870,985
+
+Parameter context for the fusion alternatives
+- Concatenation baseline has no learned fusion module; its 768-input MLP contains 558,081 parameters.
+- Bilinear module contains 56,623,488 parameters; its 384-input MLP contains 361,473.
+- Gated fusion contains 295,296 parameters; its 384-input MLP contains 361,473.
+
+The bilinear-to-cross-attention improvement cannot be assigned solely to gated fusion because token-level bidirectional interaction and pooling position also change. The cross-attention baseline-to-main comparison holds the gated fusion and MLP architecture constant, so that difference specifically cannot be credited to fusion or the head.
+
+4.10.10 Controlled-evidence status for the regression head
+
+The same 384->512->256->128->1 head architecture is used by the bilinear baseline, bidirectional cross-attention baseline, Davis main, KIBA main, and BindingDB_Kd case 08, although dropout differs by final dataset configuration. The concatenation baseline uses the same hidden widths but begins from 768 dimensions.
+
+Controlled alternatives not executed
+- Linear 384->1 head: NOT AVAILABLE.
+- Shallower one- or two-hidden-layer MLP: NOT AVAILABLE.
+- Wider/deeper MLP: NOT AVAILABLE.
+- Residual MLP head: NOT AVAILABLE.
+- Huber/MAE-trained head with the same architecture: NOT AVAILABLE.
+- Heteroscedastic/probabilistic mean-variance head: NOT AVAILABLE.
+- Bounded-output activation: NOT AVAILABLE.
+- Dataset-shared multi-task head: NOT AVAILABLE.
+
+Therefore, the held-out performance demonstrates the complete neural prediction path but does not establish that this particular four-layer MLP is superior to a controlled alternative.
+
+4.10.11 Final held-out neural performance
+
+Table 4.10-H. Neural results attributable to models containing gated fusion and the MLP head
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson | Parameter count
+Davis standalone neural main | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | 7,870,985
+KIBA raw Best-RMSE neural checkpoint | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | 8,218,180
+BindingDB_Kd Best-RMSE component checkpoint | 4,551 | 0.6280760258 | 0.3944794942 | 0.8743382638 | 0.8800013556 | 7,870,985
+
+BindingDB_Kd's final reported case-08 result is the calibrated checkpoint ensemble in Section 4.10.13, not the single Best-RMSE row above.
+
+Table 4.10-I. Training/run context
+Dataset | Best-RMSE epoch | Stored training time | Repeated neural runs | Inference time
+Davis selected adaptive candidate | 44 | 3,621.783887 s | 1 | NOT AVAILABLE
+KIBA latest run | 89 | 36,539 s from displayed epoch timings | 1 | NOT AVAILABLE
+BindingDB_Kd case 08 | 54 | 12,432.145440 s | 1 | NOT AVAILABLE
+
+Mean +/- standard deviation across repeated seeds is NOT AVAILABLE for all three final neural runs.
+
+4.10.12 Regression-error diagnostics from saved predictions
+
+Table 4.10-J. Available prediction diagnostics
+Configuration | n | MAE | RMSE | Mean prediction bias | Residual population SD | Absolute-error Q25/median/Q75
+Davis standalone neural | 2,578 | 0.2064321442 | 0.4215509623 | -0.0036610372 | 0.4215350645 | 0.0117187500 / 0.0234375000 / 0.2203000520
+KIBA raw/final | 11,766 | NOT AVAILABLE | aggregate RMSE only | NOT AVAILABLE | NOT AVAILABLE | NOT AVAILABLE
+BindingDB_Kd final calibrated case-08 ensemble | 4,551 | 0.3574105578 | 0.6177461292 | 0.0010759321 | 0.6177451923 | 0.0547524779 / 0.1218804717 / 0.4928964052
+
+The Davis values describe the standalone neural head output. The BindingDB_Kd values describe the final calibrated multi-checkpoint prediction, not one raw head. KIBA per-sample test predictions were not saved, preventing MAE/bias/quantile calculation.
+
+4.10.13 Post-hoc checkpoint ensemble and affine regression calibration
+
+These operations occur after the neural head and must be reported separately from gated multimodal fusion.
+
+Davis
+
+p_mix = 0.709 p_neural + 0.291 p_matrix_x5
+y_hat_final = 1.0228428949 p_mix - 0.1198054828.
+
+Table 4.10-K. Davis standalone neural -> final post-hoc predictor
+Metric | Standalone neural test | Final test | Change
+RMSE | 0.4215509639 | 0.4008783646 | reduction 0.0206725993; 4.903938%
+MSE | 0.1777052152 | 0.1607034632 | reduction 0.0170017520; 9.567391%
+CI | 0.8828044708 | 0.9094762914 | +0.0266718206
+Pearson | 0.8669558104 | 0.8779636404 | +0.0110078300
+
+Matrix x5 is fitted on train rows only; mixture weight and affine calibration are validation-selected. Matrix x5 has no fusion-gate vector or neural residue explanation.
+
+KIBA
+
+p_mix = 0.3494462240 p_BestRMSE
+        + 0.0000000000 p_BestCI
+        + 0.5299880580 p_BestPearson
+        + 0.1205657181 p_entity_prior,
+y_hat_final = 0.9808899409 p_mix + 0.2218243047.
+
+Table 4.10-L. KIBA raw Best-RMSE checkpoint -> final post-hoc predictor
+Metric | Raw Best-RMSE test | Final test | Change
+RMSE | 0.3904491145 | 0.3835224091 | reduction 0.0069267053; 1.774035%
+MSE | 0.1524505110 | 0.1470894383 | reduction 0.0053610727; 3.516599%
+CI | 0.8924102061 | 0.8930227209 | +0.0006125147
+Pearson | 0.8874070239 | 0.8896378302 | +0.0022308063
+
+The post-hoc entity prior is fit from training data and selected on validation. It is separate from the trainable identity embeddings inside each KIBA neural checkpoint.
+
+BindingDB_Kd case 08
+
+p_mix = 0.55 p_BestRMSE + 0.45 p_BestCI + 0.00 p_BestPearson,
+y_hat_final = 0.9468190873 p_mix + 0.3219515204.
+
+Table 4.10-M. BindingDB_Kd Best-RMSE checkpoint -> final case-08 predictor
+Metric | Best-RMSE component test | Final case-08 test | Change
+RMSE | 0.6280760258 | 0.6177461292 | reduction 0.0103298966; 1.644689%
+MSE | 0.3944794942 | 0.3816102801 | reduction 0.0128692140; 3.262328%
+CI | 0.8743382638 | 0.8757186474 | +0.0013803836
+Pearson | 0.8800013556 | 0.8818654324 | +0.0018640768
+
+BindingDB case 08 is the user-designated final configuration. Other completed BindingDB cases have different numerical results; case 08 should not be described as universally best across every historical case unless the comparison table explicitly supports that claim.
+
+4.10.14 Fusion-gate interpretability status
+
+The Davis and KIBA model forward functions return a `fusion_gate` tensor of shape B x 384. However, the completed histories, prediction CSV files, and explanation JSON files did not save these tensors. The BindingDB case-08 runner computes the equivalent alpha vector but does not return it in its saved information dictionary.
+
+Table 4.10-N. Requested fusion diagnostics
+Diagnostic | Availability
+Mean fusion gate over all features/samples | NOT AVAILABLE
+Median/SD/min/max | NOT AVAILABLE
+Drug-dominant feature fraction, g>0.5 | NOT AVAILABLE
+Protein-dominant feature fraction, g<0.5 | NOT AVAILABLE
+Near-drug saturation, g>0.95 | NOT AVAILABLE
+Near-protein saturation, g<0.05 | NOT AVAILABLE
+Per-sample gate entropy/balance | NOT AVAILABLE
+Fusion behavior by affinity range | NOT AVAILABLE
+Fusion behavior by protein length/drug atom count | NOT AVAILABLE
+Same protein paired with different drugs | NOT AVAILABLE
+Cross-seed fusion stability | NOT AVAILABLE
+Fusion-gate/attribution correlation | NOT AVAILABLE
+
+The following available explanation results must not be presented as fusion-gate statistics:
+- residue-gate active fractions,
+- entmax atom/residue pooling weights,
+- atom-residue cross-attention,
+- Integrated Gradients/SmoothGrad residue scores,
+- Matrix x5 or entity-prior weights.
+
+4.10.15 Scientific claim supported by the implementation and results
+
+Implementation-supported claim
+
+“The network combines the pooled drug and protein representations using a learned 384-dimensional sigmoid gate, allowing every latent feature to interpolate between the protein-conditioned drug vector and drug-conditioned protein vector before a 384->512->256->128->1 regression MLP.”
+
+Result-supported claim
+
+“The same gated-fusion/MLP endpoint participates in the final standalone neural predictors for Davis, KIBA, and BindingDB_Kd, which achieve held-out RMSE/CI/Pearson of 0.4215509639/0.8828044708/0.8669558104, 0.3904491145/0.8924102061/0.8874070239, and 0.6280760258/0.8743382638/0.8800013556, respectively, at their raw Best-RMSE neural checkpoints.”
+
+The BindingDB case-08 final ensemble improves its raw Best-RMSE component to RMSE/CI/Pearson=0.6177461292/0.8757186474/0.8818654324.
+
+Claims not supported
+- “Gated fusion alone improves RMSE/MSE/CI/Pearson by X”: NOT AVAILABLE.
+- “The four-layer MLP is better than a linear or shallower regressor”: NOT AVAILABLE.
+- “The model quantitatively favors drug features over protein features”: NOT AVAILABLE because fusion-gate vectors were not saved.
+- “Fusion-gate features are biologically interpretable”: NOT AVAILABLE.
+- “Affine calibration is part of the neural fusion module”: false; it is post-hoc.
+
+4.10.16 Limitations and required controlled experiments
+
+1. No isolated gated-fusion ablation exists.
+2. No isolated regression-head ablation exists.
+3. The broad concatenation/bilinear/gated progression changes upstream interaction and pooling as well as fusion.
+4. Fusion-gate distributions were not retained, preventing modality-balance or saturation analysis.
+5. The output head is deterministic and provides no predictive uncertainty.
+6. MSE emphasizes large residuals; no identical Huber/MAE comparison exists.
+7. The unbounded linear output can extrapolate beyond the observed target range; out-of-range prediction counts were not saved.
+8. Davis contains a large pKd=5 censoring boundary, yet the regression head does not implement a censored-likelihood objective.
+9. KIBA's warm-split identity embeddings and output biases may not transfer to unseen drugs/targets; no cold-split evaluation exists.
+10. Dataset-specific dropout and KIBA identity augmentation prevent attributing cross-dataset performance differences to the common fusion/head alone.
+11. Post-hoc improvements cannot be attributed to the neural head, gated fusion, or residue explanations.
+12. Inference latency for fusion/head alone and for the complete predictor is NOT AVAILABLE.
+
+Minimum fusion ablation needed
+- Keep the same cross-refined/pool vectors, split, seed, optimizer, losses, MLP, and training budget.
+- Train concatenation-plus-projection, simple mean/addition, scalar gate, feature-wise gate, and bilinear fusion variants.
+- Match parameter counts where feasible and use validation-only checkpoint selection.
+- Report test RMSE/MSE/CI/Pearson plus fusion saturation, modality balance, and stability across seeds.
+
+Minimum regression-head ablation needed
+- Keep the encoders, attention, pooling, and feature-wise gated fusion fixed.
+- Compare Linear(384,1), one-hidden-layer MLP, current 512/256/128 MLP, and a mean/variance probabilistic head.
+- Compare MSE, Huber, and censored-aware objectives where scientifically appropriate.
+- Report predictive metrics, calibration, uncertainty quality, parameter count, and inference time.
+
+4.10.17 Reproducibility sources
+
+Final architecture sources
+- gcn-drug-encoder -divse.ipynb
+  Davis GatedFusion, MLP, adaptive final training loss, checkpoint selection, and post-hoc Matrix x5/calibration.
+- kiba-gcn-esm2.ipynb
+  KIBA GatedFusion, identity augmentation, scalar identity biases, MLP, objective, checkpoint ensemble, entity prior, and calibration.
+- first_code_experiments.py
+  BindingDB_Kd case-08 fusion, identity-disabled MLP, MSE+NCI training, checkpoint ensemble, and calibration.
+- bindingdb-kd-gcn.ipynb
+  Original full BindingDB GatedFusion/MLP definition; the selected case-08 run is governed by first_code_experiments.py.
+
+Latest checkpoint sources used for direct parameter verification
+- third-code-results/search/02_fixed_adaptive_range/best_rmse.pt
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_rmse_gcn_esm2_kiba.pt
+- first_code/08_calibrated_checkpoint_ensemble/run/best_rmse.pt
+- abliations-results-final/runs/bidirectional_cross_attention/best_validation_rmse.pt
+- abliations-results-final/runs/bilinear/best_validation_rmse.pt
+- abliations-results-final/runs/concatenation/best_validation_rmse.pt
+
+Metrics and evaluation sources
+- third-code-results/final-selected/final_report.json
+- third-code-results/final-selected/test_predictions.csv
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/run_manifest.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/training_history_gcn_esm2_kiba.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+- first_code/08_calibrated_checkpoint_ensemble/run/history.json
+- first_code/08_calibrated_checkpoint_ensemble/run/test_predictions.csv
+- abliations-results-final/davis-unified-ablation-final.ipynb
+- abliations-results-final/ablation_results.json
+- Reviewer3_Experimental_Evidence.txt
+
+4.10.18 Compact verified-values summary
+
+- Feature-wise fusion: g=sigmoid(W_g[d;p]+b_g); z=g*d+(1-g)*p, with d,p,g,z all 384-dimensional per sample.
+- Fusion parameters=295,296; regression-head parameters=361,473; combined=656,769.
+- Regression head=384->512->256->128->1 with GELU and a final unbounded linear scalar.
+- Davis/BindingDB_Kd neural checkpoint total=7,870,985; latest KIBA total=8,218,180 because KIBA enables 347,195 identity-path parameters.
+- Isolated gated-fusion ablation=NOT AVAILABLE.
+- Controlled regression-head alternative=NOT AVAILABLE.
+- Saved fusion-gate means/distributions/saturation=NOT AVAILABLE.
+- Davis standalone neural test: RMSE=0.4215509639, MSE=0.1777052152, CI=0.8828044708, Pearson=0.8669558104.
+- KIBA raw Best-RMSE neural test: RMSE=0.3904491145, MSE=0.1524505110, CI=0.8924102061, Pearson=0.8874070239.
+- BindingDB_Kd raw Best-RMSE component: RMSE=0.6280760258, MSE=0.3944794942, CI=0.8743382638, Pearson=0.8800013556.
+- BindingDB_Kd final case-08 calibrated checkpoint ensemble: RMSE=0.6177461292, MSE=0.3816102801, CI=0.8757186474, Pearson=0.8818654324.
+- Davis final Neural+Matrix x5 post-hoc test: RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, Pearson=0.8779636404.
+- KIBA final checkpoint/entity-prior post-hoc test: RMSE=0.3835224091, MSE=0.1470894383, CI=0.8930227209, Pearson=0.8896378302.
+- Neural fusion/head explanations do not represent Matrix x5, the external KIBA entity prior, checkpoint weighting, or affine calibration.

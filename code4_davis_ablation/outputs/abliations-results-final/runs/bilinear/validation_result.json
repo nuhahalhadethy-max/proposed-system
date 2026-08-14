@@ -1,0 +1,27 @@
+{
+  "slug": "bilinear",
+  "architecture": "Bilinear Drug-Protein Fusion",
+  "best_epoch": 40,
+  "best_epochs": {
+    "rmse": 40,
+    "ci": 30,
+    "pearson": 41
+  },
+  "epochs_completed": 45,
+  "training_seconds": 5803.972060680389,
+  "parameter_count": 57687681,
+  "train_rmse_at_best_epoch": 0.3229548111823772,
+  "train_validation_gap": 0.18050759663130872,
+  "validation": {
+    "rmse": 0.5034624078136859,
+    "mse": 0.2534743960815542,
+    "ci": 0.8617479310945266,
+    "pearson": 0.8048493663409181
+  },
+  "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_rmse.pt",
+  "checkpoints": {
+    "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_rmse.pt",
+    "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_ci.pt",
+    "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_pearson.pt"
+  }
+}

@@ -1,0 +1,6 @@
+===== OUTPUT 000 [stream] [stdout] =====
+Python: 3.11.9
+Platform: Windows-10-10.0.26200-SP0
+Project: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet
+Data: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\data\BindingDB_Kd.csv
+Artifacts: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts

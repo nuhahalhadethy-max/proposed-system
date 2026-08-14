@@ -1,0 +1,161 @@
+{
+  "protocol": {
+    "dataset": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\heret\\DAVIS.csv",
+    "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+    "split_sizes": {
+      "train": 20617,
+      "validation": 2577,
+      "test": 2578
+    },
+    "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3",
+    "seed": 42,
+    "protein_limit": 1024,
+    "esm": "esm2_t30_150M_UR50D layer 30",
+    "drug_encoder": "DrugGCN x3",
+    "batch_size": 16,
+    "lr": 5e-05,
+    "dropout": 0.2,
+    "weight_decay": 0.0005,
+    "warmup_epochs": 6,
+    "test_labels_used_for_tuning": false,
+    "matrix_x5": false,
+    "identity_factor_embeddings": false
+  },
+  "baselines": [
+    {
+      "slug": "concatenation",
+      "architecture": "Concatenation Drug Vector + Protein Vector",
+      "best_epoch": 45,
+      "best_epochs": {
+        "rmse": 45,
+        "ci": 39,
+        "pearson": 45
+      },
+      "epochs_completed": 45,
+      "training_seconds": 1097.1870987415314,
+      "parameter_count": 1260801,
+      "train_rmse_at_best_epoch": 0.5773601434061505,
+      "train_validation_gap": 0.012372222518602483,
+      "validation": {
+        "rmse": 0.589732365924753,
+        "mse": 0.34778426341920676,
+        "ci": 0.8381164330206172,
+        "pearson": 0.7093269370549445
+      },
+      "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_rmse.pt",
+      "checkpoints": {
+        "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_rmse.pt",
+        "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_ci.pt",
+        "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_pearson.pt"
+      },
+      "test": {
+        "rmse": 0.5979048157508978,
+        "mse": 0.357490168698115,
+        "ci": 0.8436821975963179,
+        "pearson": 0.7027055516634124
+      }
+    },
+    {
+      "slug": "bilinear",
+      "architecture": "Bilinear Drug-Protein Fusion",
+      "best_epoch": 40,
+      "best_epochs": {
+        "rmse": 40,
+        "ci": 30,
+        "pearson": 41
+      },
+      "epochs_completed": 45,
+      "training_seconds": 5803.972060680389,
+      "parameter_count": 57687681,
+      "train_rmse_at_best_epoch": 0.3229548111823772,
+      "train_validation_gap": 0.18050759663130872,
+      "validation": {
+        "rmse": 0.5034624078136859,
+        "mse": 0.2534743960815542,
+        "ci": 0.8617479310945266,
+        "pearson": 0.8048493663409181
+      },
+      "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_rmse.pt",
+      "checkpoints": {
+        "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_rmse.pt",
+        "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_ci.pt",
+        "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_pearson.pt"
+      },
+      "test": {
+        "rmse": 0.5064508663621502,
+        "mse": 0.25649248003897257,
+        "ci": 0.8664851783525722,
+        "pearson": 0.8030027725710879
+      }
+    },
+    {
+      "slug": "bidirectional_cross_attention",
+      "architecture": "Bidirectional Cross-Attention Baseline",
+      "best_epoch": 43,
+      "best_epochs": {
+        "rmse": 43,
+        "ci": 29,
+        "pearson": 43
+      },
+      "epochs_completed": 45,
+      "training_seconds": 1925.5092506408691,
+      "parameter_count": 6094977,
+      "train_rmse_at_best_epoch": 0.23290802010274914,
+      "train_validation_gap": 0.19442535250990517,
+      "validation": {
+        "rmse": 0.4273333726126543,
+        "mse": 0.18261381134850563,
+        "ci": 0.8908296089470806,
+        "pearson": 0.8660675005230878
+      },
+      "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_rmse.pt",
+      "checkpoints": {
+        "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_rmse.pt",
+        "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_ci.pt",
+        "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_pearson.pt"
+      },
+      "test": {
+        "rmse": 0.4324675934985346,
+        "mse": 0.18702821942641376,
+        "ci": 0.885186046895066,
+        "pearson": 0.8634830345765061
+      }
+    }
+  ],
+  "standalone_neural_main_reference": {
+    "architecture": "Standalone Neural Main DAVIS (reference)",
+    "rmse": 0.4215509639,
+    "mse": 0.1777052152,
+    "ci": 0.8828044708,
+    "pearson": 0.8669558104
+  },
+  "main_improvements": [
+    {
+      "baseline": "Concatenation Drug Vector + Protein Vector",
+      "main_rmse_absolute_improvement": 0.1763538518508978,
+      "main_rmse_percentage_improvement": 29.49530547423643,
+      "main_mse_absolute_improvement": 0.17978495349811502,
+      "main_mse_percentage_improvement": 50.29088048850251,
+      "main_ci_difference": 0.03912227320368211,
+      "main_pearson_difference": 0.1642502587365876
+    },
+    {
+      "baseline": "Bilinear Drug-Protein Fusion",
+      "main_rmse_absolute_improvement": 0.08489990246215018,
+      "main_rmse_percentage_improvement": 16.763699719182714,
+      "main_mse_absolute_improvement": 0.07878726483897258,
+      "main_mse_percentage_improvement": 30.71718314197801,
+      "main_ci_difference": 0.016319292447427802,
+      "main_pearson_difference": 0.06395303782891215
+    },
+    {
+      "baseline": "Bidirectional Cross-Attention Baseline",
+      "main_rmse_absolute_improvement": 0.010916629598534566,
+      "main_rmse_percentage_improvement": 2.524265346733213,
+      "main_mse_absolute_improvement": 0.009323004226413772,
+      "main_mse_percentage_improvement": 4.984811519355723,
+      "main_ci_difference": -0.0023815760950659515,
+      "main_pearson_difference": 0.0034727758234939232
+    }
+  ]
+}

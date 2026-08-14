@@ -1,0 +1,172 @@
+4.4 Three-Layer Graph Convolutional Drug Encoder
+
+4.4.1 Encoder objective and interface
+
+The DrugGCN module transforms the 27-dimensional atom attributes described in Section 4.3 into contextualized, atom-level drug embeddings. Its purpose is to propagate local chemical-environment information through molecular connectivity without collapsing the molecule before drug-protein interaction modeling. The same three-layer implementation is used by the finalized Davis, KIBA, and BindingDB_Kd neural pipelines.
+
+For a batch of molecular graphs, the encoder receives a list of PyTorch Geometric Data objects. Batch.from_data_list constructs a disconnected mini-batch graph, and to_dense_batch converts the final atom embeddings into D in R^(B x A_max x 384), accompanied by a Boolean padding mask in R^(B x A_max). B is the batch size and A_max is the largest atom count in the current batch. Real atoms are retained as tokens for residue gating, cross-attention, sparse pooling, and atom-level explanations.
+
+4.4.2 Layer-wise formulation
+
+Let X_d in R^(N_d x 27) be the atom-feature matrix for a drug with N_d atoms. The encoder first applies a learned projection:
+H_d^(0) = X_d W_in + b_in,  W_in in R^(27 x 384).
+
+Each of the three graph-convolution layers follows the GCN normalization rule:
+Z_d^(l) = D_tilde^(-1/2) A_tilde D_tilde^(-1/2) H_d^(l-1) W_d^(l) + b_d^(l),  l in {1,2,3},
+where A_tilde=A+I contains molecular connectivity and self-loops, and D_tilde is the corresponding degree matrix.
+
+The implementation then applies GELU, dropout, a residual connection, and LayerNorm:
+H_d^(l) = LayerNorm_l[H_d^(l-1) + Dropout(GELU(Z_d^(l)))].
+
+The residual path preserves the preceding atom state while the normalized graph convolution adds neighbor information. After three layers, an atom can receive information from nodes up to three graph edges away, subject to molecular connectivity. Disconnected SMILES components remain disconnected during message passing, although they coexist in the same Data object and can subsequently interact through downstream pooling or cross-modal operations.
+
+4.4.3 Exact layer configuration and trainable parameters
+
+Table 4.4-A. Layer-by-layer DrugGCN configuration
+Stage | Input -> output | Main operation | Residual | Normalization | Trainable parameters
+Input projection | 27 -> 384 | Linear | No | No | 10,752
+GCN block 1 | 384 -> 384 | GCNConv + GELU + dropout | Yes | LayerNorm(384) | 148,608
+GCN block 2 | 384 -> 384 | GCNConv + GELU + dropout | Yes | LayerNorm(384) | 148,608
+GCN block 3 | 384 -> 384 | GCNConv + GELU + dropout | Yes | LayerNorm(384) | 148,608
+Total | 27 -> per-atom 384 | Projection + three residual GCN blocks | — | Three LayerNorms | 456,576
+
+Parameter derivation
+- Input projection: 27x384 weights + 384 biases = 10,752.
+- Each GCNConv: 384x384 weights + 384 biases = 147,840.
+- Each LayerNorm: 384 scale + 384 shift parameters = 768.
+- Each complete GCN block: 147,840 + 768 = 148,608.
+- Total: 10,752 + 3x148,608 = 456,576 trainable parameters.
+
+The input and output hidden size remains 384 across all graph-convolution blocks, which makes the residual additions dimensionally exact and avoids an additional projection on the skip paths. GCNConv receives x and edge_index only; edge attributes and bond-type parameters are not included.
+
+4.4.4 Dataset-specific encoder configuration
+
+Table 4.4-B. Finalized DrugGCN settings
+Dataset | GCN layers | Atom input | Hidden/output | Dropout | Unique cached graphs | Batch size
+Davis | 3 | 27 | 384 | 0.20 | 68 | 16
+KIBA | 3 | 27 | 384 | 0.12 | 2,068 | 12
+BindingDB_Kd case08 | 3 | 27 | 384 | 0.10 | 10,584 | 8
+
+The encoder architecture and parameter count are identical across datasets; only the applied dropout and training batch size differ in these finalized runs. ESM2, interaction layers, objectives, and post-hoc components lie outside DrugGCN.
+
+4.4.5 Graph scale processed by the encoder
+
+Table 4.4-C. Verified graph-token and connectivity scale over unique drugs
+Dataset | Graphs accepted | Total atoms | Atoms/drug mean [min,max] | Total bonds | Directed edges | Edges/drug mean [min,max]
+Davis | 68/68 | 2,180 | 32.0588 [19,46] | 2,410 | 4,820 | 70.8824 [42,102]
+KIBA | 2,068/2,068 | 59,442 | 28.7437 [10,268] | 65,854 | 131,708 | 63.6886 [22,598]
+BindingDB_Kd | 10,584/10,584 | 411,240 | 38.8549 [5,389] | 440,562 | 881,124 | 83.2506 [10,804]
+
+All canonical drugs admitted by the finalized preprocessing produced usable molecular graphs: 68/68 Davis, 2,068/2,068 KIBA, and 10,584/10,584 BindingDB_Kd. The encoder therefore covered 100% of the final canonical drug vocabularies. BindingDB_Kd presents the broadest molecular-size range (5-389 atoms and 10-804 directed edges per drug), while Davis is smaller and more uniform (19-46 atoms).
+
+4.4.6 Encoder share of neural-model capacity
+
+Table 4.4-D. DrugGCN parameters relative to stored neural model sizes
+Configuration | Total trainable parameters | DrugGCN parameters | DrugGCN share
+Davis Concatenation Drug Vector + Protein Vector | 1,260,801 | 456,576 | 36.2132%
+Davis Bilinear Drug-Protein Fusion | 57,687,681 | 456,576 | 0.7915%
+Davis Bidirectional Cross-Attention Baseline | 6,094,977 | 456,576 | 7.4910%
+Davis standalone neural main | 7,870,985 | 456,576 | 5.8007%
+KIBA finalized neural model | 8,218,180 | 456,576 | 5.5557%
+BindingDB_Kd case08 neural model | 7,870,985 | 456,576 | 5.8007%
+
+The unusually large bilinear baseline is dominated by its bilinear fusion parameterization; its small DrugGCN percentage does not imply a smaller graph encoder. All listed configurations use the same 456,576-parameter DrugGCN.
+
+4.4.7 Controlled Davis architecture results with DrugGCN held fixed
+
+The unified Davis ablation is the cleanest evidence that molecular encoding was controlled while the downstream interaction architecture changed. It uses the same 68 molecular graphs, DrugGCN x3 implementation, ESM2-t30 protein representation, fixed data split, seed, dropout, optimizer settings, and training budget across the three baselines.
+
+Table 4.4-E. Davis validation and untouched-test results with a shared DrugGCN
+Architecture | Best epoch | Validation RMSE/MSE/CI/Pearson | Test RMSE/MSE/CI/Pearson
+Concatenation Drug Vector + Protein Vector | 45 | RMSE=0.5897323659; MSE=0.3477842634; CI=0.8381164330; Pearson=0.7093269371 | RMSE=0.5979048158; MSE=0.3574901687; CI=0.8436821976; Pearson=0.7027055517
+Bilinear Drug-Protein Fusion | 40 | RMSE=0.5034624078; MSE=0.2534743961; CI=0.8617479311; Pearson=0.8048493663 | RMSE=0.5064508664; MSE=0.2564924800; CI=0.8664851784; Pearson=0.8030027726
+Bidirectional Cross-Attention Baseline | 43 | RMSE=0.4273333726; MSE=0.1826138113; CI=0.8908296089; Pearson=0.8660675005 | RMSE=0.4324675935; MSE=0.1870282194; CI=0.8851860469; Pearson=0.8634830346
+Standalone Neural Main | 44 (primary RMSE checkpoint) | RMSE=0.4044337970; MSE=0.1635666962; CI=0.8859534378; Pearson=0.8765602603 | RMSE=0.4215509639; MSE=0.1777052152; CI=0.8828044708; Pearson=0.8669558104
+
+The shared DrugGCN permits downstream architectural comparisons without confounding them with a changing molecular encoder. The observed progression is:
+- Concatenation -> bilinear fusion: RMSE reduction=0.0914539494 (15.295737%); MSE reduction=0.1009976887 (28.251879%); CI difference=0.0228029808; Pearson difference=0.1002972209.
+- Bilinear fusion -> bidirectional cross-attention: RMSE reduction=0.0739832729 (14.608184%); MSE reduction=0.0694642606 (27.082377%); CI difference=0.0187008685; Pearson difference=0.0604802620.
+- Cross-attention baseline -> standalone neural main: RMSE reduction=0.0109166296 (2.524265%); MSE reduction=0.0093230042 (4.984812%); CI difference=-0.0023815761; Pearson difference=0.0034727758.
+
+These changes demonstrate that DrugGCN atom tokens support increasingly expressive downstream interaction modeling. They do not demonstrate that DrugGCN itself caused the improvements, because its layers and weights were trained independently within each model but its architecture was held fixed.
+
+4.4.8 End-to-end optimization evidence
+
+The following convergence values show that the complete models containing DrugGCN were trainable and improved substantially on validation data. They are not encoder-only learning curves.
+
+Table 4.4-F. Validation-RMSE convergence of full neural models
+Run | Epoch-1 validation RMSE | Best raw validation RMSE (epoch) | Absolute reduction | Relative reduction
+Davis adaptive neural | 0.7600190182 | 0.4044286408 (44) | 0.3555903774 | 46.787037%
+KIBA raw Best-RMSE neural checkpoint | 0.6073247948 | 0.3949984060 (89) | 0.2123263888 | 34.960929%
+BindingDB case08 raw Best-RMSE checkpoint | 1.0742338928 | 0.5948035666 (54) | 0.4794303262 | 44.629976%
+
+Encoder-only optimization loss, gradient norms, convergence time, memory use, and inference latency were not logged separately: NOT AVAILABLE.
+
+4.4.9 Cross-dataset predictive context
+
+Table 4.4-G. Held-out performance of complete systems containing DrugGCN x3
+Dataset/configuration | Test samples | RMSE | MSE | CI | Pearson | Scope
+Davis standalone neural main | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | Neural architecture
+Davis Neural + Matrix x5 calibrated ensemble | 2,578 | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404 | Post-hoc ensemble; Matrix x5 is outside DrugGCN
+KIBA raw Best-RMSE neural checkpoint | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | Closest stored neural-only checkpoint
+KIBA final calibrated checkpoint/entity-prior ensemble | 11,766 | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302 | Post-hoc validation-selected ensemble
+BindingDB_Kd case08 raw Best-RMSE neural checkpoint | 4,551 | 0.6280760258 | 0.3944794942 | 0.8743382638 | 0.8800013556 | Neural checkpoint
+BindingDB_Kd case08 calibrated checkpoint ensemble | 4,551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324 | Post-hoc validation-selected neural-checkpoint ensemble
+
+These results establish cross-dataset usability of the shared encoder within the complete systems. Because the datasets use different labels, splits, training configurations, and post-hoc components, numerical values should not be compared across datasets as if they arose from one common benchmark protocol.
+
+4.4.10 Atom-level explanatory evidence enabled by the encoder
+
+The encoder retains a contextualized vector for every atom, allowing the final neural models to compute gradient sensitivity, atom-masking effects, and atom-residue attention. BindingDB case08 provides machine-readable atom-level evidence:
+- Sample 1: top atom=7 (C); fused score=0.9999999988; gradient score=0.5217976091; masking score=0.9999999995. Strongest saved atom-residue pair: atom 14 (C) -> residue 114F, attention=0.3480958343.
+- Sample 2: top atom=49 (N); fused score=0.9999999989; gradient score=0.7026992685; masking score=0.9999999993. Strongest saved atom-residue pair: atom 28 (C) -> residue 268C, attention=0.2530064881.
+
+- KIBA explanation sample A: top displayed atom=8 (N); fused=1.0000; gradient=1.0000; masking=0.9403.
+- KIBA explanation sample B: top displayed atom=30 (N); fused=1.0000; gradient=0.4471; masking=1.0000.
+
+Davis final functional-group/region enrichment maxima were 25.8600768778 and 9.6390175821 for its two saved held-out neural explanation samples. These cross-modal explanation values depend on the full neural pipeline and must not be interpreted as stand-alone validation of DrugGCN or as explanations of Matrix x5.
+
+4.4.11 Controlled-comparison limits
+
+The current evidence supports DrugGCN x3 as a consistent and fully covered atom-level encoder, but the following encoder-specific comparisons are NOT AVAILABLE:
+- GCN depth: one layer versus two layers versus three layers.
+- GCN width: 384 versus alternative hidden dimensions.
+- Residual GCN versus non-residual GCN.
+- LayerNorm versus no normalization or another normalization.
+- DrugGCN versus GINE, GAT, MPNN, molecular fingerprints, or SMILES-language encoders under the same protocol.
+- GCN using only connectivity versus an otherwise identical bond-feature-aware GNN.
+- Encoder-only runtime, memory, inference throughput, or parameter-efficiency comparison.
+
+Accordingly, the paper can state that three residual GCN layers form the common molecular encoder and that their atom-level outputs enable the demonstrated downstream improvements and explanations. It should not claim that three layers are optimal or that GCN is superior to other molecular encoders without an additional controlled ablation.
+
+4.4.12 Concise evidence summary
+
+Table 4.4-H. Claims supported by the executed evidence
+Claim | Evidence status | Verified evidence
+The encoder processes all finalized drugs | SUPPORTED | 68/68 Davis, 2,068/2,068 KIBA, and 10,584/10,584 BindingDB_Kd graphs accepted
+The encoder preserves atom-level representations | SUPPORTED | Dense B x A_max x 384 output and saved atom gradient/masking/attention evidence
+The encoder is shared across the Davis architectural study | SUPPORTED | Identical DrugGCN x3 in concatenation, bilinear, cross-attention, and main architectures
+Three GCN layers are better than another depth | NOT AVAILABLE | No depth-controlled execution
+DrugGCN is better than another drug encoder | NOT AVAILABLE | No encoder-replacement execution
+End-to-end cross-dataset effectiveness | SUPPORTED WITH SCOPE LIMIT | Held-out results reported for Davis, KIBA, and BindingDB_Kd; effects are not encoder-isolated
+
+4.4.13 Reproducibility sources
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\gcn-drug-encoder -divse.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\kiba-gcn-esm2.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code_experiments.py
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first-code.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\bindingdb-kd-gcn.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\davis-unified-ablation-final.ipynb
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\abliations-results-final\ablation_results.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\final-selected\final_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\third-code-results\search\02_fixed_adaptive_range\training_progress.jsonl
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\run_manifest.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\training_history_gcn_esm2_kiba.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d\validation_selected_test_report.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\run_manifest.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\history.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\run\metrics.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\explanations\sample_1_explanation.json
+- C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\first_code\08_calibrated_checkpoint_ensemble\explanations\sample_2_explanation.json
+
+BindingDB provenance note: first-code.ipynb imports first_code_experiments.py rather than directly executing bindingdb-kd-gcn.ipynb. Numerical results for the selected 08_calibrated_checkpoint_ensemble are therefore taken from first_code/08_calibrated_checkpoint_ensemble; bindingdb-kd-gcn.ipynb is retained only as original implementation provenance.

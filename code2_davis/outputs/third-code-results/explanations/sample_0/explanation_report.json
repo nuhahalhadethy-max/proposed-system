@@ -1,0 +1,24 @@
+{
+  "explanation_scope": "Winning neural DrugGCN x3 + ESM2 checkpoint only; Matrix x5 does not affect or appear in this explanation",
+  "sample_index": 1,
+  "drug_id": "16722836",
+  "target_id": "INSRR",
+  "predicted_pkd": 5.863432884216309,
+  "causal_masking_ratio": 98.56766935923484,
+  "causal_ratio_strong": true,
+  "attribution_gate_correlation": 0.2998522855297589,
+  "active_gate_residues": 141,
+  "ig_smoothgrad_correlation": 0.8194496434019518,
+  "maximum_integrated_gradients": 1.0,
+  "maximum_smoothgrad": 1.0,
+  "gate_active_fraction": 0.1376953125,
+  "gate_near_all_active": false,
+  "motif_attribution_hits": 0,
+  "motif_gate_hits": 0,
+  "anchors": {
+    "DFG": 859,
+    "HRD": 839,
+    "VAIK": -1,
+    "LGQGAFG": -1
+  }
+}

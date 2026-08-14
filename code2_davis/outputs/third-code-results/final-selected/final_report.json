@@ -1,0 +1,430 @@
+{
+  "test_labels_used_for_selection": false,
+  "selected_configuration": {
+    "name": "final_fixed_adaptive_range",
+    "gate_mode": "adaptive",
+    "lambda_gate": 3e-06,
+    "dropout": 0.2,
+    "weight_decay": 0.0005,
+    "lr": 5e-05,
+    "lambda_rank": 0.01,
+    "lambda_corr": 0.005,
+    "lambda_nci": 0.0005,
+    "batch_size": 16,
+    "warmup_epochs": 6
+  },
+  "selected_candidate": "fixed_adaptive_range",
+  "selected_epochs": {
+    "rmse": 44,
+    "ci": 29,
+    "pearson": 44
+  },
+  "selected_primary_epoch": 44,
+  "selected_candidate_validation_metrics": {
+    "rmse": 0.40443056678741707,
+    "mse": 0.16356408335199144,
+    "ci": 0.8858159689870382,
+    "pearson": 0.8765626482500871
+  },
+  "selected_generalization_gap": 0.21982775886548797,
+  "post_selection_neural_retraining": false,
+  "posthoc_matrix_x5_training": true,
+  "matrix_training_uses_train_rows_only": true,
+  "matrix_seeds": [
+    138,
+    139,
+    140,
+    141,
+    142
+  ],
+  "matrix_steps": 1200,
+  "optimizer_or_resume_state_reused": false,
+  "test_evaluation_stage_count": 1,
+  "search_results": [
+    {
+      "name": "fixed_global_reference",
+      "configuration": {
+        "name": "fixed_global_reference",
+        "gate_mode": "global",
+        "lambda_gate": 3e-06,
+        "dropout": 0.2,
+        "weight_decay": 0.0005,
+        "lr": 5e-05,
+        "lambda_rank": 0.01,
+        "lambda_corr": 0.005,
+        "lambda_nci": 0.0005,
+        "batch_size": 16,
+        "warmup_epochs": 6
+      },
+      "best_epoch": {
+        "rmse": 41,
+        "ci": 21,
+        "pearson": 42
+      },
+      "validation": {
+        "rmse": 0.422491042330082,
+        "mse": 0.17849868084915915,
+        "ci": 0.8727234402636957,
+        "pearson": 0.8643763890403157
+      },
+      "generalization_gap": 0.2361600551854444,
+      "gates": {
+        "mean_gate": 0.5709281966067072,
+        "mean_gate_std": 0.282265727866681,
+        "active_fraction": 0.5731595229152568,
+        "active_fraction_std": 0.3650447980589827,
+        "active_fraction_min": 0.0,
+        "active_fraction_max": 1.0,
+        "entropy": 0.4118044520607222,
+        "neff_fraction": 0.882275277808696,
+        "low_saturation_fraction": 0.010806139862353866,
+        "high_saturation_fraction": 0.10114797450429307,
+        "within_target_range_fraction": 0.2421420256111758,
+        "near_zero_active_samples": 46,
+        "near_all_active_samples": 768,
+        "near_all_zero_samples": 6,
+        "sample_count": 2577,
+        "active": 0.5731595229152568,
+        "n_eff": 0.882275277808696,
+        "mean_length": 682.9251098632812
+      },
+      "explanation_probe": {
+        "probe_drug_id": "16725726",
+        "probe_target_id": "SRMS",
+        "attribution_gate_corr": 0.3952855040411956,
+        "causal_masking_ratio": 2.112626631853786,
+        "kinase_attribution_enrichment": 0.9838751554489136,
+        "kinase_gate_enrichment": 1.0692030191421509
+      },
+      "epochs_completed": 45,
+      "signature": "6792f5df33de71e4848fd7a60a90879fe7c1cc481886f2c899d50570c5dac766",
+      "gate_healthy": false,
+      "gate_instability_penalty": 6.784310438262533,
+      "causal_and_kinase_preserved": true,
+      "composite_components": {
+        "rmse": 0.0,
+        "ci": 0.0,
+        "pearson": 0.0,
+        "gap": 0.0,
+        "gate": 0.0
+      },
+      "composite_score": -0.6784310438262534,
+      "pareto_dominated": true,
+      "eligible": false,
+      "selected": false
+    },
+    {
+      "name": "fixed_adaptive_range",
+      "configuration": {
+        "name": "fixed_adaptive_range",
+        "gate_mode": "adaptive",
+        "lambda_gate": 3e-06,
+        "dropout": 0.2,
+        "weight_decay": 0.0005,
+        "lr": 5e-05,
+        "lambda_rank": 0.01,
+        "lambda_corr": 0.005,
+        "lambda_nci": 0.0005,
+        "batch_size": 16,
+        "warmup_epochs": 6
+      },
+      "best_epoch": {
+        "rmse": 44,
+        "ci": 29,
+        "pearson": 44
+      },
+      "validation": {
+        "rmse": 0.40443056678741707,
+        "mse": 0.16356408335199144,
+        "ci": 0.8858159689870382,
+        "pearson": 0.8765626482500871
+      },
+      "generalization_gap": 0.21982775886548797,
+      "gates": {
+        "mean_gate": 0.33753318162067575,
+        "mean_gate_std": 0.09856736435884207,
+        "active_fraction": 0.2309849511669912,
+        "active_fraction_std": 0.13106147325881623,
+        "active_fraction_min": 0.001953125,
+        "active_fraction_max": 0.7440381646156311,
+        "entropy": 0.5105332789793003,
+        "neff_fraction": 0.8147880313560211,
+        "low_saturation_fraction": 0.004656730701374942,
+        "high_saturation_fraction": 0.0018249342954299438,
+        "within_target_range_fraction": 0.6697710516103997,
+        "near_zero_active_samples": 11,
+        "near_all_active_samples": 0,
+        "near_all_zero_samples": 0,
+        "sample_count": 2577,
+        "active": 0.2309849511669912,
+        "n_eff": 0.8147880313560211,
+        "mean_length": 682.9251098632812
+      },
+      "explanation_probe": {
+        "probe_drug_id": "16725726",
+        "probe_target_id": "SRMS",
+        "attribution_gate_corr": 0.19639926588488235,
+        "causal_masking_ratio": 2.983982750654551,
+        "kinase_attribution_enrichment": 1.1290552616119385,
+        "kinase_gate_enrichment": 0.8145526051521301
+      },
+      "epochs_completed": 45,
+      "signature": "a6bb9dfe8bc6d4b001e99c86b815f7169f6c555be0b74b783f17f4322eff0b51",
+      "gate_healthy": true,
+      "gate_instability_penalty": 1.4335580945624824,
+      "causal_and_kinase_preserved": true,
+      "composite_components": {
+        "rmse": 1.0,
+        "ci": 1.0,
+        "pearson": 1.0,
+        "gap": 1.0,
+        "gate": 1.0
+      },
+      "composite_score": 0.8566441905437517,
+      "pareto_dominated": false,
+      "eligible": true,
+      "selected": true
+    }
+  ],
+  "winning_candidate_training_summary": {
+    "name": "fixed_adaptive_range",
+    "configuration": {
+      "name": "fixed_adaptive_range",
+      "gate_mode": "adaptive",
+      "lambda_gate": 3e-06,
+      "dropout": 0.2,
+      "weight_decay": 0.0005,
+      "lr": 5e-05,
+      "lambda_rank": 0.01,
+      "lambda_corr": 0.005,
+      "lambda_nci": 0.0005,
+      "batch_size": 16,
+      "warmup_epochs": 6
+    },
+    "best_epoch": {
+      "rmse": 44,
+      "ci": 29,
+      "pearson": 44
+    },
+    "validation": {
+      "rmse": 0.40443056678741707,
+      "mse": 0.16356408335199144,
+      "ci": 0.8858159689870382,
+      "pearson": 0.8765626482500871
+    },
+    "generalization_gap": 0.21982775886548797,
+    "gates": {
+      "mean_gate": 0.33753318162067575,
+      "mean_gate_std": 0.09856736435884207,
+      "active_fraction": 0.2309849511669912,
+      "active_fraction_std": 0.13106147325881623,
+      "active_fraction_min": 0.001953125,
+      "active_fraction_max": 0.7440381646156311,
+      "entropy": 0.5105332789793003,
+      "neff_fraction": 0.8147880313560211,
+      "low_saturation_fraction": 0.004656730701374942,
+      "high_saturation_fraction": 0.0018249342954299438,
+      "within_target_range_fraction": 0.6697710516103997,
+      "near_zero_active_samples": 11,
+      "near_all_active_samples": 0,
+      "near_all_zero_samples": 0,
+      "sample_count": 2577,
+      "active": 0.2309849511669912,
+      "n_eff": 0.8147880313560211,
+      "mean_length": 682.9251098632812
+    },
+    "explanation_probe": {
+      "probe_drug_id": "16725726",
+      "probe_target_id": "SRMS",
+      "attribution_gate_corr": 0.19639926588488235,
+      "causal_masking_ratio": 2.983982750654551,
+      "kinase_attribution_enrichment": 1.1290552616119385,
+      "kinase_gate_enrichment": 0.8145526051521301
+    },
+    "epochs_completed": 45,
+    "signature": "a6bb9dfe8bc6d4b001e99c86b815f7169f6c555be0b74b783f17f4322eff0b51",
+    "gate_healthy": true,
+    "gate_instability_penalty": 1.4335580945624824,
+    "causal_and_kinase_preserved": true,
+    "composite_components": {
+      "rmse": 1.0,
+      "ci": 1.0,
+      "pearson": 1.0,
+      "gap": 1.0,
+      "gate": 1.0
+    },
+    "composite_score": 0.8566441905437517,
+    "pareto_dominated": false,
+    "eligible": true,
+    "selected": true
+  },
+  "standalone_neural_validation_metrics": {
+    "rmse": 0.40443379700820814,
+    "mse": 0.16356669616247652,
+    "ci": 0.8859534377892573,
+    "pearson": 0.8765602602704166
+  },
+  "standalone_matrix_x5_validation_metrics": {
+    "rmse": 0.4863650919798005,
+    "mse": 0.23655100269651977,
+    "ci": 0.885011318264716,
+    "pearson": 0.8131542831556202
+  },
+  "ensemble_weights": {
+    "Neural GCN+ESM2": 0.709,
+    "Matrix x5": 0.29100000000000004
+  },
+  "calibration": {
+    "slope": 1.0228428948674115,
+    "intercept": -0.11980548279736901
+  },
+  "validation_metrics": {
+    "rmse": 0.3888853372920408,
+    "mse": 0.1512318055607443,
+    "ci": 0.9115043058283717,
+    "pearson": 0.8846819701835716
+  },
+  "standalone_neural_test_metrics": {
+    "rmse": 0.4215509639337801,
+    "mse": 0.17770521519349916,
+    "ci": 0.8828044707679851,
+    "pearson": 0.8669558103895443
+  },
+  "standalone_matrix_x5_test_metrics": {
+    "rmse": 0.4874595683048491,
+    "mse": 0.23761683073194984,
+    "ci": 0.8794739281533442,
+    "pearson": 0.8130473163570039
+  },
+  "test_metrics": {
+    "rmse": 0.4008783646124626,
+    "mse": 0.16070346321436252,
+    "ci": 0.9094762914096549,
+    "pearson": 0.8779636403684112
+  },
+  "gate_anti_saturation_verification": {
+    "validation": {
+      "sample_count": 2577,
+      "near_zero_active_samples": 11,
+      "near_all_active_samples": 0,
+      "near_all_zero_samples": 0,
+      "near_zero_active_fraction": 0.004268529297632906,
+      "near_all_active_fraction": 0.0,
+      "substantial_near_saturation": false,
+      "no_near_all_active": true,
+      "no_near_all_zero": true,
+      "mean_active_fraction": 0.23098715714491228,
+      "std_active_fraction": 0.1310618710101388,
+      "minimum_active_fraction": 0.001953125,
+      "maximum_active_fraction": 0.7440381646156311,
+      "within_5_to_30_percent": 0.6697710516103997,
+      "mean_gate": 0.33753320676819226,
+      "mean_entropy": 0.5105332724683544,
+      "mean_effective_residue_fraction": 0.8147880243246621,
+      "mean_low_saturation_fraction": 0.0046572145465819245,
+      "mean_high_saturation_fraction": 0.0018249342988632246
+    }
+  },
+  "final_validation_explanation_probe": {
+    "probe_drug_id": "16725726",
+    "probe_target_id": "SRMS",
+    "attribution_gate_corr": 0.1966178029382772,
+    "causal_masking_ratio": 3.0687610687610687,
+    "kinase_attribution_enrichment": 1.1291018724441528,
+    "kinase_gate_enrichment": 0.8145526051521301
+  },
+  "final_model_acceptance_checks": {
+    "validation_near_saturation_at_most_20_percent": true,
+    "validation_preferred_range_coverage_at_least_35_percent": true,
+    "causal_masking_preserved": true,
+    "kinase_attribution_not_failed": true,
+    "kinase_gate_localization_not_failed": true
+  },
+  "final_model_accepted": true,
+  "explanation_scope": "IG, SmoothGrad, gates, masking, kinase anchors and enrichment explain only the winning neural DrugGCN x3 + ESM2 checkpoint. Matrix x5 does not affect and is never represented by these explanations.",
+  "dataset_sha256": "8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39",
+  "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3",
+  "explanation_reports": [
+    {
+      "explanation_scope": "Winning neural DrugGCN x3 + ESM2 checkpoint only; Matrix x5 does not affect or appear in this explanation",
+      "sample_index": 1,
+      "drug_id": "16722836",
+      "target_id": "INSRR",
+      "predicted_pkd": 5.863432884216309,
+      "causal_masking_ratio": 98.56766935923484,
+      "causal_ratio_strong": true,
+      "attribution_gate_correlation": 0.2998522855297589,
+      "active_gate_residues": 141,
+      "ig_smoothgrad_correlation": 0.8194496434019518,
+      "maximum_integrated_gradients": 1.0,
+      "maximum_smoothgrad": 1.0,
+      "gate_active_fraction": 0.1376953125,
+      "gate_near_all_active": false,
+      "motif_attribution_hits": 0,
+      "motif_gate_hits": 0,
+      "anchors": {
+        "DFG": 859,
+        "HRD": 839,
+        "VAIK": -1,
+        "LGQGAFG": -1
+      }
+    },
+    {
+      "explanation_scope": "Winning neural DrugGCN x3 + ESM2 checkpoint only; Matrix x5 does not affect or appear in this explanation",
+      "sample_index": 3,
+      "drug_id": "447077",
+      "target_id": "MARK3",
+      "predicted_pkd": 5.007974624633789,
+      "causal_masking_ratio": 59.63131313131313,
+      "causal_ratio_strong": true,
+      "attribution_gate_correlation": 0.24739273922292324,
+      "active_gate_residues": 269,
+      "ig_smoothgrad_correlation": 0.47930058724194646,
+      "maximum_integrated_gradients": 1.0,
+      "maximum_smoothgrad": 0.9999999403953552,
+      "gate_active_fraction": 0.35723771580345287,
+      "gate_near_all_active": false,
+      "motif_attribution_hits": 0,
+      "motif_gate_hits": 0,
+      "anchors": {
+        "DFG": 195,
+        "HRD": 175,
+        "VAIK": 81,
+        "LGQGAFG": -1
+      }
+    }
+  ],
+  "functional_group_enrichment_summaries": [
+    {
+      "sample": "sample_0",
+      "file": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\third-code-results\\explanations\\sample_0\\functional_group_region_enrichment.csv",
+      "maximum_enrichment": 25.86007687779029,
+      "mean_enrichment": 4.842259946363867
+    },
+    {
+      "sample": "sample_1",
+      "file": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\third-code-results\\explanations\\sample_1\\functional_group_region_enrichment.csv",
+      "maximum_enrichment": 9.639017582122458,
+      "mean_enrichment": 4.121077071064228
+    }
+  ],
+  "explanation_acceptance": [
+    {
+      "sample_index": 1,
+      "not_clearly_saturated": true,
+      "causal_masking_not_failed": true,
+      "kinase_anchor_analysis_available": true,
+      "motif_top_hit_observed": false
+    },
+    {
+      "sample_index": 3,
+      "not_clearly_saturated": true,
+      "causal_masking_not_failed": true,
+      "kinase_anchor_analysis_available": true,
+      "motif_top_hit_observed": false
+    }
+  ],
+  "experiment_permanently_accepted": true,
+  "additional_training_permitted": false,
+  "resume_state_files_remaining": 0
+}

@@ -1,0 +1,87 @@
+{
+  "test_labels_used_for_training_or_selection": false,
+  "split_sha256": "b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3",
+  "baselines": [
+    {
+      "slug": "concatenation",
+      "architecture": "Concatenation Drug Vector + Protein Vector",
+      "best_epoch": 45,
+      "best_epochs": {
+        "rmse": 45,
+        "ci": 39,
+        "pearson": 45
+      },
+      "epochs_completed": 45,
+      "training_seconds": 1097.1870987415314,
+      "parameter_count": 1260801,
+      "train_rmse_at_best_epoch": 0.5773601434061505,
+      "train_validation_gap": 0.012372222518602483,
+      "validation": {
+        "rmse": 0.589732365924753,
+        "mse": 0.34778426341920676,
+        "ci": 0.8381164330206172,
+        "pearson": 0.7093269370549445
+      },
+      "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_rmse.pt",
+      "checkpoints": {
+        "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_rmse.pt",
+        "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_ci.pt",
+        "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\concatenation\\best_validation_pearson.pt"
+      }
+    },
+    {
+      "slug": "bilinear",
+      "architecture": "Bilinear Drug-Protein Fusion",
+      "best_epoch": 40,
+      "best_epochs": {
+        "rmse": 40,
+        "ci": 30,
+        "pearson": 41
+      },
+      "epochs_completed": 45,
+      "training_seconds": 5803.972060680389,
+      "parameter_count": 57687681,
+      "train_rmse_at_best_epoch": 0.3229548111823772,
+      "train_validation_gap": 0.18050759663130872,
+      "validation": {
+        "rmse": 0.5034624078136859,
+        "mse": 0.2534743960815542,
+        "ci": 0.8617479310945266,
+        "pearson": 0.8048493663409181
+      },
+      "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_rmse.pt",
+      "checkpoints": {
+        "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_rmse.pt",
+        "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_ci.pt",
+        "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bilinear\\best_validation_pearson.pt"
+      }
+    },
+    {
+      "slug": "bidirectional_cross_attention",
+      "architecture": "Bidirectional Cross-Attention Baseline",
+      "best_epoch": 43,
+      "best_epochs": {
+        "rmse": 43,
+        "ci": 29,
+        "pearson": 43
+      },
+      "epochs_completed": 45,
+      "training_seconds": 1925.5092506408691,
+      "parameter_count": 6094977,
+      "train_rmse_at_best_epoch": 0.23290802010274914,
+      "train_validation_gap": 0.19442535250990517,
+      "validation": {
+        "rmse": 0.4273333726126543,
+        "mse": 0.18261381134850563,
+        "ci": 0.8908296089470806,
+        "pearson": 0.8660675005230878
+      },
+      "checkpoint": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_rmse.pt",
+      "checkpoints": {
+        "rmse": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_rmse.pt",
+        "ci": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_ci.pt",
+        "pearson": "C:\\Users\\This-PC\\Desktop\\std\\nuhat\\tttttttt\\kodet\\abliations-results-final\\runs\\bidirectional_cross_attention\\best_validation_pearson.pt"
+      }
+    }
+  ]
+}

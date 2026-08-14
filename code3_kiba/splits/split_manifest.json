@@ -1,0 +1,20 @@
+{
+  "dataset_sha256": "4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437",
+  "interaction_key_note": "Package-generated Drug_ID/Target_ID key; not a training input",
+  "original_execution_split_sha256": null,
+  "package_generated_split_sha256": "dfd1f66e230a60b8f9820421250422ab6467b950153cb364d68a5928fd8db2fe",
+  "package_hash_definition": "SHA-256 of compact sorted JSON containing original processed dataframe indices",
+  "protocol": "warm_label_stratified_80_10_10_v1",
+  "seed": 42,
+  "sizes": {
+    "test": 11766,
+    "train": 94125,
+    "valid": 11766
+  },
+  "warm_overlap": {
+    "test_drugs_seen": 1.0,
+    "test_targets_seen": 1.0,
+    "valid_drugs_seen": 1.0,
+    "valid_targets_seen": 1.0
+  }
+}

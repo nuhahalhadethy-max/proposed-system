@@ -1,0 +1,11 @@
+===== OUTPUT 000 [stream] [stdout] =====
+Dataset schema validated: (5, 3) ['Drug', 'Target', 'Y']
+
+===== OUTPUT 001 [display_data] =====
+                                                Drug  \
+0                                         O=C1CCCCN1   
+1  COc1ccc(Cl)cc1Nc1nc(cs1)-c1sc(NC(=O)C(C)(C)C)nc1C   
+
+                                              Target          Y  
+0  MTTDEGAKNNEESPTATVAEQGEDITSKKDRGVLKIVKRVGNGEET...  2800000.0  
+1  MQRSPLEKASVVSKLFFSWTRPILRKGYRQRLELSDIYQIPSVDSA...      700.0

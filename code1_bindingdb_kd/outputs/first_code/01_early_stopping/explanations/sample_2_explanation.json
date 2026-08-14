@@ -1,0 +1,1319 @@
+{
+  "agreement": {
+    "attribution_cross_attention_pearson": 0.6283504283574863,
+    "attribution_gate_pearson": 0.5515497612844921,
+    "gate_cross_attention_pearson": 0.40271269046604496,
+    "top_attribution_cross_attention_jaccard": 0.6666666666666666,
+    "top_attribution_gate_jaccard": 0.30434782608695654,
+    "top_gate_cross_attention_jaccard": 0.36363636363636365
+  },
+  "attribution": "0.75 integrated gradients + 0.25 SmoothGrad",
+  "case": "01_early_stopping",
+  "causal_residue_masking": {
+    "causal_ratio": 34.474529894626535,
+    "random_deltas_pKd": [
+      0.0001354217529296875,
+      0.014616012573242188,
+      0.0010089874267578125,
+      0.008067131042480469,
+      0.0002460479736328125,
+      0.006033897399902344,
+      9.5367431640625e-05,
+      0.002559661865234375
+    ],
+    "random_indices_original_1_based": [
+      40,
+      375,
+      116,
+      306,
+      448,
+      186,
+      55,
+      308
+    ],
+    "random_mean_delta_pKd": 0.004095315933227539,
+    "top_deltas_pKd": [
+      0.03924560546875,
+      0.12866878509521484,
+      0.18944549560546875,
+      0.10705375671386719,
+      0.12149524688720703,
+      0.21631431579589844,
+      0.2349090576171875,
+      0.09234046936035156
+    ],
+    "top_indices_original_1_based": [
+      150,
+      296,
+      230,
+      232,
+      181,
+      229,
+      257,
+      228
+    ],
+    "top_mean_delta_pKd": 0.14118409156799316
+  },
+  "coherent_kinase_domain": false,
+  "functional_groups": [
+    {
+      "atoms": [
+        36,
+        37
+      ],
+      "group": "Carbonyl",
+      "score": 0.88980867084877
+    },
+    {
+      "atoms": [
+        0
+      ],
+      "group": "Amine",
+      "score": 0.795001924676785
+    },
+    {
+      "atoms": [
+        27,
+        36,
+        37
+      ],
+      "group": "Amide",
+      "score": 0.7642364998781601
+    },
+    {
+      "atoms": [
+        35,
+        36,
+        37
+      ],
+      "group": "Amide",
+      "score": 0.7581409888323755
+    },
+    {
+      "atoms": [
+        11,
+        12,
+        13,
+        15,
+        17,
+        19
+      ],
+      "group": "Aromatic ring",
+      "score": 0.5355465138850978
+    },
+    {
+      "atoms": [
+        16
+      ],
+      "group": "Hydroxyl",
+      "score": 0.5033118222756396
+    },
+    {
+      "atoms": [
+        21,
+        22
+      ],
+      "group": "Carbonyl",
+      "score": 0.32460036475046455
+    },
+    {
+      "atoms": [
+        20,
+        21,
+        22
+      ],
+      "group": "Amide",
+      "score": 0.2963637014344127
+    },
+    {
+      "atoms": [
+        23,
+        21,
+        22
+      ],
+      "group": "Amide",
+      "score": 0.28208834340404004
+    },
+    {
+      "atoms": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "group": "Aromatic ring",
+      "score": 0.28128039361283963
+    }
+  ],
+  "kinase_anchors_window_zero_based": {
+    "DFG": -1,
+    "HRD": -1,
+    "LGQGAFG": -1,
+    "VAIK": -1
+  },
+  "kinase_regions": [],
+  "motifs": [],
+  "pair_key": "ec00485ec525b700affa11900ee2213b3a360122a1e36b2a1a9bcd469ce1f2a0",
+  "predicted_pKd": 8.280107498168945,
+  "sample": 2,
+  "top_atom_residue_attention_pairs": [
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 28,
+      "attention": 0.2892065644264221,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 36,
+      "attention": 0.2767682671546936,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 17,
+      "attention": 0.27189821004867554,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 13,
+      "attention": 0.27189821004867554,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "M",
+      "atom_element": "N",
+      "atom_index": 0,
+      "attention": 0.2581547200679779,
+      "residue_position_1_based": 230
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 12,
+      "attention": 0.2546688914299011,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 19,
+      "attention": 0.2546688914299011,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "N",
+      "atom_index": 27,
+      "attention": 0.24174080789089203,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "N",
+      "atom_index": 35,
+      "attention": 0.24168629944324493,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 38,
+      "attention": 0.2392181158065796,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 25,
+      "attention": 0.2392181158065796,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "C",
+      "atom_element": "N",
+      "atom_index": 45,
+      "attention": 0.23796556890010834,
+      "residue_position_1_based": 232
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 33,
+      "attention": 0.23559194803237915,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 30,
+      "attention": 0.2352428436279297,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 47,
+      "attention": 0.23411601781845093,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 51,
+      "attention": 0.23411601781845093,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "W",
+      "atom_element": "C",
+      "atom_index": 1,
+      "attention": 0.2333509624004364,
+      "residue_position_1_based": 229
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 15,
+      "attention": 0.22852712869644165,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "L",
+      "atom_element": "C",
+      "atom_index": 5,
+      "attention": 0.22844144701957703,
+      "residue_position_1_based": 258
+    },
+    {
+      "amino_acid": "L",
+      "atom_element": "C",
+      "atom_index": 9,
+      "attention": 0.22521376609802246,
+      "residue_position_1_based": 258
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 39,
+      "attention": 0.2240973860025406,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 24,
+      "attention": 0.2240973860025406,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 26,
+      "attention": 0.22201138734817505,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "O",
+      "atom_index": 22,
+      "attention": 0.22167706489562988,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "O",
+      "atom_index": 8,
+      "attention": 0.22085657715797424,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "N",
+      "atom_index": 45,
+      "attention": 0.2166387289762497,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 29,
+      "attention": 0.21617266535758972,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "C",
+      "atom_element": "N",
+      "atom_index": 23,
+      "attention": 0.21362493932247162,
+      "residue_position_1_based": 232
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 53,
+      "attention": 0.2133699357509613,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 43,
+      "attention": 0.2133699357509613,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 28,
+      "attention": 0.2120886594057083,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 44,
+      "attention": 0.2118963897228241,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 52,
+      "attention": 0.2118963897228241,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "C",
+      "atom_element": "N",
+      "atom_index": 42,
+      "attention": 0.21088306605815887,
+      "residue_position_1_based": 232
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 24,
+      "attention": 0.20812982320785522,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 39,
+      "attention": 0.20812982320785522,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "L",
+      "atom_element": "C",
+      "atom_index": 7,
+      "attention": 0.20135001838207245,
+      "residue_position_1_based": 258
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "N",
+      "atom_index": 23,
+      "attention": 0.19846566021442413,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "W",
+      "atom_element": "C",
+      "atom_index": 2,
+      "attention": 0.1953030228614807,
+      "residue_position_1_based": 229
+    },
+    {
+      "amino_acid": "C",
+      "atom_element": "N",
+      "atom_index": 6,
+      "attention": 0.19253049790859222,
+      "residue_position_1_based": 232
+    },
+    {
+      "amino_acid": "C",
+      "atom_element": "N",
+      "atom_index": 20,
+      "attention": 0.1917659193277359,
+      "residue_position_1_based": 232
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 53,
+      "attention": 0.17328695952892303,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 43,
+      "attention": 0.17328695952892303,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 26,
+      "attention": 0.17311711609363556,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 52,
+      "attention": 0.17290104925632477,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 44,
+      "attention": 0.17290104925632477,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "N",
+      "atom_index": 42,
+      "attention": 0.17196199297904968,
+      "residue_position_1_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 25,
+      "attention": 0.15761561691761017,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "atom_element": "C",
+      "atom_index": 38,
+      "attention": 0.15761561691761017,
+      "residue_position_1_based": 228
+    },
+    {
+      "amino_acid": "L",
+      "atom_element": "N",
+      "atom_index": 6,
+      "attention": 0.1549684703350067,
+      "residue_position_1_based": 258
+    }
+  ],
+  "top_atoms": [
+    {
+      "atom_index": 13,
+      "element": "C",
+      "fused_score": 0.9999999988844912,
+      "gradient_score": 0.7067299816444748,
+      "masking_score": 0.9913128269229216,
+      "top_atom": true
+    },
+    {
+      "atom_index": 17,
+      "element": "C",
+      "fused_score": 0.9999030083830459,
+      "gradient_score": 0.7067299816444748,
+      "masking_score": 0.9911824059469507,
+      "top_atom": true
+    },
+    {
+      "atom_index": 36,
+      "element": "C",
+      "fused_score": 0.9824333201395822,
+      "gradient_score": 0.9912627767096186,
+      "masking_score": 0.8254249061242652,
+      "top_atom": true
+    },
+    {
+      "atom_index": 37,
+      "element": "O",
+      "fused_score": 0.797184021557958,
+      "gradient_score": 0.5064476375909491,
+      "masking_score": 0.818731852850166,
+      "top_atom": true
+    },
+    {
+      "atom_index": 0,
+      "element": "N",
+      "fused_score": 0.795001924676785,
+      "gradient_score": 0.1380429127041173,
+      "masking_score": 0.9999999980180246,
+      "top_atom": true
+    },
+    {
+      "atom_index": 15,
+      "element": "C",
+      "fused_score": 0.7536837474181883,
+      "gradient_score": 0.9151093876739018,
+      "masking_score": 0.5559071240418578,
+      "top_atom": true
+    },
+    {
+      "atom_index": 26,
+      "element": "C",
+      "fused_score": 0.6219938135747238,
+      "gradient_score": 0.19217072596796514,
+      "masking_score": 0.740295921837657,
+      "top_atom": true
+    },
+    {
+      "atom_index": 45,
+      "element": "N",
+      "fused_score": 0.566972734803632,
+      "gradient_score": 0.999999995816514,
+      "masking_score": 0.26239566269895476,
+      "top_atom": true
+    },
+    {
+      "atom_index": 27,
+      "element": "N",
+      "fused_score": 0.5130921579369402,
+      "gradient_score": 0.6800974750890685,
+      "masking_score": 0.34989490646190313,
+      "top_atom": true
+    },
+    {
+      "atom_index": 16,
+      "element": "O",
+      "fused_score": 0.5033118222756396,
+      "gradient_score": 0.5968101585281129,
+      "masking_score": 0.3783871643138577,
+      "top_atom": true
+    },
+    {
+      "atom_index": 35,
+      "element": "N",
+      "fused_score": 0.4948056247995858,
+      "gradient_score": 0.12123330999353112,
+      "masking_score": 0.6047374935089798,
+      "top_atom": true
+    },
+    {
+      "atom_index": 21,
+      "element": "C",
+      "fused_score": 0.4563162571914146,
+      "gradient_score": 0.7764542456209198,
+      "masking_score": 0.2253712267958045,
+      "top_atom": true
+    },
+    {
+      "atom_index": 46,
+      "element": "C",
+      "fused_score": 0.4449046671549929,
+      "gradient_score": 0.3342352081292946,
+      "masking_score": 0.4311358335373218,
+      "top_atom": true
+    },
+    {
+      "atom_index": 50,
+      "element": "C",
+      "fused_score": 0.4316247083155133,
+      "gradient_score": 0.11395420319684978,
+      "masking_score": 0.5234190699116074,
+      "top_atom": true
+    },
+    {
+      "atom_index": 48,
+      "element": "C",
+      "fused_score": 0.4315848292904824,
+      "gradient_score": 0.1139717048147801,
+      "masking_score": 0.52335669466223,
+      "top_atom": true
+    }
+  ],
+  "top_cross_attention_residues": [
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.9999999940199708,
+      "gate": 0.9853461367166703,
+      "integrated_gradients": 0.5804791274628458,
+      "mask_delta_pKd": 0.12149524688720703,
+      "motifs": "",
+      "position_1_based": 181,
+      "smoothgrad": 0.31372487284530143,
+      "stabilized_attribution": 0.5543439815188816,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 180
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.6678615749192529,
+      "gate": 0.7739748995905753,
+      "integrated_gradients": 0.3563744837097641,
+      "mask_delta_pKd": 0.2349090576171875,
+      "motifs": "",
+      "position_1_based": 257,
+      "smoothgrad": 0.4377445490096378,
+      "stabilized_attribution": 0.4064512204294863,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 256
+    },
+    {
+      "amino_acid": "V",
+      "cross_attention": 0.6192496454064034,
+      "gate": 0.6678500933723264,
+      "integrated_gradients": 0.25203694514606856,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 342,
+      "smoothgrad": 0.20614096089709144,
+      "stabilized_attribution": 0.2595505491820701,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 341
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.4683927214893151,
+      "gate": 0.96471636789415,
+      "integrated_gradients": 0.674783610803349,
+      "mask_delta_pKd": 0.10705375671386719,
+      "motifs": "",
+      "position_1_based": 232,
+      "smoothgrad": 0.3590655250895016,
+      "stabilized_attribution": 0.6428847697396032,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 231
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.421420582798427,
+      "gate": 0.9948945733312073,
+      "integrated_gradients": 0.38949065799376276,
+      "mask_delta_pKd": 0.09234046936035156,
+      "motifs": "",
+      "position_1_based": 228,
+      "smoothgrad": 0.2718343652508612,
+      "stabilized_attribution": 0.3884973795443655,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 227
+    },
+    {
+      "amino_acid": "I",
+      "cross_attention": 0.3447060051495573,
+      "gate": 0.8398535263213022,
+      "integrated_gradients": 0.41021254724840445,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 312,
+      "smoothgrad": 0.20516134192148144,
+      "stabilized_attribution": 0.3872815994160996,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 311
+    },
+    {
+      "amino_acid": "L",
+      "cross_attention": 0.3389425217985118,
+      "gate": 0.7630471499928677,
+      "integrated_gradients": 0.2608184240207268,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 258,
+      "smoothgrad": 0.31640673495512983,
+      "stabilized_attribution": 0.2963987580827264,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 257
+    },
+    {
+      "amino_acid": "M",
+      "cross_attention": 0.3102118530253067,
+      "gate": 0.9999999989966166,
+      "integrated_gradients": 0.6668515797627277,
+      "mask_delta_pKd": 0.18944549560546875,
+      "motifs": "",
+      "position_1_based": 230,
+      "smoothgrad": 0.41723905408181683,
+      "stabilized_attribution": 0.6521574802646743,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 229
+    },
+    {
+      "amino_acid": "W",
+      "cross_attention": 0.23666763119707887,
+      "gate": 0.9885646134191514,
+      "integrated_gradients": 0.3212845610690005,
+      "mask_delta_pKd": 0.21631431579589844,
+      "motifs": "",
+      "position_1_based": 229,
+      "smoothgrad": 0.6008664388571825,
+      "stabilized_attribution": 0.42205581589424296,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 228
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.167791226053277,
+      "gate": 0.8512153501345,
+      "integrated_gradients": 0.249892655786594,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 268,
+      "smoothgrad": 0.2753529844198954,
+      "stabilized_attribution": 0.2764841255441325,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 267
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.0948968789378285,
+      "gate": 0.972862047451051,
+      "integrated_gradients": 0.2738415700352104,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 225,
+      "smoothgrad": 0.19088826825511251,
+      "stabilized_attribution": 0.27308064846783947,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 224
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.08414851101814232,
+      "gate": 0.9636728075488636,
+      "integrated_gradients": 0.13149605496871258,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 182,
+      "smoothgrad": 0.23672220853446554,
+      "stabilized_attribution": 0.17025793009675105,
+      "top_attribution": false,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 181
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.08016850736528978,
+      "gate": 0.9332354015538104,
+      "integrated_gradients": 0.1358866100373901,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 384,
+      "smoothgrad": 0.5777496186670661,
+      "stabilized_attribution": 0.2657969198643417,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 383
+    },
+    {
+      "amino_acid": "I",
+      "cross_attention": 0.07284472989845833,
+      "gate": 0.8728831173152523,
+      "integrated_gradients": 0.05894338514137701,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 347,
+      "smoothgrad": 0.15889256364458712,
+      "stabilized_attribution": 0.09055531664273526,
+      "top_attribution": false,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 346
+    },
+    {
+      "amino_acid": "T",
+      "cross_attention": 0.06669527483464248,
+      "gate": 0.22468708268159163,
+      "integrated_gradients": 0.02436170797747234,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 122,
+      "smoothgrad": 0.06198200317703048,
+      "stabilized_attribution": 0.03643198916459703,
+      "top_attribution": false,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 121
+    }
+  ],
+  "top_gate_residues": [
+    {
+      "amino_acid": "M",
+      "cross_attention": 0.3102118530253067,
+      "gate": 0.9999999989966166,
+      "integrated_gradients": 0.6668515797627277,
+      "mask_delta_pKd": 0.18944549560546875,
+      "motifs": "",
+      "position_1_based": 230,
+      "smoothgrad": 0.41723905408181683,
+      "stabilized_attribution": 0.6521574802646743,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 229
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.421420582798427,
+      "gate": 0.9948945733312073,
+      "integrated_gradients": 0.38949065799376276,
+      "mask_delta_pKd": 0.09234046936035156,
+      "motifs": "",
+      "position_1_based": 228,
+      "smoothgrad": 0.2718343652508612,
+      "stabilized_attribution": 0.3884973795443655,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 227
+    },
+    {
+      "amino_acid": "W",
+      "cross_attention": 0.23666763119707887,
+      "gate": 0.9885646134191514,
+      "integrated_gradients": 0.3212845610690005,
+      "mask_delta_pKd": 0.21631431579589844,
+      "motifs": "",
+      "position_1_based": 229,
+      "smoothgrad": 0.6008664388571825,
+      "stabilized_attribution": 0.42205581589424296,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.9999999940199708,
+      "gate": 0.9853461367166703,
+      "integrated_gradients": 0.5804791274628458,
+      "mask_delta_pKd": 0.12149524688720703,
+      "motifs": "",
+      "position_1_based": 181,
+      "smoothgrad": 0.31372487284530143,
+      "stabilized_attribution": 0.5543439815188816,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 180
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.0948968789378285,
+      "gate": 0.972862047451051,
+      "integrated_gradients": 0.2738415700352104,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 225,
+      "smoothgrad": 0.19088826825511251,
+      "stabilized_attribution": 0.27308064846783947,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 224
+    },
+    {
+      "amino_acid": "L",
+      "cross_attention": 0.002900996089362848,
+      "gate": 0.9697901560202931,
+      "integrated_gradients": 0.0902626308481768,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 231,
+      "smoothgrad": 0.01813278300296781,
+      "stabilized_attribution": 0.0779312860667061,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 230
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.4683927214893151,
+      "gate": 0.96471636789415,
+      "integrated_gradients": 0.674783610803349,
+      "mask_delta_pKd": 0.10705375671386719,
+      "motifs": "",
+      "position_1_based": 232,
+      "smoothgrad": 0.3590655250895016,
+      "stabilized_attribution": 0.6428847697396032,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 231
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.08414851101814232,
+      "gate": 0.9636728075488636,
+      "integrated_gradients": 0.13149605496871258,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 182,
+      "smoothgrad": 0.23672220853446554,
+      "stabilized_attribution": 0.17025793009675105,
+      "top_attribution": false,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 181
+    },
+    {
+      "amino_acid": "Y",
+      "cross_attention": 0.0003119415494689243,
+      "gate": 0.9474402978464758,
+      "integrated_gradients": 0.1263618387011925,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 227,
+      "smoothgrad": 0.12448108948045222,
+      "stabilized_attribution": 0.1358282619236005,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 226
+    },
+    {
+      "amino_acid": "N",
+      "cross_attention": 0.00022216628509027608,
+      "gate": 0.9400841812260453,
+      "integrated_gradients": 0.018091762891502012,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 226,
+      "smoothgrad": 0.0081867562882911,
+      "stabilized_attribution": 0.016848041370119776,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 225
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.08016850736528978,
+      "gate": 0.9332354015538104,
+      "integrated_gradients": 0.1358866100373901,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 384,
+      "smoothgrad": 0.5777496186670661,
+      "stabilized_attribution": 0.2657969198643417,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 383
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.0011591776372308,
+      "gate": 0.8878074835462406,
+      "integrated_gradients": 0.01582317193106599,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 184,
+      "smoothgrad": 0.01430006014532421,
+      "stabilized_attribution": 0.016661259993117794,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 183
+    },
+    {
+      "amino_acid": "G",
+      "cross_attention": 0.009024084000731764,
+      "gate": 0.8846065300932964,
+      "integrated_gradients": 0.13996721067465648,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 224,
+      "smoothgrad": 0.11186850332741757,
+      "stabilized_attribution": 0.14343566953548476,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 223
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.047640748650940416,
+      "gate": 0.8827963724355059,
+      "integrated_gradients": 0.04546867932836747,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 307,
+      "smoothgrad": 0.06557964998177683,
+      "stabilized_attribution": 0.054482097553241744,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 306
+    },
+    {
+      "amino_acid": "L",
+      "cross_attention": 0.0011098563782517951,
+      "gate": 0.8777461479964535,
+      "integrated_gradients": 0.034994038138564505,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 306,
+      "smoothgrad": 0.013983833759670036,
+      "stabilized_attribution": 0.03208897847785567,
+      "top_attribution": false,
+      "top_cross_attention": false,
+      "top_gate": true,
+      "window_index_zero_based": 305
+    }
+  ],
+  "top_residues": [
+    {
+      "amino_acid": "G",
+      "cross_attention": 0.008897104525698425,
+      "gate": 0.8618912553506384,
+      "integrated_gradients": 0.9999999972504953,
+      "mask_delta_pKd": 0.03924560546875,
+      "motifs": "",
+      "position_1_based": 150,
+      "smoothgrad": 0.707377235264483,
+      "stabilized_attribution": 0.9999999989210702,
+      "top_attribution": true,
+      "top_cross_attention": false,
+      "top_gate": false,
+      "window_index_zero_based": 149
+    },
+    {
+      "amino_acid": "G",
+      "cross_attention": 0.02336302042949601,
+      "gate": 0.6994103628829251,
+      "integrated_gradients": 0.740987279803323,
+      "mask_delta_pKd": 0.12866878509521484,
+      "motifs": "",
+      "position_1_based": 296,
+      "smoothgrad": 0.9999999998905059,
+      "stabilized_attribution": 0.8693374422049992,
+      "top_attribution": true,
+      "top_cross_attention": false,
+      "top_gate": false,
+      "window_index_zero_based": 295
+    },
+    {
+      "amino_acid": "M",
+      "cross_attention": 0.3102118530253067,
+      "gate": 0.9999999989966166,
+      "integrated_gradients": 0.6668515797627277,
+      "mask_delta_pKd": 0.18944549560546875,
+      "motifs": "",
+      "position_1_based": 230,
+      "smoothgrad": 0.41723905408181683,
+      "stabilized_attribution": 0.6521574802646743,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 229
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.4683927214893151,
+      "gate": 0.96471636789415,
+      "integrated_gradients": 0.674783610803349,
+      "mask_delta_pKd": 0.10705375671386719,
+      "motifs": "",
+      "position_1_based": 232,
+      "smoothgrad": 0.3590655250895016,
+      "stabilized_attribution": 0.6428847697396032,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 231
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.9999999940199708,
+      "gate": 0.9853461367166703,
+      "integrated_gradients": 0.5804791274628458,
+      "mask_delta_pKd": 0.12149524688720703,
+      "motifs": "",
+      "position_1_based": 181,
+      "smoothgrad": 0.31372487284530143,
+      "stabilized_attribution": 0.5543439815188816,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 180
+    },
+    {
+      "amino_acid": "W",
+      "cross_attention": 0.23666763119707887,
+      "gate": 0.9885646134191514,
+      "integrated_gradients": 0.3212845610690005,
+      "mask_delta_pKd": 0.21631431579589844,
+      "motifs": "",
+      "position_1_based": 229,
+      "smoothgrad": 0.6008664388571825,
+      "stabilized_attribution": 0.42205581589424296,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 228
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.6678615749192529,
+      "gate": 0.7739748995905753,
+      "integrated_gradients": 0.3563744837097641,
+      "mask_delta_pKd": 0.2349090576171875,
+      "motifs": "",
+      "position_1_based": 257,
+      "smoothgrad": 0.4377445490096378,
+      "stabilized_attribution": 0.4064512204294863,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 256
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.421420582798427,
+      "gate": 0.9948945733312073,
+      "integrated_gradients": 0.38949065799376276,
+      "mask_delta_pKd": 0.09234046936035156,
+      "motifs": "",
+      "position_1_based": 228,
+      "smoothgrad": 0.2718343652508612,
+      "stabilized_attribution": 0.3884973795443655,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 227
+    },
+    {
+      "amino_acid": "I",
+      "cross_attention": 0.3447060051495573,
+      "gate": 0.8398535263213022,
+      "integrated_gradients": 0.41021254724840445,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 312,
+      "smoothgrad": 0.20516134192148144,
+      "stabilized_attribution": 0.3872815994160996,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 311
+    },
+    {
+      "amino_acid": "L",
+      "cross_attention": 0.3389425217985118,
+      "gate": 0.7630471499928677,
+      "integrated_gradients": 0.2608184240207268,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 258,
+      "smoothgrad": 0.31640673495512983,
+      "stabilized_attribution": 0.2963987580827264,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 257
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.167791226053277,
+      "gate": 0.8512153501345,
+      "integrated_gradients": 0.249892655786594,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 268,
+      "smoothgrad": 0.2753529844198954,
+      "stabilized_attribution": 0.2764841255441325,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 267
+    },
+    {
+      "amino_acid": "C",
+      "cross_attention": 0.0948968789378285,
+      "gate": 0.972862047451051,
+      "integrated_gradients": 0.2738415700352104,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 225,
+      "smoothgrad": 0.19088826825511251,
+      "stabilized_attribution": 0.27308064846783947,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 224
+    },
+    {
+      "amino_acid": "F",
+      "cross_attention": 0.08016850736528978,
+      "gate": 0.9332354015538104,
+      "integrated_gradients": 0.1358866100373901,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 384,
+      "smoothgrad": 0.5777496186670661,
+      "stabilized_attribution": 0.2657969198643417,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": true,
+      "window_index_zero_based": 383
+    },
+    {
+      "amino_acid": "V",
+      "cross_attention": 0.6192496454064034,
+      "gate": 0.6678500933723264,
+      "integrated_gradients": 0.25203694514606856,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 342,
+      "smoothgrad": 0.20614096089709144,
+      "stabilized_attribution": 0.2595505491820701,
+      "top_attribution": true,
+      "top_cross_attention": true,
+      "top_gate": false,
+      "window_index_zero_based": 341
+    },
+    {
+      "amino_acid": "T",
+      "cross_attention": 0.0537440784716187,
+      "gate": 0.8116055098110473,
+      "integrated_gradients": 0.21035240166323013,
+      "mask_delta_pKd": null,
+      "motifs": "",
+      "position_1_based": 382,
+      "smoothgrad": 0.3294388482762912,
+      "stabilized_attribution": 0.25907696827570137,
+      "top_attribution": true,
+      "top_cross_attention": false,
+      "top_gate": false,
+      "window_index_zero_based": 381
+    }
+  ],
+  "true_pKd": 11.100179497572904,
+  "window_length": 461,
+  "window_start_zero_based": 0
+}

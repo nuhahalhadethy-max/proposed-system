@@ -1,0 +1,445 @@
+4.14 Dataset-Specific Configuration
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.14. It defines the common model backbone and every material dataset-specific choice in the latest finalized Davis, KIBA, and BindingDB_Kd executions: dataset identity, preprocessing, target construction, split, molecular/protein handling, model dimensions, identity features, objective coefficients, optimization, early stopping, checkpoint selection, post-hoc prediction components, evaluation scope, final metrics, and reproducibility sources. Values come from executed notebook code and saved manifests/results. Intended settings that differ from the executed run are not substituted for the stored configuration.
+
+Authoritative run boundary
+- Davis: gcn-drug-encoder -divse.ipynb; selected neural candidate fixed_adaptive_range; standalone neural Best-RMSE epoch 44; optional final Neural+Matrix x5 post-hoc predictor.
+- KIBA: kiba-gcn-esm2.ipynb; latest finalized run signature config_15477670093d; Best-RMSE epoch 89; optional checkpoint/entity-prior mixture and affine calibration.
+- BindingDB_Kd: first-code.ipynb calling first_code_experiments.py; user-designated 08_calibrated_checkpoint_ensemble; Best-RMSE/Pearson epoch 54 and Best-CI epoch 55.
+- first-code.ipynb does not execute bindingdb-kd-gcn.ipynb directly. The first_code_experiments.py case-08 runner and its saved artifacts are authoritative for the finalized BindingDB_Kd configuration.
+- The three Davis ablation baselines are not final dataset-specific models. They are controlled architecture comparisons and are excluded from the primary configuration table except where reproducibility requires noting their shared Davis protocol.
+
+4.14.1 Configuration principle
+
+The same high-level neural architecture is retained across datasets:
+
+canonical molecular graph -> DrugGCN x3 atom tokens
+clean protein sequence -> frozen ESM2-t30 layer-30 residue embeddings
+-> 640-to-384 protein projection
+-> drug-conditioned residue gate
+-> local protein self-attention
+-> two bidirectional drug-protein cross-attention layers
+-> separate entmax-1.5 drug/protein pooling
+-> gated multimodal fusion
+-> MLP affinity regressor.
+
+Dataset-specific settings are restricted to choices motivated by the executed data scale, target definition, protein-length distribution, regularization behavior, and stored validation protocol. Post-hoc matrix/entity components are kept outside the neural architecture and are reported separately.
+
+4.14.2 Shared neural backbone
+
+Table 4.14-A. Settings shared by all three finalized neural runs
+Component | Verified shared configuration
+Molecular input | RDKit-canonicalized SMILES converted to molecular graphs
+Atom features | 27 dimensions
+Graph edges | bidirectional covalent connectivity; no bond-feature vector supplied to GCNConv
+Drug encoder | three residual GCNConv blocks
+Drug input projection | 27 -> 384
+GCN hidden/output width | 384
+GCN block | GCNConv -> GELU -> dropout -> residual addition -> LayerNorm
+Protein language model | esm2_t30_150M_UR50D
+Extracted ESM representation | final transformer layer 30; 640 dimensions/residue
+ESM trainability | frozen in each selected final run
+Protein projection | 640 -> 384
+Gate conditioning | projected residue token + paired-drug summary
+Gate smoothing | width-5 one-dimensional convolution initialized to uniform 0.2 weights
+Local protein attention | one 384-dimensional, 8-head self-attention block with Gaussian distance bias
+Local-attention bias | b_ij = -2*(i-j)^2/(2*26^2) = -(i-j)^2/676
+Local feed-forward | 384 -> 768 -> 384 with GELU and dropout
+Cross-modal interaction | two bidirectional cross-attention layers
+Cross-attention heads | 8; 48 dimensions/head
+Token pooling | independent atom and residue entmax-1.5 pooling
+Pooling scorer | 384 -> 384 -> 1 with GELU
+Content fusion | sigmoid gate from concatenated 768-vector to 384-vector
+Regression head | 384 -> 512 -> 256 -> 128 -> 1, GELU between affine layers
+Output restriction | none; no sigmoid or clamp on predicted affinity
+Primary loss | mean squared error
+Optimizer | AdamW
+Gradient clipping | global norm 1.0
+Mixed precision | CUDA FP16 autocast and GradScaler when CUDA is available
+Seed | 42
+Validation checkpoint families | Best RMSE, Best CI, and Best Pearson
+Test-selection policy | test labels excluded from hyperparameter, checkpoint, ensemble-weight, and calibration selection
+
+Parameter counts
+- The finalized Davis and BindingDB_Kd neural checkpoints each contain 7,870,985 trainable parameters, excluding frozen ESM2.
+- The finalized KIBA checkpoint contains 8,218,180 trainable parameters because it adds a 347,195-parameter identity path.
+- Frozen ESM2 has 148,140,154 pretrained parameters in the installed implementation and is not included in those neural-checkpoint counts.
+- DrugGCN x3 contains 456,576 trainable parameters.
+- The protein 640-to-384 projection contains 246,144 trainable parameters.
+
+4.14.3 Master dataset-specific configuration
+
+Table 4.14-B. Executed final configurations
+Setting | Davis | KIBA | BindingDB_Kd
+Authoritative run | fixed_adaptive_range | config_15477670093d | 08_calibrated_checkpoint_ensemble
+Dataset rows after final preprocessing | 25,772 | 117,657 | 45,510 aggregated pairs
+Unique drugs | 68 | 2,068 | 10,584
+Unique proteins | 379 | 229 | 1,394
+Target | pKd | raw KIBA score | median-aggregated pKd
+Label standardization | false | false | false
+Split counts train/valid/test | 20,617/2,577/2,578 | 94,125/11,766/11,766 | 36,408/4,551/4,551
+Split type | warm pair-wise label-stratified 80/10/10 | warm pair-wise label-stratified 80/10/10 | pair-wise stratified 80/10/10
+Split seed | 42 | 42 | 42
+Split SHA-256 | b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3 | NOT AVAILABLE | 3f2d69381979ba0ad379a11a305715d52008dd6a8701f265fdf37012ccdfd944
+Maximum model protein view | 1,024 | 1,024 | 1,024
+Outer long-protein window | kinase-aware | kinase-aware | prefix
+ESM extraction windows | 512, stride 256, overlap-averaged | same | same on full cleaned sequence; prefix selected downstream
+Batch size | 16 | 12 | 8
+Gradient accumulation | 1 | 1 | 1
+Learning rate | 5e-5 | 8e-5 | 8e-5
+Identity learning rate | not applicable | 2e-4 | not applicable
+Weight decay | 5e-4 | 2e-4 | 1e-4
+Configured dropout | 0.20 | 0.12 | 0.10
+Warmup epochs | 6 | 5 | 4
+Maximum epochs | 45 | 90 | 70
+Minimum epochs | 24 | 30 | 20
+Early-stopping patience | 8 | 15 | 12
+Epochs executed | 45 | 90 | 66
+Identity/factor features | disabled | enabled, dimension 64 | disabled
+Gate mode | adaptive anti-saturation | ordinary learned gate; no gate-loss weight | ordinary learned gate; no explicit sparsity term
+lambda_gate | 3e-6 | 0.0 | not implemented as a separate term
+lambda_NCI | 5e-4 | 2e-4 | 5e-4
+lambda_rank | 0.01 | 0.02 | not implemented
+lambda_corr | 0.005 | 0.02 | not implemented
+Post-hoc component | Matrix x5 | train-only shrunk drug+target entity prior | metric-specific neural checkpoints only
+Post-hoc mixing | neural/Matrix grid | nonnegative least squares | 0.05 simplex grid
+Affine calibration | yes | yes | yes
+
+Important correction for reproducibility
+The executed KIBA run uses batch size 12, dropout 0.12, weight decay 2e-4, learning rate 8e-5, warmup 5, and enabled 64-dimensional identity features. The executed BindingDB_Kd case 08 uses batch size 8, dropout 0.10, weight decay 1e-4, learning rate 8e-5, warmup 4, and prefix cropping. These values must not be replaced by the Davis settings merely to make the paper table visually uniform.
+
+4.14.4 Dataset inputs, targets, and preprocessing
+
+Table 4.14-C. Dataset identity and target construction
+Dataset | Source file | Dataset SHA-256 | Raw input | Final target
+Davis | heret/DAVIS.csv | 8c385c60cad7de2f7b929be3eaf8631c14e67185a0f0725e3e2e656732a0ae39 | Kd in nM | pKd=9-log10(Kd_nM)
+KIBA | heret/KIBA_data.csv | 4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437 | KIBA score | unchanged continuous KIBA score
+BindingDB_Kd | heret/BindingDB_Kd.csv | cab88dd05a2d0aec348fb83e0411d549f0526baa5d8f077454d270bc7448c924 | Kd in nM | median pKd per canonical drug/protein pair
+
+Davis preprocessing
+- Raw/final interactions=25,772/25,772; no row was removed.
+- Required-value failures=0; nonfinite/nonpositive affinity failures=0; canonicalization failures=0; duplicate Drug_ID/Target_ID pairs=0.
+- Kd range=0.016 to 10,000 nM.
+- Target transformation: pKd=-log10(Kd_nM/1e9)=9-log10(Kd_nM).
+- Final pKd range=5.0000000000 to 10.7958800173; mean=5.4084610816; sample SD=0.8310704103.
+- 18,343/25,772 labels (71.174142%) occur at pKd=5, corresponding to Kd=10,000 nM.
+
+KIBA preprocessing
+- Raw/final observations=117,657/117,657; removed rows=0.
+- Missing required values=0; nonfinite labels=0; canonicalization failures=0; duplicate Drug_ID/Target_ID pairs=0.
+- The raw KIBA target is not converted to pKd and is not standardized.
+- Target range=0.0000000000 to 17.2001794980; mean=11.7206850643; sample SD=0.8342722567.
+- No censoring indicator is defined in the final KIBA code/artifacts.
+
+BindingDB_Kd preprocessing
+- Raw rows=52,274; retained pre-aggregation rows=51,603; final canonical pairs=45,510.
+- Removed/collapsed total=6,764: 671 filtered rows and 6,093 replicate rows collapsed.
+- Filtering: nonpositive Kd=2; pKd outside [2,12]=12; protein length outside 30-2,000=657; missing=0; nonfinite=0; canonicalization failures=0.
+- Drug strings are canonicalized; protein sequences are cleaned to the 20 standard amino acids.
+- Rows are grouped by canonical SMILES plus cleaned full protein sequence.
+- Replicates are summarized using median pKd, and replicate_count is retained.
+- Final pKd range=2.0000000000 to 12.0000000000; mean=5.7806921902; sample SD=1.3038440195.
+- No explicit censoring indicator is stored by the final BindingDB protocol.
+
+4.14.5 Fixed split protocols
+
+Davis
+- Counts=20,617 train, 2,577 validation, 2,578 test.
+- Percentages=79.997672%, 9.999224%, 10.003104%.
+- Fixed label-stratified random pair-wise warm split, seed 42.
+- All validation/test drugs and targets occur in training.
+- Split SHA-256=b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3.
+
+KIBA
+- Counts=94,125 train, 11,766 validation, 11,766 test.
+- Percentages=79.999490%, 10.000255%, 10.000255%.
+- Protocol identifier=warm_label_stratified_80_10_10_v1; random pair-wise label-stratified warm split, seed 42.
+- All validation/test drugs and targets occur in training.
+- A split SHA-256 was not stored: NOT AVAILABLE.
+
+BindingDB_Kd
+- Counts=36,408 train, 4,551 validation, 4,551 test; exact 80/10/10 proportions.
+- Fixed stratified random pair-wise split, seed 42.
+- Split SHA-256=3f2d69381979ba0ad379a11a305715d52008dd6a8701f265fdf37012ccdfd944.
+- Because the grouping key is canonical drug plus cleaned full protein before splitting, replicate measurements for a canonical pair do not cross partitions.
+
+Scope of generalization
+All three protocols are pair-wise warm splits. They test generalization to held-out interactions among largely or entirely seen entities; they are not drug-cold, target-cold, or both-cold evaluations. Results must not be labeled cold-start performance.
+
+4.14.6 Molecular-graph configuration by dataset
+
+Table 4.14-D. Graph scale and minibatching
+Dataset | Accepted graphs | Atom range | Mean atoms/drug | Directed-edge range | Mean directed edges/drug | Batch
+Davis | 68/68 | 19-46 | 32.0588 | 42-102 | 70.8824 | 16
+KIBA | 2,068/2,068 | 10-268 | 28.7437 | 22-598 | 63.6886 | 12
+BindingDB_Kd | 10,584/10,584 | 5-389 | 38.8549 | 10-804 | 83.2506 | 8
+
+The graph encoder is architecturally identical. Dataset-specific batch sizes reflect the different interaction counts and molecular/protein memory profiles. The stored runs do not provide a controlled batch-size ablation, so these choices are finalized hyperparameters rather than demonstrated optima.
+
+The 27 node attributes are:
+- atomic-number one-hot for H,C,N,O,F,P,S,Cl,Br,I: 10 dimensions;
+- degree one-hot for 0-5: 6 dimensions;
+- total-hydrogen one-hot for 0-4: 5 dimensions;
+- hybridization one-hot for sp, sp2, sp3: 3 dimensions;
+- formal charge, aromaticity, and ring membership: 3 scalar/binary dimensions.
+
+No final configuration uses learned bond types, edge features, stereochemical edge labels, or 3D coordinates.
+
+4.14.7 Protein configuration and long-sequence policy
+
+All three pipelines clean sequences to the 20 canonical amino acids and use frozen ESM2-t30 layer-30 representations. ESM embedding extraction uses 512-residue windows with stride 256. Overlap representations are averaged per residue and layer-normalized over the 640 features.
+
+Table 4.14-E. Full-sequence scale and outer view
+Dataset | Unique proteins | Full length min/mean/median/max | Unique >512 | Unique >1,024 | Outer policy
+Davis | 379 | 242/744.8443/632/2,549 | 254 (67.018470%) | 70 (18.469657%) | kinase-aware 1,024
+KIBA | 229 | 215/728.9563/620/4,128 | 141 (61.572052%) | 42 (18.340611%) | kinase-aware 1,024
+BindingDB_Kd | 1,394 | 53/557.7819/463.5/1,984 | 566 (40.602582%) | 153 (10.975610%) | first 1,024 residues
+
+Davis and KIBA kinase-aware view
+- Applied only when the cleaned protein exceeds 1,024 residues.
+- Searches HRD/HCD/HGD, DFG/DYG/DLG, and VAIK/VAVK anchors.
+- Prefers coherent HRD-like to DFG-like placement, then VAIK-like to DFG-like placement, then an available DFG/HRD anchor, then the midpoint.
+- Davis positive window offsets: 2,720 interaction rows/40 unique proteins; maximum offset=1,525.
+- KIBA positive window offsets: 16,013 interaction rows/31 unique proteins; maximum offset=3,104.
+
+BindingDB_Kd prefix view
+- Full cleaned sequences are embedded/cached with overlapping ESM extraction.
+- For affinity modeling, case 08 consumes residues 1-1,024 when the protein is longer.
+- This affects 7,015/45,510 interactions and 153/1,394 unique proteins.
+- The prefix policy is not kinase-aware and may omit relevant C-terminal regions.
+
+Table 4.14-F. Aggregate unique-protein residue coverage after outer-window selection
+Dataset | Full residues | Model-view residues | Retained fraction
+Davis | 282,296 | 258,056 | 91.413268%
+KIBA | 166,931 | 151,349 | 90.665604%
+BindingDB_Kd | 777,548 | 733,331 | 94.313277%
+
+4.14.8 Dataset-specific representation and regularization choices
+
+Davis
+- Identity/factor embeddings are disabled as an overfitting guard.
+- Gate mode=fixed_adaptive_range.
+- The soft preferred active range is 5-30% per sample.
+- The weak length-adaptive target decreases from about 22% at 128 residues to 12% at 1,024 residues.
+- Anti-collapse terms cover active-range violation, adaptive-target deviation, mean-gate bounds, entropy floor, effective-support bounds, cross-sample deviation, and sigmoid saturation margin.
+- lambda_gate=3e-6; lambda_NCI=5e-4; lambda_rank=0.01; lambda_corr=0.005.
+- Davis/KIBA NCI guidance is drug dependent: RDKit atom interaction classes are combined with compatible amino-acid sets and aligned with the gate using cosine distance.
+
+KIBA
+- Trainable drug and target identity embeddings are enabled, dimension 64 each.
+- Identity path parameters=347,195.
+- Content-fused vector plus drug/target identities form a 512-dimensional input to a 512->384 identity fusion layer, followed by GELU, dropout 0.12, and LayerNorm.
+- Identity parameters use LR=2e-4 and zero weight decay; the main neural path uses LR=8e-5.
+- lambda_gate=0.0. The gate exists and is trained through prediction/NCI gradients, but there is no explicit sparsity pressure in this finalized run.
+- lambda_NCI=2e-4; lambda_rank=0.02; lambda_corr=0.02.
+- The NCI prior uses the same RDKit drug-atom interaction classes as Davis.
+
+BindingDB_Kd
+- Identity/factor embeddings are disabled.
+- No separate gate-sparsity coefficient is implemented for case 08.
+- The gate remains drug-conditioned architecturally and receives prediction/NCI gradients.
+- lambda_NCI=5e-4; ranking and correlation auxiliary losses are not implemented in this case.
+- Its NCI prior is sequence-only: residues H,D,E,K,R,N,Q,S,T,C,Y,W receive 0.85 and other residues receive 0.35 before cosine alignment.
+- Although the function accepts SMILES, this BindingDB prior does not use drug atom types. It must not be described as the same drug-dependent biochemical prior used by Davis/KIBA.
+
+Table 4.14-G. Final neural objectives
+Dataset | Objective
+Davis | L_MSE + 3e-6*L_gate_adaptive + 5e-4*L_NCI + 0.01*L_rank + 0.005*L_corr
+KIBA | L_MSE + 0.0*L_gate + 2e-4*L_NCI + 0.02*L_rank + 0.02*L_corr
+BindingDB_Kd | L_MSE + 5e-4*L_NCI
+
+4.14.9 Optimization and initialization
+
+Table 4.14-H. Final optimizer schedule
+Setting | Davis | KIBA | BindingDB_Kd
+Optimizer | AdamW | AdamW | AdamW
+Base LR | 0.00005 | 0.00008 | 0.00008
+Identity LR | none | 0.0002 | none
+Weight decay | 0.0005 | 0.0002 | 0.0001
+Warmup | 6 epochs | 5 epochs | 4 epochs
+Post-warmup | cosine to 2% LR floor | cosine to 2% LR floor | cosine to zero-floor form
+Batch | 16 | 12 | 8
+Length-bucketed training | yes | yes | yes
+Workers | 0 | 0 | 0
+Gradient accumulation | 1 | 1 | 1
+Gradient norm limit | 1.0 | 1.0 | 1.0
+FP16 CUDA training | enabled when CUDA exists | same | same
+
+Initialization and decay grouping
+- In all three selected runs, the final regression-layer weight is initialized to zero and its bias to the training-target mean.
+- Davis and BindingDB apply weight decay to matrix-shaped weights while biases/low-dimensional parameters receive zero decay.
+- KIBA uses the same separation and puts identity embeddings/scalar entity biases in a separate zero-decay LR=2e-4 group.
+- KIBA initializes trainable drug/target scalar biases from training-only entity effects.
+- Frozen ESM2 receives no optimizer group in these final runs.
+
+4.14.10 Epoch budgets, early stopping, and checkpoints
+
+Table 4.14-I. Training completion
+Dataset | Maximum/minimum | Patience | Completed | Best RMSE | Best CI | Best Pearson
+Davis adaptive | 45/24 | 8 | 45 | epoch 44 | epoch 29 | epoch 44
+KIBA | 90/30 | 15 | 90 | epoch 89 | epoch 83 | epoch 77
+BindingDB_Kd | 70/20 | 12 | 66 | epoch 54 | epoch 55 | epoch 54
+
+Checkpoint rules
+- Best-RMSE is updated when validation RMSE improves by more than 1e-4.
+- Best-CI and Best-Pearson use strict validation improvement.
+- Only validation-RMSE improvement resets the early-stopping stale counter.
+- Test metrics do not determine an epoch or checkpoint.
+
+Davis candidate selection
+- Two candidates, fixed_global_reference and fixed_adaptive_range, were trained from epoch 1 with identical split, seed, budget, and non-gate settings.
+- Both completed 45 epochs.
+- Validation-only Pareto/composite selection used RMSE, CI, Pearson, train-validation gap, gate stability, and causal/kinase-preservation guards.
+- fixed_adaptive_range won; no further neural retraining occurred after selection.
+- Stored final report: optimizer_or_resume_state_reused=false and post_selection_neural_retraining=false.
+
+KIBA and BindingDB selection
+- Both retain Best-RMSE, Best-CI, and Best-Pearson neural checkpoints.
+- Validation predictions alone determine post-hoc checkpoint/component weights and affine calibration.
+- KIBA completed its 90-epoch ceiling; BindingDB stopped at epoch 66 after 12 RMSE-stale epochs.
+
+4.14.11 Dataset-specific post-hoc predictors
+
+These components are not part of DrugGCN, ESM2, gating, attention, pooling, fusion, or neural training.
+
+Davis Matrix x5
+- Five training-only matrix-factorization models; seeds 138,139,140,141,142.
+- Latent dimension=96; 1,200 AdamW steps/seed; LR=0.015; weight decay=2e-4.
+- Their arithmetic mean forms Matrix x5.
+- Validation grid searches neural weight in increments of 0.001 and fits affine calibration for each candidate.
+- Selected weights: neural=0.709; Matrix x5=0.291.
+- Calibration slope=1.0228428949; intercept=-0.1198054828.
+
+KIBA entity prior and checkpoint mixture
+- Training-only shrunk drug and target effects with shrinkage alpha=3.
+- Four validation sources: Best-RMSE, Best-CI, Best-Pearson, and entity prior.
+- Centered nonnegative least squares selects weights, normalized to sum one.
+- Selected weights: Best-RMSE=0.3494462240; Best-CI=0; Best-Pearson=0.5299880580; entity prior=0.1205657181.
+- Calibration slope=0.9808899409; intercept=0.2218243047.
+
+BindingDB_Kd checkpoint ensemble
+- Validation searches three-checkpoint simplex weights on a 0.05 grid.
+- Each candidate mixture is affinely calibrated on validation; lowest calibrated validation RMSE wins.
+- Selected [Best-RMSE,Best-CI,Best-Pearson]=[0.55,0.45,0.00].
+- Calibration slope=0.9468190873; intercept=0.3219515204.
+
+Interpretation scope
+IG, smoothed Gradient×Input, residue gates, causal masking, kinase localization, atom attribution, and cross-attention explain only a neural checkpoint. They do not explain Matrix x5, the KIBA entity prior, checkpoint mixing, or affine calibration.
+
+4.14.12 Configuration-linked final outcomes
+
+Table 4.14-J. Untouched-test metrics
+Dataset/predictor | n | RMSE | MSE | CI | Pearson
+Davis standalone adaptive neural | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+Davis final Neural+Matrix x5 calibrated | 2,578 | 0.4008783646 | 0.1607034632 | 0.9094762914 | 0.8779636404
+KIBA raw Best-RMSE neural | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239
+KIBA final checkpoint/entity-prior calibrated | 11,766 | 0.3835224091 | 0.1470894383 | 0.8930227209 | 0.8896378302
+BindingDB_Kd raw Best-RMSE neural | 4,551 | 0.6280760258 | 0.3944794942 | 0.8743382638 | 0.8800013556
+BindingDB_Kd case-08 calibrated checkpoints | 4,551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324
+
+Final validation metrics
+- Davis final Neural+Matrix x5: RMSE=0.3888853373; MSE=0.1512318056; CI=0.9115043058; Pearson=0.8846819702.
+- KIBA final mixture: RMSE=0.3871737677; MSE=0.1499035264; CI=0.8898791665; Pearson=0.8866025156.
+- BindingDB_Kd case 08: RMSE=0.5880739007; MSE=0.3458309127; CI=0.8817892247; Pearson=0.8924090762.
+
+BindingDB numerical caveat
+The user-designated final BindingDB configuration is case 08. However, the completed 00_current_modded run is numerically better on all four stored test metrics: RMSE=0.6155914892, MSE=0.3789528815, CI=0.8767493038, Pearson=0.8828051658. Therefore case 08 should be described as the finalized calibrated configuration, not as the best completed BindingDB result without qualification.
+
+4.14.13 Why the configurations differ
+
+Davis
+- Small drug vocabulary and heavily censored pKd labels motivated strict identity-feature disabling and an adaptive anti-saturation gate selected with predictive and explanation-aware validation criteria.
+- Two controlled gate modes were run under identical conditions; the adaptive candidate improved validation prediction and gate health.
+
+KIBA
+- The largest interaction table and 2,068-drug vocabulary used a longer 90-epoch schedule and a train-only identity/entity path.
+- Its final gate-sparsity coefficient is zero; this is a verified executed choice, not evidence that gate regularization is generally unnecessary.
+- A train-only shrunk entity prior contributes only after neural training.
+
+BindingDB_Kd
+- The largest molecular and protein vocabularies use batch size 8 and the lightest dropout/weight decay of the three final runs.
+- Replicate measurements are median-aggregated before splitting.
+- The finalized case retains a simpler sequence-only NCI prior and prefix long-protein view.
+- These are implementation choices in case 08; no controlled experiment proves each is individually optimal.
+
+4.14.14 Reproducibility environment
+
+Pinned project environment
+- Python in KIBA run manifest=3.11.9.
+- PyTorch in KIBA run manifest=2.11.0+cu130.
+- requirements.txt pins torch 2.11.0, torch-geometric 2.8.0.post1, numpy 1.26.4, pandas 2.3.3, scipy 1.16.3, scikit-learn 1.7.2, matplotlib 3.10.8, RDKit 2025.9.6, fair-esm 2.0.0, entmax 1.3, tqdm 4.67.1, and the notebook/runtime dependencies.
+- CUDA is used when available; the code retains a CPU device path but final full training was executed on CUDA.
+- DataLoader workers=0 supports deterministic Windows notebook execution.
+
+Determinism safeguards
+- Python, NumPy, and PyTorch seeds are set to 42 for neural runs.
+- CUDA seeds are set when CUDA is present.
+- cuDNN deterministic mode is enabled by the finalized notebooks. An explicit cuDNN benchmark flag is not recorded, so its value is NOT AVAILABLE.
+- Dataset/run hashes prevent silent reuse of incompatible states.
+- Davis final training deleted/ignored previous states and records no resume reuse.
+- BindingDB crash-safe resume requires an exact configuration signature match.
+
+4.14.15 Reproducibility sources
+
+Davis
+- gcn-drug-encoder -divse.ipynb
+- heret/DAVIS.csv
+- third-code-results/selected_configuration.json
+- third-code-results/FINAL_EXPERIMENT_COMPLETE.json
+- third-code-results/search/02_fixed_adaptive_range/run_manifest.json
+- third-code-results/search/02_fixed_adaptive_range/summary.json
+- third-code-results/search/02_fixed_adaptive_range/training_history.json
+- third-code-results/final-selected/final_report.json
+- third-code-results/final-selected/predictions_and_ensemble.npz
+- third-code-results/final-selected/test_predictions.csv
+
+KIBA
+- kiba-gcn-esm2.ipynb
+- heret/KIBA_data.csv
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/run_manifest.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/training_history_gcn_esm2_kiba.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_rmse_gcn_esm2_kiba.pt
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_ci_gcn_esm2_kiba.pt
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_pearson_gcn_esm2_kiba.pt
+
+BindingDB_Kd
+- first-code.ipynb
+- first_code_experiments.py
+- heret/BindingDB_Kd.csv
+- first_code/08_calibrated_checkpoint_ensemble/protocol_integrity.json
+- first_code/08_calibrated_checkpoint_ensemble/run/run_manifest.json
+- first_code/08_calibrated_checkpoint_ensemble/run/history.json
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+- first_code/08_calibrated_checkpoint_ensemble/run/test_predictions.csv
+- first_code/08_calibrated_checkpoint_ensemble/run/best_rmse.pt
+- first_code/08_calibrated_checkpoint_ensemble/run/best_ci.pt
+- first_code/08_calibrated_checkpoint_ensemble/run/best_pearson.pt
+
+Shared environment
+- requirements.txt
+- .venv project-local environment
+
+4.14.16 Evidentiary limits
+
+- KIBA split SHA-256: NOT AVAILABLE.
+- Repeated-seed mean and standard deviation for final neural configurations: NOT AVAILABLE.
+- Hyperparameter confidence intervals: NOT AVAILABLE.
+- Cold-drug, cold-target, and cold-both results: NOT AVAILABLE.
+- Controlled batch-size, dropout, weight-decay, hidden-width, head-count, or cross-layer-count ablations: NOT AVAILABLE.
+- A clean kinase-aware-versus-prefix long-protein comparison: NOT AVAILABLE.
+- A clean identity-enabled-versus-disabled KIBA comparison: NOT AVAILABLE.
+- A clean drug-dependent-versus-sequence-only NCI comparison: NOT AVAILABLE.
+- An isolated post-hoc calibration-set separate from validation: NOT AVAILABLE.
+- The reported choices are the finalized executed configurations; they should not all be called universally optimal.
+
+4.14.17 Compact paper-ready configuration summary
+
+Shared backbone: 27-dimensional molecular nodes; residual DrugGCN x3; frozen ESM2-t30 layer-30 640-dimensional residues projected to 384; one 8-head Gaussian-biased local protein block; two 8-head bidirectional cross-attention blocks; entmax-1.5 pooling; 384-dimensional gated fusion; 384-512-256-128-1 regressor; AdamW; seed 42; validation-only checkpoint selection.
+
+Davis: 25,772 pairs, pKd, split 20,617/2,577/2,578, kinase-aware 1,024-residue view, batch 16, LR 5e-5, dropout 0.20, weight decay 5e-4, warmup 6, 45/24 epochs, patience 8, adaptive gate lambda 3e-6, NCI 5e-4, rank 0.01, correlation 0.005, identities disabled, Best-RMSE epoch 44, post-hoc Neural/Matrix x5 weights 0.709/0.291.
+
+KIBA: 117,657 pairs, raw KIBA target, split 94,125/11,766/11,766, kinase-aware 1,024-residue view, batch 12, main LR 8e-5, identity LR 2e-4, dropout 0.12, weight decay 2e-4, warmup 5, 90/30 epochs, patience 15, gate coefficient 0, NCI 2e-4, rank/correlation 0.02/0.02, 64-dimensional identities enabled, Best-RMSE epoch 89, post-hoc checkpoint/entity weights 0.349446/0/0.529988/0.120566.
+
+BindingDB_Kd: 52,274 raw rows -> 45,510 median-aggregated pairs, pKd, split 36,408/4,551/4,551, prefix 1,024-residue view, batch 8, LR 8e-5, dropout 0.10, weight decay 1e-4, warmup 4, 70/20 epochs, patience 12, NCI 5e-4, no rank/correlation loss, identities disabled, Best-RMSE/Pearson epoch 54 and Best-CI epoch 55, validation-selected checkpoint weights 0.55/0.45/0 with affine calibration.

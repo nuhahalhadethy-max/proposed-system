@@ -1,0 +1,31 @@
+{
+  "config": {
+    "affine_calibration": true,
+    "batch_size": 8,
+    "checkpoint_ensemble": true,
+    "description": "Current repaired BindingDB GCN+ESM2 configuration",
+    "dropout": 0.1,
+    "epochs": 70,
+    "esm_finetune_layers": 0,
+    "esm_learning_rate": 1e-06,
+    "grad_accum": 1,
+    "identity_dim": 64,
+    "identity_features": false,
+    "lambda_nci": 0.0005,
+    "learning_rate": 8e-05,
+    "max_protein_len": 1024,
+    "min_epochs": 20,
+    "name": "00_current_modded",
+    "patience": 12,
+    "seed": 42,
+    "standardize_labels": false,
+    "warmup_epochs": 4,
+    "weight_decay": 0.0001,
+    "window_mode": "prefix"
+  },
+  "label_mean": 5.7812108380416145,
+  "label_std": 1.0,
+  "old_notebook_results_loaded_or_compared": false,
+  "signature": "0bb052b7e36d58bac301af41fe7ea71236a9553e6cd1369e28ffa1cd14172f19",
+  "test_labels_used_for_selection": false
+}

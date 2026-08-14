@@ -1,0 +1,361 @@
+4.8 Bidirectional Drug-Protein Cross-Attention
+
+Purpose of this file
+This is a verified, paper-development evidence dossier for Section 4.8. It combines the exact implemented cross-attention design with the directly controlled Davis ablation results and the available cross-dataset and residue-level evidence. Numerical values are copied from stored executions or calculated directly from stored values. A result is marked NOT AVAILABLE whenever the required controlled experiment or saved tensor does not exist.
+
+Evidence boundary
+- The decisive controlled experiment is the unified Davis ablation: Bilinear Drug-Protein Fusion versus Bidirectional Cross-Attention Baseline under the same dataset, split, seed, DrugGCN x3 encoder, ESM2 t30 residue embeddings, optimizer settings, batch size, protein limit, and validation-only model-selection protocol.
+- The Davis bidirectional-cross-attention baseline contains no residue gate, local protein self-attention, sparse entmax pooling, NCI/motif loss, Matrix x5, or identity/factor embeddings. It therefore isolates the move from pooled bilinear fusion to token-level bidirectional interaction more cleanly than a full-model comparison.
+- It is not parameter-count matched: the bilinear model has 57,687,681 parameters and the cross-attention baseline has 6,094,977. This limitation must be stated.
+- Saved atom-residue maps and biochemical enrichments come from the full neural architectures, not from the ablation baseline checkpoint. They demonstrate how the trained interaction module can be inspected, but they are not additional predictive ablations.
+- Attention is an association mechanism, not causal proof. Causal masking results are reported separately and were generated from stabilized gradient attribution, not from attention weights alone.
+
+4.8.1 Architectural role and placement
+
+The bidirectional cross-attention block is the first module that permits explicit token-level information exchange between molecular atoms and protein residues. The finalized neural path is:
+
+Drug molecular graph -> DrugGCN x3 atom tokens
+Protein sequence -> ESM2 t30 residue embeddings -> 640-to-384 projection
+Projected protein -> drug-conditioned residue gate -> local protein self-attention
+Atom tokens + refined residue tokens -> two bidirectional cross-attention layers
+Cross-refined tokens -> sparse entmax pooling -> gated multimodal fusion -> regression head
+
+The controlled Davis cross-attention baseline uses the same atom and residue encoders but omits the gate, local attention, sparse pooling, and auxiliary losses. Its path is:
+
+DrugGCN x3 atom tokens + projected ESM2 residue tokens
+-> two bidirectional cross-attention layers
+-> masked mean pooling of each modality
+-> gated fusion
+-> regression head
+
+Thus, the cross-attention block operates before sequence-to-vector pooling. Unlike independent/late fusion, every valid atom can query the residue sequence and every valid residue can subsequently query the updated atom sequence.
+
+4.8.2 Input tensors and shared interaction space
+
+Let D^(l-1) in R^(B x A x 384) denote the atom-token tensor entering cross layer l, where A is the padded atom count. Let P^(l-1) in R^(B x L x 384) denote the corresponding protein-residue tensor, where L is the padded retained protein length. ESM2 produces 640-dimensional residues, which are projected to 384 dimensions before the cross stack. DrugGCN x3 already outputs 384-dimensional atom tokens.
+
+Implemented constants
+- Shared hidden dimension d = 384.
+- Attention heads H = 8.
+- Per-head width d_h = 384 / 8 = 48.
+- Bidirectional cross layers N_CROSS = 2.
+- Feed-forward expansion = 384 -> 768 -> 384.
+- Nonlinearity = GELU.
+- Dropout in the finalized Davis model and controlled Davis baseline = 0.20.
+- Dropout in the finalized KIBA execution = 0.12.
+- Dropout in BindingDB_Kd case 08 = 0.10.
+- Protein-view limit = 1,024 residues in the finalized Davis, KIBA, and BindingDB_Kd case-08 configurations.
+
+Table 4.8-A. Tensor interfaces
+Symbol | Meaning | Shape
+D | DrugGCN atom tokens | B x A x 384
+M_D | Drug padding mask; True denotes padding | B x A
+P | Projected, gated, locally refined protein tokens in the main model | B x L x 384
+M_P | Protein padding mask; True denotes padding | B x L
+A_DQ | Head-averaged drug-query/protein-key attention | B x A x L
+A_PQ | Head-averaged protein-query/drug-key attention | B x L x A
+
+4.8.3 Two-way interaction equations
+
+For one attention head h, scaled dot-product attention is:
+
+Attention_h(Q,K,V) = softmax((Q W_Q,h)(K W_K,h)^T / sqrt(48) + M) (V W_V,h),
+
+where M assigns excluded padded keys a negative-infinity score. The eight head outputs are concatenated and projected back to 384 dimensions.
+
+The implemented update is sequential within each layer.
+
+Step 1: atoms query protein residues
+U_D = MHA_DQ(D^(l-1), P^(l-1), P^(l-1); M_P)
+D_tilde = LayerNorm(D^(l-1) + U_D)
+D^l = LayerNorm(D_tilde + FFN_D(D_tilde))
+
+Step 2: protein residues query the already updated atoms
+U_P = MHA_PQ(P^(l-1), D^l, D^l; M_D)
+P_tilde = LayerNorm(P^(l-1) + U_P)
+P^l = LayerNorm(P_tilde + FFN_P(P_tilde))
+
+This order is important: the second branch does not query the original atom tokens; it queries D^l after the atom representation has already incorporated protein context. Two such layers are stacked, so the output of layer 1 becomes the input of layer 2.
+
+Code-name clarification
+- In the finalized main notebooks, the drug-query/protein-key module is named `d2p`, although its values flow from protein residues into drug queries.
+- The protein-query/drug-key module is named `p2d`, although its values flow from updated atoms into protein queries.
+- The explanation matrices discussed below are the drug-query/protein-key matrices, with rows representing atoms and columns representing residues.
+
+4.8.4 Residual, normalization, masking, and training behavior
+
+Each direction contains one multi-head attention sublayer, one residual connection and layer normalization, one 384->768->384 feed-forward network, and a second residual connection and layer normalization. There are four independent LayerNorm modules and two independent feed-forward networks per bidirectional layer.
+
+Masking behavior
+- In the atom-query branch, M_P prevents padded protein positions from serving as keys or values.
+- In the residue-query branch, M_D prevents padded atom positions from serving as keys or values.
+- Padded query positions may still receive intermediate outputs, but downstream masked mean/entmax pooling excludes them.
+- No cross-modal positional bias or distance prior is implemented. Cross-attention is learned from token content after upstream graph/sequence contextualization.
+
+Efficiency behavior
+- During normal training, `need_weights=False`; attention matrices are not materialized for reporting.
+- Each cross layer is gradient-checkpointed during training in the finalized Davis and KIBA implementations to reduce activation memory.
+- During explanation-mode evaluation, `need_weights=True` and `average_attn_weights=True`; the returned matrices are averaged across the eight heads.
+- The saved explanation helpers use cross layer 0. Per-head maps and final-layer map distributions were not saved.
+
+The dominant pairwise score/memory term per direction scales with O(B x H x A x L); the bidirectional layer evaluates both A-by-L and L-by-A interactions. Exact cross-block latency, memory consumption, FLOPs, or throughput isolated from the complete network: NOT AVAILABLE.
+
+4.8.5 Verified parameterization
+
+The parameter counts below were verified against the saved Davis, KIBA, and BindingDB_Kd checkpoint tensors. They count the trainable prediction-network parameters; the frozen ESM2 encoder used to generate/cached the residue embeddings is not included.
+
+Table 4.8-B. Trainable parameters in the bidirectional interaction stack
+Component | Parameters per layer | Two-layer total
+Drug-query/protein-key MHA | 591,360 | 1,182,720
+Protein-query/drug-key MHA | 591,360 | 1,182,720
+Drug FFN, 384->768->384 | 590,976 | 1,181,952
+Protein FFN, 384->768->384 | 590,976 | 1,181,952
+Four LayerNorms | 3,072 | 6,144
+Complete bidirectional cross layer | 2,367,744 | 4,735,488
+
+The separate 640->384 protein projection contains 246,144 parameters. The projection plus two-layer cross stack therefore contains 4,981,632 parameters.
+
+Checkpoint-derived context
+- Finalized Davis and BindingDB_Kd neural checkpoint total = 7,870,985 parameters each; cross layers alone are 60.163855%, and protein projection plus cross layers are 63.291087%.
+- Latest finalized KIBA checkpoint total = 8,218,180 parameters because its neural model also enables 64-dimensional drug/target identity features; cross layers alone are 57.622101%, and protein projection plus cross layers are 60.617217%.
+- Davis ablation cross-attention baseline total = 6,094,977 parameters.
+- Its two cross layers represent 77.694928% of the baseline total.
+
+4.8.6 Controlled Davis experimental protocol
+
+Table 4.8-C. Protocol held fixed across concatenation, bilinear, and cross-attention baselines
+Field | Verified value
+Dataset | heret/DAVIS.csv
+Usable pairs | 25,772
+Train/validation/test | 20,617 / 2,577 / 2,578
+Split SHA-256 | b9f47da3e4b77ed999444c7416bfc1b086ce22b9429b05de97ea139c18aeb3f3
+Seed | 42
+Split type | Fixed warm pair-wise split; validation/test drugs and targets are all represented in training
+Drug encoder | DrugGCN x3
+Protein encoder | ESM2 t30_150M_UR50D, layer 30
+Protein limit | 1,024 residues
+Batch size | 16
+Learning rate | 5e-5
+Dropout | 0.20
+Weight decay | 5e-4
+Warmup | 6 epochs
+Maximum completed epochs | 45
+Identity/factor embeddings | Disabled
+Matrix x5 | Absent
+Test-label tuning | False
+Checkpoint for reported baseline test result | Best validation RMSE checkpoint
+
+The untouched test metrics were computed only after the validation-selected checkpoint was fixed. The cross-attention baseline's primary checkpoint was epoch 43; its validation-RMSE checkpoint, validation-CI checkpoint, and validation-Pearson checkpoint occurred at epochs 43, 29, and 43, respectively.
+
+4.8.7 Main controlled result: bilinear fusion to bidirectional cross-attention
+
+The bilinear baseline first mean-pools the drug and protein independently and then applies a 384 x 384 -> 384 bilinear map. The cross-attention baseline preserves token resolution until after two-way atom-residue refinement, then mean-pools the refined tokens and applies gated fusion. Therefore, this comparison directly tests pooled late bilinear interaction against explicit token-level bidirectional interaction, although it is not parameter-count matched and also changes the post-interaction fusion path.
+
+Table 4.8-D. Validation and untouched-test performance
+Configuration | Split | RMSE | MSE | CI | Pearson | Best epoch | Parameters
+Concatenation Drug Vector + Protein Vector | Validation | 0.5897323659 | 0.3477842634 | 0.8381164330 | 0.7093269371 | 45 | 1,260,801
+Concatenation Drug Vector + Protein Vector | Test | 0.5979048158 | 0.3574901687 | 0.8436821976 | 0.7027055517 | 45 | 1,260,801
+Bilinear Drug-Protein Fusion | Validation | 0.5034624078 | 0.2534743961 | 0.8617479311 | 0.8048493663 | 40 | 57,687,681
+Bilinear Drug-Protein Fusion | Test | 0.5064508664 | 0.2564924800 | 0.8664851784 | 0.8030027726 | 40 | 57,687,681
+Bidirectional Cross-Attention Baseline | Validation | 0.4273333726 | 0.1826138113 | 0.8908296089 | 0.8660675005 | 43 | 6,094,977
+Bidirectional Cross-Attention Baseline | Test | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346 | 43 | 6,094,977
+
+Table 4.8-E. Bilinear -> bidirectional-cross-attention changes
+Metric | Validation change | Untouched-test change
+RMSE | -0.0761290352; 15.121096% reduction | -0.0739832729; 14.608184% reduction
+MSE | -0.0708605847; 27.955717% reduction | -0.0694642606; 27.082377% reduction
+CI | +0.0290816779 | +0.0187008685
+Pearson | +0.0612181342 | +0.0604802620
+
+The result is consistent on validation and untouched test: explicit token-level bidirectional interaction lowers both error metrics and raises both rank agreement and linear correlation. On test, MSE falls from 0.2564924800 to 0.1870282194 while CI rises from 0.8664851784 to 0.8851860469 and Pearson rises from 0.8030027726 to 0.8634830346.
+
+Parameter and time context
+- Bilinear parameters = 57,687,681; cross-attention baseline parameters = 6,094,977.
+- The cross-attention baseline uses 51,592,704 fewer parameters, an 89.434526% reduction, than this high-dimensional bilinear implementation.
+- Stored training time: bilinear = 5,803.972061 s; cross-attention = 1,925.509251 s.
+- Cross-attention training time is 3,878.462810 s lower (66.824285%) in these executions.
+- Timing is one observed end-to-end run per architecture, not a repeated hardware benchmark; no mean +/- SD is available.
+
+Table 4.8-E2. Training-to-validation RMSE gap at the selected epoch
+Configuration | Train RMSE | Validation RMSE | Validation minus train RMSE
+Concatenation | 0.5773601434 | 0.5897323659 | 0.0123722225
+Bilinear | 0.3229548112 | 0.5034624078 | 0.1805075966
+Bidirectional Cross-Attention | 0.2329080201 | 0.4273333726 | 0.1944253525
+
+The cross-attention model has the strongest validation/test metrics but the largest stored train-validation RMSE gap among the three baselines. This is evidence of residual overfitting and should be reported alongside the predictive improvement.
+
+For completeness, concatenation -> bilinear improves test RMSE by 0.0914539494 (15.295737%), MSE by 0.1009976887 (28.251879%), CI by 0.0228029808, and Pearson by 0.1002972209. Bilinear -> cross-attention then provides a further improvement, showing a monotonic error reduction across increasingly interaction-aware fusion designs.
+
+4.8.8 Cross-attention backbone versus the integrated neural main
+
+Table 4.8-F. Closest available full-architecture comparison on Davis test
+Configuration | Cross-attention | Additional protein-refinement components | RMSE | MSE | CI | Pearson
+Bidirectional Cross-Attention Baseline | two layers | none; masked mean pooling | 0.4324675935 | 0.1870282194 | 0.8851860469 | 0.8634830346
+Standalone Neural Main | same two-layer interaction pattern | adaptive residue gate, local self-attention, sparse pooling, NCI/ranking/correlation losses | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104
+
+Collective change from the cross-attention baseline to the standalone neural main:
+- RMSE reduction = 0.0109166296 (2.524265%).
+- MSE reduction = 0.0093230042 (4.984812%).
+- Pearson difference = +0.0034727758.
+- CI difference = -0.0023815761.
+
+This comparison shows lower error and slightly higher Pearson for the integrated refinement, but the cross-attention baseline has CI higher by 0.0023815761. Because several modules change together, this is not an isolated estimate of any single post-cross or pre-cross component.
+
+4.8.9 Cross-dataset predictive evidence for neural models containing this block
+
+Table 4.8-G. Held-out results for neural systems containing the two-layer cross-attention block
+Dataset/configuration | Test n | RMSE | MSE | CI | Pearson | Scope
+Davis standalone neural main | 2,578 | 0.4215509639 | 0.1777052152 | 0.8828044708 | 0.8669558104 | selected adaptive neural checkpoint
+KIBA raw Best-RMSE checkpoint | 11,766 | 0.3904491145 | 0.1524505110 | 0.8924102061 | 0.8874070239 | neural checkpoint before entity-prior ensemble
+BindingDB_Kd case 08 calibrated checkpoint ensemble | 4,551 | 0.6177461292 | 0.3816102801 | 0.8757186474 | 0.8818654324 | ensemble of neural checkpoints with the same architecture
+
+These end-to-end values demonstrate that the interaction block is operational across Davis pKd, KIBA scores, and BindingDB_Kd pKd. They do not estimate its isolated causal contribution outside Davis because KIBA and BindingDB_Kd do not have executed bilinear-versus-cross-attention counterparts.
+
+External post-hoc boundary
+- Davis final Neural+Matrix x5 test: RMSE=0.4008783646, MSE=0.1607034632, CI=0.9094762914, Pearson=0.8779636404. Matrix x5 is external and has no cross-attention.
+- KIBA final calibrated checkpoint/entity-prior test: RMSE=0.3835224091, MSE=0.1470894383, CI=0.8930227209, Pearson=0.8896378302. The entity-prior weight is 0.1205657181 and is external to cross-attention.
+- BindingDB_Kd case 08 is a validation-weighted/calibrated ensemble of Best-RMSE and Best-CI neural checkpoints (weights 0.55 and 0.45; Best-Pearson weight 0.0). Its explanations describe a neural checkpoint, not calibration as a mechanism.
+- Neither Matrix x5, an entity prior, nor affine calibration may be represented by an atom-residue attention map.
+
+4.8.10 Saved atom-residue attention evidence
+
+Attention extraction uses the first drug-query/protein-key cross layer and averages the eight heads. For a drug with A atoms and a retained protein view with L residues, the saved matrix has A rows and L columns. The residue-level cross-attention profile is obtained by averaging the matrix over atom queries and rescaling for comparison with gate/attribution profiles. The strongest individual cells are also saved as atom-residue pairs.
+
+Table 4.8-H. BindingDB_Kd case-08 pair-level agreement
+Sample | Protein-window length | Attribution-cross-attention Pearson | Gate-cross-attention Pearson | Top attribution/cross Jaccard | Top gate/cross Jaccard | Causal ratio
+1, pair e13e7fbc52b6... | 454 | 0.7680396459 | 0.3536103275 | 0.5789473684 | 0.5000000000 | 210.3758781336
+2, pair ec00485ec525... | 461 | 0.5913807633 | 0.4112486990 | 0.5789473684 | 0.3636363636 | 18.2748455640
+
+The two stored cases show positive correspondence between the head-averaged atom-residue attention profile and independently computed stabilized gradient attribution. They do not establish dataset-wide agreement because only two case vectors were retained.
+
+Table 4.8-I. Highest saved atom-residue cells
+Sample | Atom | Residue | Raw head-averaged attention
+BindingDB_Kd sample 1 | atom 14, C | residue 114, F | 0.3480958343
+BindingDB_Kd sample 1 | atom 10, C | residue 114, F | 0.3343794048
+BindingDB_Kd sample 1 | atom 4, C | residue 114, F | 0.3340769410
+BindingDB_Kd sample 2 | atom 28, C | residue 268, C | 0.2530064881
+BindingDB_Kd sample 2 | atom 33, C | residue 375, F | 0.2479882687
+BindingDB_Kd sample 2 | atom 30, C | residue 375, F | 0.2477959841
+
+The raw attention cells above are descriptive. Both BindingDB examples were flagged `coherent_kinase_domain=false`, so these pairs must not be presented as kinase-motif localization evidence.
+
+4.8.11 Functional-group to protein-region enrichment
+
+The implemented analysis maps RDKit chemical functional groups to subsets of atom rows and predefined kinase-related protein regions to residue columns. It compares the attention mass within each group-region block with the expected mass under the corresponding row/column coverage. This is a cross-attention enrichment, not a residue-gate statistic.
+
+Table 4.8-J. Davis saved enrichment summaries
+Held-out sample | Target | Strongest saved group-region association | Maximum enrichment | Mean enrichment | Untrained control
+Sample 1 | INSRR | Aromatic ring -> Hinge (HRD<->DFG) | 25.8600768778 | 4.8422599464 | NOT AVAILABLE
+Sample 3 | MARK3 | Aromatic ring -> Catalytic loop (HRD) | 9.6390175821 | 4.1210770711 | NOT AVAILABLE
+
+For INSRR, additional large saved values include Ether -> Hinge=21.760374 and Aromatic ring -> Pre-DFG/b5=12.210865. For MARK3, Halogen -> Catalytic loop=9.545510 and Halogen -> Hinge=8.827092. These are raw enrichment ratios from the saved matrices. Because no untrained control was retained for these Davis cases and motif top-hit counts were 0/0, they should be presented as exploratory interaction patterns, not definitive binding-site validation.
+
+Table 4.8-K. KIBA executed trained/control enrichment evidence
+Held-out sample | Target | Strongest trained association | Trained enrichment | Strongest untrained association | Untrained enrichment
+A | P10721 | Amine -> aC-helix (estimated from HRD) | 5.20 | Ether -> Catalytic loop | 1.27
+B | O60674 | Amine -> Hinge (HRD<->DFG) | 1.00 | Amine -> Catalytic loop | 1.37
+
+KIBA sample A provides a trained enrichment substantially above the recorded untrained maximum. Sample B does not: its strongest trained value (1.00) is below the strongest untrained value (1.37). The mixed result must be preserved rather than selecting only the favorable example.
+
+4.8.12 Causal-validation boundary
+
+The attention matrices describe where the learned interaction block allocates mass, but attention alone does not prove that a residue changes the prediction. The notebooks therefore use Integrated Gradients and SmoothGrad to rank residues and compare masking of high-attribution positions against randomly selected positions.
+
+Table 4.8-L. Held-out causal masking evidence from models containing cross-attention
+Dataset/sample | Top-attribution mean absolute prediction change | Random mean absolute change | Causal ratio
+Davis INSRR | NOT AVAILABLE | NOT AVAILABLE | 98.5676693592
+Davis MARK3 | NOT AVAILABLE | NOT AVAILABLE | 59.6313131313
+KIBA P10721 | NOT AVAILABLE | NOT AVAILABLE | 69.05
+KIBA O60674 | NOT AVAILABLE | NOT AVAILABLE | 71.50
+BindingDB_Kd sample 1 | 0.3391400576 pKd | 0.0016120672 pKd | 210.3758781336
+BindingDB_Kd sample 2 | 0.2265836000 pKd | 0.0123986602 pKd | 18.2748455640
+
+These ratios support causal sensitivity of the neural predictor to attributed residues. They do not isolate cross-attention, because the masked prediction passes through the complete neural architecture, and the perturbed residues were selected by gradient attribution rather than raw attention. Untrained/random-network causal masking ratios: NOT AVAILABLE.
+
+4.8.13 Scientific claim supported by the controlled data
+
+The defensible Section 4.8 claim is:
+
+“Under the fixed Davis protocol, replacing pooled bilinear interaction with two-layer bidirectional atom-residue cross-attention reduced untouched-test MSE from 0.2564924800 to 0.1870282194 (27.082377% relative reduction), reduced RMSE from 0.5064508664 to 0.4324675935 (14.608184%), increased CI by 0.0187008685, and increased Pearson correlation by 0.0604802620. The improvement occurred with 89.434526% fewer trainable parameters than the implemented 384-output bilinear fusion baseline.”
+
+This result directly supports the Section 2 limitation concerning independent/late drug-protein interaction: retaining atom and residue tokens long enough for explicit two-way refinement performs better than independently mean-pooling both encoders before a bilinear fusion map.
+
+Claims that are not supported
+- Bidirectional attention versus an otherwise identical unidirectional attention model: NOT AVAILABLE.
+- Two cross layers versus one or three layers: NOT AVAILABLE.
+- Eight heads versus another head count: NOT AVAILABLE.
+- Cross-attention with versus without residual/FFN sublayers: NOT AVAILABLE.
+- Per-head specialization or head-level biochemical selectivity: NOT AVAILABLE.
+- Final-layer versus first-layer attention-map comparison: NOT AVAILABLE.
+- A parameter-matched bilinear baseline: NOT AVAILABLE.
+- KIBA or BindingDB_Kd bilinear-to-cross controlled ablation: NOT AVAILABLE.
+- Causal masking based directly on top attention positions: NOT AVAILABLE.
+
+4.8.14 Limitations and reporting cautions
+
+1. The Davis comparison is controlled for data, split, encoders, optimizer settings, and selection protocol, but not for parameter count or identical downstream fusion. The bilinear implementation is unusually parameter-heavy because it maps two 384-vectors to a 384-vector.
+2. The ablation uses a warm pair-wise split: all validation/test drugs and targets are observed in training. It does not establish cold-drug or cold-target generalization.
+3. The model uses retained protein windows up to 1,024 residues. Cross-attention cannot interact with residues outside the selected view.
+4. Explanation matrices are head-averaged first-layer maps. Per-head diversity and deeper-layer redistribution cannot be recovered from the saved outputs.
+5. Softmax inside multi-head cross-attention is dense; the sparse entmax operation is downstream pooling, not the cross-attention normalization. Do not describe the cross-attention maps as entmax-sparse.
+6. Functional-group/region enrichment may contain sequence-length or architecture artifacts. The KIBA untrained controls show why trained-control comparison is necessary.
+7. Attention-attribution correlation is associative. The masking studies test the full neural network and cannot assign causality exclusively to cross-attention.
+8. Davis Matrix x5 and KIBA's entity prior are external post-hoc components. Their gains cannot be attributed to the cross-attention layer and their predictions have no atom-residue attention explanation.
+9. No standard deviation across repeated baseline seeds was saved; all Davis architecture-comparison values are from one deterministic execution per baseline.
+
+4.8.15 Reproducibility sources
+
+Primary architecture and controlled-ablation sources
+- abliations-results-final/davis-unified-ablation-final.ipynb
+  Exact BidirectionalCrossAttentionLayer and BidirectionalCrossAttentionBaseline definitions; fixed protocol and executed outputs.
+- abliations-results-final/ablation_results.json
+  Validation/test metrics, best epochs, training times, parameter counts, split and optimizer protocol.
+- abliations-results-final/runs/bidirectional_cross_attention/best_validation_rmse.pt
+  Validation-RMSE-selected cross-attention baseline checkpoint.
+- abliations-results-final/runs/bilinear/best_validation_rmse.pt
+  Validation-RMSE-selected bilinear checkpoint.
+
+Final neural implementation sources
+- gcn-drug-encoder -divse.ipynb
+  Final Davis two-way attention implementation, masking, checkpointing, and attention extraction.
+- kiba-gcn-esm2.ipynb
+  Final KIBA two-way attention implementation and trained/untrained functional-group-region outputs.
+- first_code_experiments.py
+  BindingDB_Kd case-08 interaction model and first-layer atom-residue explanation extraction.
+- first_code/08_calibrated_checkpoint_ensemble/run/best_rmse.pt
+  BindingDB_Kd checkpoint used to verify cross-layer tensors.
+- third-code-results/search/02_fixed_adaptive_range/best_rmse.pt
+  Davis neural checkpoint used to verify total/cross-stack parameters.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/best_rmse_gcn_esm2_kiba.pt
+  KIBA checkpoint used to verify the same cross-stack tensor structure.
+
+Metrics and explanation sources
+- third-code-results/final-selected/final_report.json
+  Davis standalone-neural and final post-hoc metrics, causal ratios, and enrichment summaries.
+- third-code-results/explanations/sample_0/functional_group_region_enrichment.csv
+- third-code-results/explanations/sample_1/functional_group_region_enrichment.csv
+  Davis cross-attention group-region matrices.
+- artifacts/kiba/exact_4b14ce9839dc/config_15477670093d/validation_selected_test_report.json
+  KIBA raw-checkpoint and final post-hoc results.
+- first_code/08_calibrated_checkpoint_ensemble/run/metrics.json
+  BindingDB_Kd validation-selected checkpoint ensemble and test metrics.
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_explanation.json
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_explanation.json
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_1_attention_pairs.csv
+- first_code/08_calibrated_checkpoint_ensemble/explanations/sample_2_attention_pairs.csv
+  BindingDB_Kd attention-attribution agreement, causal masking, and top atom-residue pairs.
+- Reviewer3_Experimental_Evidence.txt
+  Consolidated verified KIBA/Davis case outputs and missing-evidence inventory.
+
+4.8.16 Compact verified-values summary
+
+- Implemented cross-attention: 2 sequential bidirectional layers, 8 heads, hidden width 384, head width 48, FFN width 768.
+- Two cross layers contain 4,735,488 parameters; protein projection plus cross layers contains 4,981,632.
+- Davis controlled test, Bilinear -> Bidirectional Cross-Attention: RMSE 0.5064508664 -> 0.4324675935; MSE 0.2564924800 -> 0.1870282194; CI 0.8664851784 -> 0.8851860469; Pearson 0.8030027726 -> 0.8634830346.
+- Test reduction/difference: RMSE -0.0739832729 (14.608184%); MSE -0.0694642606 (27.082377%); CI +0.0187008685; Pearson +0.0604802620.
+- Davis cross baseline uses 6,094,977 parameters versus 57,687,681 for the implemented bilinear baseline.
+- Full neural systems containing this cross stack: Davis RMSE/MSE/CI/Pearson=0.4215509639/0.1777052152/0.8828044708/0.8669558104; KIBA raw neural=0.3904491145/0.1524505110/0.8924102061/0.8874070239; BindingDB_Kd case08=0.6177461292/0.3816102801/0.8757186474/0.8818654324.
+- BindingDB_Kd saved attribution-cross-attention Pearson values=0.7680396459 and 0.5913807633; top-profile Jaccard=0.5789473684 in both cases.
+- Davis cross-attention enrichment maxima=25.8600768778 and 9.6390175821; Davis untrained enrichment controls are NOT AVAILABLE.
+- KIBA sample A trained maximum=5.20 versus untrained maximum=1.27; sample B trained maximum=1.00 versus untrained maximum=1.37.
+- Causal ratios from models containing the block: Davis=98.5676693592 and 59.6313131313; KIBA=69.05 and 71.50; BindingDB_Kd=210.3758781336 and 18.2748455640. These validate the complete neural predictor's residue sensitivity, not cross-attention in isolation.

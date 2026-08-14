@@ -1,0 +1,14 @@
+{
+  "active_gate_fraction": 0.07929515093564987,
+  "all_finite": true,
+  "case": "00_current_modded",
+  "drug_atoms": 24,
+  "gate_max": 0.9998106360435486,
+  "gate_mean": 0.17267736792564392,
+  "gate_min": 0.004282120615243912,
+  "original_window_start": 0,
+  "pair_key": "e13e7fbc52b6b2d4b09c41b6c6358a8e1580f70ea8beb7b20dfb380bdfe24a98",
+  "predicted_pKd": 12.097339630126953,
+  "protein_window_length": 454,
+  "true_pKd": 12.0
+}

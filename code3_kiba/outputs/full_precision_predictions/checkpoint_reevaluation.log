@@ -1,0 +1,93 @@
+
+=== EXECUTING NOTEBOOK CELL 1 ===
+Python: 3.11.9
+Platform: Windows-10-10.0.26200-SP0
+Project: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet
+Data: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\heret\KIBA_data.csv
+Dataset SHA-256: 4b14ce9839dcfbd7120229e045896edc63d3c67bbc290c897c478d73a1c5c437 (exact KIBA file verified)
+KIBA artifact root: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc
+
+=== EXECUTING NOTEBOOK CELL 2 ===
+All required libraries are already available; no installation was needed.
+Torch: 2.11.0+cu130
+CUDA available: True
+CUDA runtime: 13.0
+GPU: NVIDIA GeForce RTX 4070 Ti SUPER
+
+=== EXECUTING NOTEBOOK CELL 5 ===
+Device: cuda
+Float32 matmul precision: high
+Raw full KIBA observations: 117657 pairs
+Clean pairs: 117657 | Drugs: 2068 | Target IDs: 229 | Protein windows: 229
+Kinase-aware windows applied to 16013 pair rows; all 117,657 original observations retained in full mode
+KIBA score mean=11.7207 std=0.8343 range=[0.0000, 17.2002]
+ESM2 t30 loaded
+Pre-computing protein embeddings...
+  0%|                                                                                          | 0/229 [00:00<?, ?it/s]100%|█████████████████████████████████████████████████████████████████████████████| 229/229 [00:00<00:00, 57230.27it/s]
+Done. Files: 2001
+LRU FP16 embedding loader ready: 229 proteins; maxsize=512
+ESM2 freed
+Building drug graph cache...
+  0%|                                                                                         | 0/2068 [00:00<?, ?it/s]  9%|██████▉                                                                      | 185/2068 [00:00<00:01, 1840.61it/s] 20%|███████████████▋                                                             | 421/2068 [00:00<00:00, 2142.65it/s] 33%|█████████████████████████▏                                                   | 675/2068 [00:00<00:00, 2318.39it/s] 44%|█████████████████████████████████▊                                           | 907/2068 [00:00<00:00, 2278.59it/s] 55%|██████████████████████████████████████████                                  | 1146/2068 [00:00<00:00, 2314.07it/s] 68%|███████████████████████████████████████████████████▎                        | 1396/2068 [00:00<00:00, 2372.62it/s] 79%|████████████████████████████████████████████████████████████                | 1634/2068 [00:00<00:00, 2170.67it/s] 90%|████████████████████████████████████████████████████████████████████▏       | 1855/2068 [00:00<00:00, 1989.88it/s]100%|████████████████████████████████████████████████████████████████████████████| 2068/2068 [00:00<00:00, 2147.90it/s]
+Cached 2068 drugs
+Caching atom interaction types...
+Atom types cached for 2068 drugs
+Train: 94125 | Valid: 11766 | Test: 11766
+  train: mean=11.7206, std=0.8332, range=[0.000, 17.200]
+  valid: mean=11.7227, std=0.8371, range=[6.100, 16.400]
+  test: mean=11.7196, std=0.8397, range=[8.100, 16.100]
+Warm-split overlap: {'valid_drugs_seen': 1.0, 'valid_targets_seen': 1.0, 'test_drugs_seen': 1.0, 'test_targets_seen': 1.0}
+Length-bucketed batches enabled; all splits use the same protein limit
+torch.compile: disabled
+Run signature: 15477670093d71de3dfec9e6f1fcb6b76cd2c1ddcfbbbab02dbd4234779bffa8
+Configuration-isolated outputs: C:\Users\This-PC\Desktop\std\nuhat\tttttttt\kodet\artifacts\kiba\exact_4b14ce9839dc\config_15477670093d
+Crash-safe resume loaded: epoch 91
+
+============================================================
+Optimized KIBA GCN+ESM2 — MSE + ranking + correlation + NCI
+============================================================
+
+
+============================================================
+Training: 0s (0.0 min)
+Best RMSE: 0.3950 @ep89 | CI: 0.8890 @ep83 | Pearson: 0.8845 @ep77
+============================================================
+
+Test results (test labels never used for selection):
+====================================================================================
+Best RMSE    raw -> RMSE=0.3905 MSE=0.1525 CI=0.8924 Pearson=0.8874
+Best CI      raw -> RMSE=0.3913 MSE=0.1531 CI=0.8924 Pearson=0.8869
+Best Pearson raw -> RMSE=0.3911 MSE=0.1529 CI=0.8921 Pearson=0.8874
+Train-only entity prior raw -> RMSE=0.6001 CI=0.7833 Pearson=0.6995
+------------------------------------------------------------------------------------
+Validation-selected calibrated checkpoint ensemble
+  weights: {'Best RMSE': 0.351, 'Best CI': 0.0, 'Best Pearson': 0.528, 'Entity prior': 0.121}
+  validation RMSE=0.3872 CI=0.8899 Pearson=0.8866
+  held-out test RMSE=0.3835 MSE=0.1471 CI=0.8930 Pearson=0.8896
+====================================================================================
+Curves and machine-readable history saved
+
+======================================================================
+OPTIMIZED KIBA GCN + ESM2 — TRAINING + EXPLAINABILITY READY
+======================================================================
+  Drug encoder               : DrugGCN (GCNConv x 3)
+  Auxiliary losses kept (2)  : gate_sparsity_loss + nci_guided_loss
+  LAMBDA_GATE                : 0.0
+  LAMBDA_NCI                 : 0.0002
+  LAMBDA_RANK / CORR         : 0.02 / 0.02
+  Identity features          : 2068 drugs / 229 targets, dim=64
+  LOGIT_SHIFT (diagnostic)   : +0.00
+  LAMBDA_GATE_LOCALITY       : 0.0  (removed)
+  LAMBDA_MOTIF               : 0.0  (removed)
+  LAMBDA_DIVERSITY           : 0.0  (removed)
+  LAMBDA_ALIGN               : 0.0  (removed)
+  Atom-type cache (drugs)    : 2068
+  Locality sigma=26.0 scale=2.0
+
+  Explainer + cross-attention functions in scope:
+    explain_v18, explain_core, run_residue_masking,
+    compute_protein_attribution, compute_drug_attribution,
+    extract_functional_groups, extract_cross_attention,
+    integrated_gradients_protein, smoothgrad_protein,
+    gate_localization_map, grad_input_atom, atom_masking
+======================================================================
